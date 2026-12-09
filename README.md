@@ -2,7 +2,7 @@
 
 English research project webpage for **WFAN0: Short-Horizon Visual Prediction for Tri-Stream Robot Control**.
 
-The website is plain HTML, CSS, and JavaScript, with no build step, external font service, analytics, or runtime framework. Only `site/` is published to GitHub Pages.
+The website is plain HTML, CSS, and JavaScript, with no build step, external font service, analytics, or runtime framework. Public hosting is currently disabled; use `site/` for local preview.
 
 ## 本地编辑与快速预览
 
@@ -27,9 +27,11 @@ node preview.mjs
 | 公开结果摘要 | `site/results.json` |
 | 自主执行视频、封面 | `site/assets/media/` |
 
-## GitHub Pages
+## 当前公开访问已停用
 
-目标仓库名暂定 `WFAN0`。使用默认分支 `main`，在 **Settings → Pages → Source** 选择 **GitHub Actions**。推送后 `.github/workflows/pages.yml` 发布 `site/`。网页使用相对资源路径，适用于项目路径 `/WFAN0/`，也可更换仓库名后继续使用。
+GitHub Pages 已取消发布。自动发布文件改为 `.github/workflows/pages.yml.disabled`，GitHub Actions 不会将其作为工作流执行；正常编辑和推送不会重新公开网站。继续使用上面的本地预览方式。
+
+只有负责人再次明确要求公开时，才恢复发布配置并选择合适的访问权限。网页使用相对资源路径，仍兼容项目路径 `/WFAN0/`。
 
 改名时同步修改本地 remote、README 中的地址，以及两个 HTML 页脚中的 GitHub 链接。GitHub Pages 项目网址通常随仓库名改变。
 

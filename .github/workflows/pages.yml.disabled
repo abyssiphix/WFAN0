@@ -1,3 +1,5 @@
+# Public publishing is disabled at the project owner's request.
+# Keep this .disabled extension until public publication is explicitly requested.
 name: Deploy project page
 on:
   push:
