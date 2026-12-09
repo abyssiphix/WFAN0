@@ -1,56 +1,55 @@
-# WFAN0
+# WFAN0 · 双语交互式技术报告
 
-English research project webpage for **WFAN0: Short-Horizon Visual Prediction for Tri-Stream Robot Control**.
+多时间尺度视觉预见、逐动作时间目标与三流动作生成的交互式技术报告。
 
-The website is plain HTML, CSS, and JavaScript, with no build step, external font service, analytics, or runtime framework. Public hosting is currently disabled; use `site/` for local preview.
+在线访问：[中文版](https://abyssiphix.github.io/WFAN0/zh/) · [English](https://abyssiphix.github.io/WFAN0/)。可直接分享网页链接，访客无需 GitHub 账号。网站公开可读；未完成实验仍以 planned / running 状态呈现。
 
-## 本地编辑与快速预览
+## 打开与修改
 
-最直接的查看方式：打开 `site/index.html`，视频和交互均可离线使用。
+直接双击 `site/zh/index.html` 查看中文版，`site/index.html` 查看英文版。保存文件后刷新浏览器即可查看修改。六个页面均使用相对路径、普通脚本与本地媒体，不需要安装依赖、构建、联网或启动服务器。顶部语言切换保留当前章节。
 
-自动刷新预览（有 Node.js 时）：
+可选的 HTTP 检查方式：在本目录运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/index.html`，完成后按 Ctrl+C 停止。修改后需手动刷新；VS Code 的 Live Server 可提供自动刷新。
 
-```sh
-node preview.mjs
-```
+| 内容 | 英文 | 中文 |
+|---|---|---|
+| 交互式报告首页 | `site/index.html` | `site/zh/index.html` |
+| 方法、梯度与来源 | `site/technical-notes.html` | `site/zh/technical-notes.html` |
+| E0–E6 实验协议 | `site/experiments.html` | `site/zh/experiments.html` |
 
-打开终端显示的 `http://127.0.0.1:4173`。保存 `site/` 下文件后页面自动刷新；`Ctrl+C` 关闭预览。端口占用时可通过 `PORT` 环境变量指定其他端口。
+正文最大 800px，视觉舞台最大 1320px。共享设计在 `site/assets/styles.css`、`technical.css`；交互在 `app.js`。所有源文件可直接编辑，不需运行任何页面生成器。
 
-也可以在 VS Code 使用 Live Server 打开 `site/index.html`。我们共同修改同一目录，不需要 Overleaf 或 Git 同步付费功能。
+## 只改一个文件补视频和数据
 
-| 修改内容 | 文件 |
-|---|---|
-| 首页英文文案、视频位置、图表数值 | `site/index.html` |
-| 技术细节与限制 | `site/technical-notes.html` |
-| 字体、颜色、布局、手机适配 | `site/assets/styles.css` |
-| 架构切换、结果切换、原创概念动画 | `site/assets/app.js` |
-| 公开结果摘要 | `site/results.json` |
-| 自主执行视频、封面 | `site/assets/media/` |
+**维护入口：`site/assets/report-data.js`。** 文件顶部包含中文字段说明，页面从 `window.WFAN_REPORT_DATA` 读取并自动生成两种语言的看板。
 
-## 当前公开访问已停用
+1. **替换真机视频：** 将文件放入 `site/assets/media/`，在 `videos` 的 `real_five_bowls` 项填写 `src`，例如 `assets/media/real_five_bowls.mp4`。路径相对于 `site/`，中文页也填写同一路径。可补充 `poster`、实际 `fps`、`audio`、双语 `caption` / `protocol_note`，以及 `chapters` 中的 `time` 和双语 `label`。只有真实确认自主执行才将 `autonomous` 设为 `true`。填写实际执行协议后再设 `protocol_verified:true`。浏览器成功读取真机视频元数据后，它会自动成为默认视频；无素材或不可读取时回退到现有仿真视频。
+2. **更新实验：** 在 `ablations[].lines[]` 中修改对应研究线。运行中用 `status:"running", metrics:null`；尚未启动用 `planned`。完成并核验后设为 `verified`，填写带真实运行来源 `source` 的 `metrics`。`bar` 的 `values` 使用该变体的 `id` 与真实 `value`；`line` 的 `series` 使用 `variant` 与真实 `{x,y}` 点。具体格式见文件顶部。缺测用 `null`，不要填成 0；真实测得的零值会正常展示。未经核验的数字不会绘图。
+3. **补系统指标：** 可记录 `p50_ms`、`p95_ms`、`peak_vram_gb`、`max_action_error`、`planning_hz`、`measured_control_hz`。规划吞吐与实际闭环控制频率分开记录，不能用名义 20Hz 网格代替实测频率。
+4. **归档导出：** 网页“导出当前数据”直接下载当前数据对象的 JSON。同步磁盘上的 `site/results.json`，运行 `node tools/sync-report-data.mjs`。这是可选的归档操作，不是网页构建步骤；普通网页不能自行覆盖磁盘文件。
 
-GitHub Pages 已取消发布。自动发布文件改为 `.github/workflows/pages.yml.disabled`，GitHub Actions 不会将其作为工作流执行；正常编辑和推送不会重新公开网站。继续使用上面的本地预览方式。
+`enabled:false` 可关闭任一视频槽位。当前 SO-101 真机研究线与 8×RTX 4090 的运行状态由负责人确认；视频尚待导出，实验指标仍为空。80/120 episodes 表示计划对照预算，不表示已经完成的数据量。历史评测的计数、协议与来源哈希保留，不能用中期 22k 权重代替其评测权重。
 
-只有负责人再次明确要求公开时，才恢复发布配置并选择合适的访问权限。网页使用相对资源路径，仍兼容项目路径 `/WFAN0/`。
+## 交互模块
 
-改名时同步修改本地 remote、README 中的地址，以及两个 HTML 页脚中的 GitHub 链接。GitHub Pages 项目网址通常随仓库名改变。
+- 四槽视频剧场：状态占位、素材回退、人工复查点、播放/暂停、静音和逐帧观察。
+- 全链路 SVG：S / D / H、时间桥与动作专家可选；训练模式显示未来教师、损失、冻结模块和梯度阻断。
+- 时间实验室：384 个结构网格、32 个动作查询及滚动执行动画，分别展示缓存一次、积分十次、执行十步。
+- 潜空间预见：现有 +0.8s 视频与 8×8 / 16×16 张量结构；其他时刻没有伪造可视化。
+- 结果诊断：LIBERO、RoboSPA 等级筛选、累计阶段完成数、严格归位判据示意。
+- 四类实验矩阵：匹配重训、时间表征、同权重诊断/真机规模、缓存计时；真实核验指标填入后生成条形图或折线图。
 
-## 内容与视频说明
+滚动渐显、路径脉冲和自动播放遵循减少动态效果设置；用户仍可手动播放交互演示。小屏下宽架构图、时间图和规格表在各自区域横向滚动，不撑开正文。
 
-- 页面正文为英文，源码中 `TODO[中文-...]` 标记待补材料。
-- LIBERO/RoboSPA 数值来自交接材料中的历史聚合结果，已核对算术；网页制作未重跑模型或实验。
-- 用户确认提供的视频为 **WFAN0 自主执行**。画面展示 RoboSPA L5 五碗堆叠及 +0.8 秒预测特征变化。保留原画幅、帧率和画面，只调整 MP4 的网页加载顺序；没有重新编码、裁剪或变速。
-- 概念动画是原创网页示意，已明确标注，不能当作模型输出。
-- 视频中的 target/arm mask 是模拟器展示层；不将其描述为模型推理额外输入。
-- 此仓库只包含展示页、展示素材与公开结果摘要；没有上传原始交接包、模型权重、服务器路径或训练数据。
+## 证据约定与检查范围
 
-## 待补充
+LIBERO 1,943/2,000 = 97.15% 与 RoboSPA 十项百局结果来自归档聚合，本轮核对计数、算术和哈希，未重新训练或独立重跑基准。当前视频由负责人确认为 WFAN0 自主执行，网站没有裁剪或变速；原始速度、检查点、episode 与 overlay 元数据待补。章节是人工复查点，并非精确首次完成时间。
 
-- [ ] 作者、机构、最终发布日期、最终论文链接与引用信息。
-- [ ] 视频的 checkpoint、episode/seed、原视频播放倍速、可复现 overlay 配置。
-- [ ] 更多成功与失败样例，分别注明模拟器/实机，不以单个视频代替成功率。
-- [ ] LIBERO 完整 checkpoint/config 绑定与 benchmark 专用评估权重。
-- [ ] 匹配训练消融、真实推理延迟和机器人实际时间标定。
-- [ ] 模型、代码、视频等公开材料的具体许可证与下载地址。
+时间图、缓存动画及归位几何均为机制/判据示意，不是实测注意力、真实推理时长或模型预测图。没有生成任何未完成实验的成功率或延迟。研究论证与 E0–E6 优先级见 `RESEARCH_REVIEW.md`。
 
-修改实验结果时，请同时更新首页表格、技术说明和 `site/results.json`。保留每个任务的独立权重、演示数量、训练步数和执行设置，避免将不匹配的协议画成公平对比。
+本轮使用本机 HTTP 预览检查了双语页面、桌面/窄屏布局和主要交互，另检查本地资源、普通脚本、归档一致性与图表数值校验。自动化浏览器的 URL 安全策略禁止访问 `file://`，因此没有宣称已自动验证该协议下的零控制台错误；实现不依赖跨域读取、模块脚本或外部资源。
+
+## 自动发布
+
+`.github/workflows/pages.yml` 将 `site/` 发布到 GitHub Pages。提交到 `main` 后自动部署，也可在 Actions 中手动运行。请在仓库 Settings → Pages 将 Source 设为 GitHub Actions；在 Actions 中确认部署成功后刷新网页。仓库文件页与展示网页是两个不同入口，给读者分享上方的 `github.io` 链接即可。
+
+本地修改仍需上传到仓库后才会同步到网站。网页不会暴露本地目录；部署产物仅包含 `site/`，不包含权重、训练数据或交接包。作者、机构、最终引用和材料许可仍待补齐。

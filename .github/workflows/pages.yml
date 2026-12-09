@@ -1,9 +1,11 @@
-# Public publishing is disabled at the project owner's request.
-# Keep this .disabled extension until public publication is explicitly requested.
+# Publish the reviewed report website. Model/data handoff files are not included.
 name: Deploy project page
 on:
   push:
     branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read

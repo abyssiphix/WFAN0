@@ -22,4 +22,4 @@ const server=http.createServer((req,res)=>{
   }catch{res.writeHead(404,{'Content-Type':'text/plain'});res.end('Not found');}
 });
 const port=Number(process.env.PORT||4173);
-server.listen(port,'127.0.0.1',()=>console.log(`WFAN0 preview: http://127.0.0.1:${port}\nEdits in site/ refresh automatically. Ctrl+C stops the server.`));
+server.listen(port,'127.0.0.1',()=>console.log(`WFAN0 preview: http://127.0.0.1:${port}\nRefresh the page after edits in site/. Ctrl+C stops the server.`));
