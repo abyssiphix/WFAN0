@@ -1,0 +1,183 @@
+{
+  "project": "WFAN0",
+  "status": "research preview",
+  "evidence_scope": "Archived aggregate counts checked for arithmetic consistency. No independent benchmark rerun. No matched-baseline or speedup claim.",
+  "libero": {
+    "checkpoint_scope": "one checkpoint across four suites",
+    "tasks": 40,
+    "episodes_per_task": 50,
+    "successes": 1943,
+    "episodes": 2000,
+    "success_percent": 97.15,
+    "chunk_length": 32,
+    "execute_steps": 10,
+    "lineage_note": "The reported 3000-step continuation aggregate is not fully bound to the supplied earlier 1000-step-stage configuration.",
+    "suites": [
+      {
+        "unit": "libero_spatial",
+        "successes": 491,
+        "episodes": 500,
+        "success_percent": 98.2,
+        "aggregate_file": "paired_3000.json",
+        "aggregate_sha256": "ce528d6a6451030790d7aa8a6ce995f6a12ef29ea0b558ed8764e188300552b9"
+      },
+      {
+        "unit": "libero_object",
+        "successes": 498,
+        "episodes": 500,
+        "success_percent": 99.6,
+        "aggregate_file": "paired_3000.json",
+        "aggregate_sha256": "ce528d6a6451030790d7aa8a6ce995f6a12ef29ea0b558ed8764e188300552b9"
+      },
+      {
+        "unit": "libero_goal",
+        "successes": 487,
+        "episodes": 500,
+        "success_percent": 97.4,
+        "aggregate_file": "paired_3000.json",
+        "aggregate_sha256": "ce528d6a6451030790d7aa8a6ce995f6a12ef29ea0b558ed8764e188300552b9"
+      },
+      {
+        "unit": "libero_10",
+        "successes": 467,
+        "episodes": 500,
+        "success_percent": 93.4,
+        "aggregate_file": "paired_3000.json",
+        "aggregate_sha256": "ce528d6a6451030790d7aa8a6ce995f6a12ef29ea0b558ed8764e188300552b9"
+      }
+    ]
+  },
+  "robospa": {
+    "checkpoint_scope": "separate adapted weights per task family",
+    "training_demos_per_task_family": {
+      "L3": 50,
+      "L5": 50
+    },
+    "default_training_steps": 10000,
+    "default_chunk_length": 32,
+    "default_execute_steps": 10,
+    "episode_caps": {
+      "Place_Bottle_Cup": {
+        "L3": 1200,
+        "L5": 1600
+      },
+      "Click_Bell_Open_Microwave_Place_Object": {
+        "L3": 1200,
+        "L5": 1600
+      },
+      "Place_Burger_Fries_Click_Bell": {
+        "L3": 600,
+        "L5": 1000
+      },
+      "Click_Objects_Order": {
+        "L3": 600,
+        "L5": 1000
+      }
+    },
+    "bowls_exception": "20000 training steps; L3 executes 32 actions; L5 executes 10 actions and uses a 600-step cap. Not a matched L3/L5 comparison.",
+    "results": [
+      {
+        "unit": "Place_Bottle_Cup_3",
+        "successes": 96,
+        "episodes": 100,
+        "success_percent": 96.0,
+        "aggregate_file": "Place_Bottle_Cup_10000.json",
+        "aggregate_sha256": "acf39ebc402a452de27e2b4421e4bcec083614f373bd316ee33128094d7c7a5a"
+      },
+      {
+        "unit": "Place_Bottle_Cup_5",
+        "successes": 56,
+        "episodes": 100,
+        "success_percent": 56.0,
+        "aggregate_file": "Place_Bottle_Cup_10000.json",
+        "aggregate_sha256": "acf39ebc402a452de27e2b4421e4bcec083614f373bd316ee33128094d7c7a5a"
+      },
+      {
+        "unit": "Click_Bell_Open_Microwave_Place_Object_3",
+        "successes": 56,
+        "episodes": 100,
+        "success_percent": 56.0,
+        "aggregate_file": "Click_Bell_Open_Microwave_Place_Object_10000.json",
+        "aggregate_sha256": "eca9eec42a1ea46520eaa0c4f6092004eaaae299aefb56b5658068a87c8763a2"
+      },
+      {
+        "unit": "Click_Bell_Open_Microwave_Place_Object_5",
+        "successes": 20,
+        "episodes": 100,
+        "success_percent": 20.0,
+        "aggregate_file": "Click_Bell_Open_Microwave_Place_Object_10000.json",
+        "aggregate_sha256": "eca9eec42a1ea46520eaa0c4f6092004eaaae299aefb56b5658068a87c8763a2"
+      },
+      {
+        "unit": "Place_Burger_Fries_Click_Bell_3",
+        "successes": 77,
+        "episodes": 100,
+        "success_percent": 77.0,
+        "aggregate_file": "Place_Burger_Fries_Click_Bell_10000.json",
+        "aggregate_sha256": "c47663cc5a64cb3e9088682d195edb2b1daa010ab18665e227f92df06141a993"
+      },
+      {
+        "unit": "Place_Burger_Fries_Click_Bell_5",
+        "successes": 35,
+        "episodes": 100,
+        "success_percent": 35.0,
+        "aggregate_file": "Place_Burger_Fries_Click_Bell_10000.json",
+        "aggregate_sha256": "c47663cc5a64cb3e9088682d195edb2b1daa010ab18665e227f92df06141a993"
+      },
+      {
+        "unit": "Click_Objects_Order_3",
+        "successes": 28,
+        "episodes": 100,
+        "success_percent": 28.0,
+        "aggregate_file": "Click_Objects_Order_10000.json",
+        "aggregate_sha256": "328d078d22be8e3c4635875c181aa9ae20ffc73a60adf566df4d73343c723e7c"
+      },
+      {
+        "unit": "Click_Objects_Order_5",
+        "successes": 1,
+        "episodes": 100,
+        "success_percent": 1.0,
+        "aggregate_file": "Click_Objects_Order_10000.json",
+        "aggregate_sha256": "328d078d22be8e3c4635875c181aa9ae20ffc73a60adf566df4d73343c723e7c"
+      },
+      {
+        "unit": "Place_Bowls_Plates_3",
+        "successes": 62,
+        "episodes": 100,
+        "execute_steps": 32,
+        "success_percent": 62.0,
+        "aggregate_file": "bowls_20k_exec32.json",
+        "aggregate_sha256": "bb34f19751a4ba38ea5affa1b9b1f297ef5adebae5f913c8f162269af44a82f2"
+      },
+      {
+        "unit": "Place_Bowls_Plates_5",
+        "successes": 27,
+        "episodes": 100,
+        "execute_steps": 10,
+        "episode_max_steps": 600,
+        "success_percent": 27.0,
+        "aggregate_file": "bowls_20k_exec10_cap600.json",
+        "aggregate_sha256": "efc852318a21c2fa85df8a482a0c2f6e62b75dd77ced67e14ca90f87a5837d46"
+      }
+    ]
+  },
+  "video": {
+    "file": "assets/media/wfan0-five-bowl-stacking.mp4",
+    "setting": "RoboSPA L5 simulation",
+    "task": "five-bowl stacking",
+    "autonomy": "Project owner identifies this as WFAN0 autonomous execution.",
+    "duration_seconds": 26.87,
+    "width": 1920,
+    "height": 1080,
+    "fps": 15,
+    "audio": false,
+    "editing": "Lossless remux for fast start; no crop, re-encoding, or playback-speed change by this website.",
+    "metadata_pending": [
+      "checkpoint",
+      "episode/seed",
+      "original playback-speed factor",
+      "overlay-generation configuration"
+    ],
+    "scope": "One selected rollout; not an independent verification of aggregate success rates."
+  }
+}

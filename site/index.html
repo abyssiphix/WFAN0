@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101313">
+  <meta name="description" content="WFAN0 combines language, short-horizon visual predictions, and causal state history for robot control. Explore the architecture and reported LIBERO and RoboSPA results.">
+  <meta property="og:title" content="WFAN0 — Foresight into action">
+  <meta property="og:description" content="Short-horizon visual prediction for tri-stream robot control.">
+  <meta property="og:type" content="website">
+  <title>WFAN0 — Foresight into action</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="#" aria-label="WFAN0 home"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 7V2h5M19 2h5v5M24 19v5h-5M7 24H2v-5M7 13h12M13 7v12"/></svg>WFAN<span>0</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#approach">Approach</a><a href="#architecture">Architecture</a><a href="#results">Results</a><a href="#resources">Resources</a>
+    </nav>
+    <span class="header-caption">Research preview</span>
+  </header>
+
+  <main id="main">
+    <section class="hero section-dark" aria-labelledby="hero-title">
+      <div class="hero-intro shell">
+        <div class="eyebrow"><span>Vision · Language · Action</span><span>WFAN0</span></div>
+        <h1 id="hero-title">Foresight<br>into <em>action.</em></h1>
+        <div class="hero-copy"><p>A robot policy with a view of what comes next. WFAN0 brings short-horizon visual predictions into the loop of language-conditioned control.</p><a class="button button-light" href="#approach">Explore the approach</a><a class="text-link" href="#results">View reported results</a></div>
+      </div>
+
+      <figure class="demo-stage shell" id="demonstration" aria-labelledby="demo-caption">
+        <div class="demo-banner"><span class="mono">WFAN0 · AUTONOMOUS EXECUTION</span><span>RoboSPA L5 / Five-bowl stacking</span></div>
+        <video id="demo-video" controls muted loop playsinline preload="metadata" poster="assets/media/five-bowl-poster.jpg" aria-label="WFAN0 autonomous five-bowl stacking in RoboSPA L5 simulation">
+          <source src="assets/media/wfan0-five-bowl-stacking.mp4" type="video/mp4">
+          Your browser does not support embedded video. <a href="assets/media/wfan0-five-bowl-stacking.mp4">Download the demonstration</a>.
+        </video>
+        <figcaption id="demo-caption"><span>Executed rollout with a <strong>+0.8 s</strong> feature forecast.</span><span>One selected simulated rollout · Target/arm masks are display overlays.</span></figcaption>
+      </figure>
+      <!-- 已补充[中文-视频]: 用户确认 WFAN0 自主执行；原始视频无音轨，保留 1080p/15fps 与画面，只做 faststart 封装。TODO: 补 checkpoint、episode/seed、播放倍速及 overlay 配置。 -->
+
+      <div class="intro-strip shell">
+        <div><span class="large-number">3</span><p>future horizons<br><span>0.4 · 0.8 · 1.6 seconds</span></p></div>
+        <div><span class="large-number">S / D / H</span><p>conditioning streams<br><span>Semantics · Dynamics · History</span></p></div>
+        <div><span class="large-number">32</span><p>actions per prediction<br><span>Execute a prefix, then replan</span></p></div>
+      </div>
+    </section>
+
+    <section id="approach" class="approach section-light section-space">
+      <div class="shell editorial-grid">
+        <div class="section-label">The idea</div>
+        <div class="editorial-main"><h2>Understanding the scene.<br>Anticipating the change.</h2><p class="lead">An instruction tells a robot what to do. Visual foresight adds a representation of how the scene could change.</p><p>WFAN0 extends a π<sub>0.5</sub>-initialized vision-language backbone with predictions of future visual features. A dedicated action expert combines task context, predicted scene changes, and causal state history to generate the next action chunk.</p><p>The prediction happens in <strong>feature space</strong>: a time-conditioned bridge and a frozen latent-action decoder predict DINOv3 representations from the current observation. The three horizons share the same current features.</p></div>
+      </div>
+      <figure class="foresight-stage shell" aria-labelledby="foresight-caption">
+        <div class="stage-top"><span class="mono">VISUAL FORESIGHT</span><span class="stage-status">Current observation + predicted features</span></div>
+        <canvas id="foresight-canvas" role="img" aria-label="Conceptual animation: a current visual feature field and predictions at 0.4, 0.8, and 1.6 seconds. All predictions are conditioned on the same current observation."></canvas>
+        <div class="stage-coordinate" aria-hidden="true">C → P(Δ)<br>REPRESENTATION SPACE</div>
+        <div class="stage-bottom">
+          <div class="horizon-controls" role="group" aria-label="Highlight a prediction horizon">
+            <span class="control-label">Look ahead</span><button type="button" data-horizon="0" aria-pressed="true">0.4 s</button><button type="button" data-horizon="1" aria-pressed="false">0.8 s</button><button type="button" data-horizon="2" aria-pressed="false">1.6 s</button>
+          </div>
+          <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false">Pause animation</button>
+        </div>
+        <figcaption id="foresight-caption">Conceptual feature-space illustration. These are not model outputs or robot rollouts.</figcaption>
+      </figure>
+      <div class="shell idea-panels">
+        <article><div class="mini-art art-observe" aria-hidden="true"><span></span><span></span><span></span><i></i></div><h3>Observe</h3><p>Read the instruction and current camera views, alongside the robot’s causal observation history.</p></article>
+        <article><div class="mini-art art-predict" aria-hidden="true"><span></span><span></span><span></span><i></i></div><h3>Anticipate</h3><p>Predict visual features at three future horizons. Encode the current scene, each prediction, and their difference.</p></article>
+        <article><div class="mini-art art-act" aria-hidden="true"><span></span><span></span><span></span><i></i></div><h3>Act &amp; update</h3><p>Generate a chunk through flow matching, execute its prefix, and observe again before replanning.</p></article>
+      </div>
+    </section>
+
+    <section id="architecture" class="architecture section-dark section-space">
+      <div class="shell section-heading"><div><div class="section-label">Inside WFAN0</div><h2>Three streams.<br>One action expert.</h2></div><p>Task context, visual dynamics, and state history meet in a structured attention model. Select a stream to explore its role.</p></div>
+      <div class="shell architecture-layout">
+        <div class="stream-selector" role="group" aria-label="Explore a conditioning stream">
+          <button class="stream-button" type="button" data-stream="s" aria-pressed="true"><span class="stream-symbol">S</span><span><strong>Semantic context</strong><small>Instruction + current views</small></span></button>
+          <button class="stream-button" type="button" data-stream="d" aria-pressed="false"><span class="stream-symbol">D</span><span><strong>Visual dynamics</strong><small>Current + future + difference</small></span></button>
+          <button class="stream-button" type="button" data-stream="h" aria-pressed="false"><span class="stream-symbol">H</span><span><strong>Causal history</strong><small>Eight observation-state entries</small></span></button>
+        </div>
+        <div class="architecture-visual" data-active="s">
+          <svg class="architecture-svg" viewBox="0 0 700 330" role="img" aria-label="S, D, and H conditioning streams connect to a flow-matching action expert, which generates a 32-action chunk. The next observation starts a new planning cycle.">
+            <defs><pattern id="arch-grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#32413a"/></pattern></defs>
+            <rect width="700" height="330" fill="url(#arch-grid)"/>
+            <g class="arch-lines" fill="none" stroke-width="1.5"><path class="path-s" d="M125 68H225Q245 68 245 88V145H305"/><path class="path-d" d="M125 153H305"/><path class="path-h" d="M125 238H225Q245 238 245 218V161H305"/><path d="M465 153H535"/><path class="feedback-line" d="M600 188V293H78V268" stroke-dasharray="5 6"/></g>
+            <g class="arch-input input-s"><rect x="30" y="35" width="95" height="65" rx="3"/><text x="77" y="76">S</text></g><g class="arch-input input-d"><rect x="30" y="120" width="95" height="65" rx="3"/><text x="77" y="161">D</text></g><g class="arch-input input-h"><rect x="30" y="205" width="95" height="65" rx="3"/><text x="77" y="246">H</text></g>
+            <rect class="expert-box" x="305" y="91" width="160" height="124" rx="4"/><text class="arch-title" x="385" y="140">Action expert</text><text class="arch-detail" x="385" y="165">Flow matching</text><text class="arch-detail" x="385" y="187">18 transformer blocks</text>
+            <rect class="output-box" x="535" y="118" width="130" height="70" rx="4"/><text class="arch-title" x="600" y="148">32 actions</text><text class="arch-detail" x="600" y="170">Execute a prefix</text><text class="arch-detail" x="355" y="315">Observe again · replan</text>
+          </svg>
+          <div class="stream-detail" aria-live="polite"><span id="stream-tag" class="mono">SEMANTIC CONTEXT</span><h3 id="stream-title">A task-aware view of the present.</h3><p id="stream-description">A learned mix of VLM layers 4, 10, and 17 combines the instruction, current images, and tokenized state. The semantic reader projects this information to width 1,024.</p><span id="stream-footnote">Base + left-wrist + right-wrist views in the archived recipe.</span></div>
+        </div>
+      </div>
+      <div class="shell rhythm"><div><span class="section-label">The control loop</span><h3>Predict a chunk.<br>Execute a prefix.</h3></div><div class="rhythm-track"><div class="action-ticks" id="action-ticks" aria-label="32 generated actions: the first 10 are executed by default."></div><div class="rhythm-legend"><span><i></i>10 executed by default</span><span>32 generated</span></div><p>The robot observes again after the executed prefix. Ten flow-integration steps generate the chunk; these are separate from the ten executed actions.</p></div></div>
+      <div class="shell compact-note">Horizon labels follow the configured dataset clocks. They are not measured inference latency or verified physical timing.</div>
+    </section>
+
+    <section id="results" class="results section-light section-space">
+      <div class="shell section-heading"><div><div class="section-label">Reported experiments</div><h2>A closer look<br>at the results.</h2></div><p>Two benchmarks probe different settings: one checkpoint across LIBERO’s four suites, and separate task-family adaptations for RoboSPA.</p></div>
+      <div class="shell benchmark-libero">
+        <div class="score-feature"><span class="mono">LIBERO / OVERALL SUCCESS</span><div class="hero-score">97.15<span>%</span></div><p>1,943 successes in 2,000 episodes</p><div class="score-tags"><span>40 tasks</span><span>4 suites</span><span>1 checkpoint</span></div></div>
+        <div class="suite-results" aria-label="LIBERO success rates, each out of 500 episodes">
+          <div class="suite-row"><div><span>Spatial</span><strong>98.2<small>%</small></strong></div><div class="bar-track"><span style="--value:98.2%"></span></div><small>491 / 500 episodes</small></div>
+          <div class="suite-row"><div><span>Object</span><strong>99.6<small>%</small></strong></div><div class="bar-track"><span style="--value:99.6%"></span></div><small>498 / 500 episodes</small></div>
+          <div class="suite-row"><div><span>Goal</span><strong>97.4<small>%</small></strong></div><div class="bar-track"><span style="--value:97.4%"></span></div><small>487 / 500 episodes</small></div>
+          <div class="suite-row"><div><span>Long</span><strong>93.4<small>%</small></strong></div><div class="bar-track"><span style="--value:93.4%"></span></div><small>467 / 500 episodes</small></div>
+        </div>
+      </div>
+      <div class="shell result-provenance"><strong>Evidence scope.</strong> Values are from archived evaluation aggregates and have been checked for arithmetic consistency. They are not an independent benchmark rerun. The complete LIBERO checkpoint/configuration lineage is still being consolidated.</div>
+
+      <div class="shell robospa-heading"><div><span class="mono">ROBOSPA / TASK-FAMILY ADAPTATION</span><h3>When the sequence gets longer.</h3><p>Terminal success on unseen instructions, with 100 evaluation episodes per task and level.</p></div><div class="level-controls" role="group" aria-label="RoboSPA results display"><button type="button" data-level="both" aria-pressed="true">Compare</button><button type="button" data-level="l3" aria-pressed="false">L3</button><button type="button" data-level="l5" aria-pressed="false">L5</button></div></div>
+      <div class="shell robospa-table-wrap">
+        <table class="robospa-table" id="robospa-table"><caption class="sr-only">Selected RoboSPA task-family results. Each percentage is successes out of 100 episodes. Bowls and plates uses a different protocol, detailed below.</caption><thead><tr><th scope="col">Task family</th><th scope="col" data-column="l3">L3 success</th><th scope="col" data-column="l5">L5 success</th></tr></thead><tbody>
+          <tr><th scope="row">Bottle &amp; cup</th><td data-column="l3"><span class="table-bar" style="--value:96%"></span><strong>96%</strong></td><td data-column="l5"><span class="table-bar" style="--value:56%"></span><strong>56%</strong></td></tr>
+          <tr><th scope="row">Bell · microwave · object</th><td data-column="l3"><span class="table-bar" style="--value:56%"></span><strong>56%</strong></td><td data-column="l5"><span class="table-bar" style="--value:20%"></span><strong>20%</strong></td></tr>
+          <tr><th scope="row">Burger · fries · bell</th><td data-column="l3"><span class="table-bar" style="--value:77%"></span><strong>77%</strong></td><td data-column="l5"><span class="table-bar" style="--value:35%"></span><strong>35%</strong></td></tr>
+          <tr><th scope="row">Click objects in order</th><td data-column="l3"><span class="table-bar" style="--value:28%"></span><strong>28%</strong></td><td data-column="l5"><span class="table-bar" style="--value:1%"></span><strong>1%</strong></td></tr>
+          <tr><th scope="row">Bowls &amp; plates <sup>*</sup></th><td data-column="l3"><span class="table-bar" style="--value:62%"></span><strong>62%</strong></td><td data-column="l5"><span class="table-bar" style="--value:27%"></span><strong>27%</strong></td></tr>
+        </tbody></table>
+        <p class="table-note">Separate weights per task family; this is not a single multi-task RoboSPA policy. <sup>*</sup> Bowls &amp; plates has different training and execution settings, so its L3/L5 values are not a controlled comparison.</p>
+      </div>
+      <div class="shell protocol-details"><details><summary>Evaluation protocol and comparability</summary><div class="details-body"><p><strong>LIBERO.</strong> 50 episodes per task, 10 tasks per suite. Chunk length 32; execute 10 actions before replanning. The archived aggregate is labeled as a 3,000-step continuation; the supplied configuration covers an earlier 1,000-step stage, so exact configuration binding remains incomplete.</p><p><strong>RoboSPA.</strong> The main recipe adapts each task family with 50 L3 and 50 L5 demonstrations for 10,000 steps. It uses chunks of 32 and an executed prefix of 10. Episode caps are 1,200/1,600 for bottle/cup and microwave, and 600/1,000 for burger/fries and ordered clicking (L3/L5).</p><p><strong>Bowls &amp; plates exception.</strong> 20,000 adaptation steps. The reported L3 run executes 32 actions per chunk, whereas L5 executes 10 and has a 600-step cap. Its scores should not be interpreted as a matched level-only experiment.</p><p>No matched-budget baseline comparison or inference-speed improvement is claimed here.</p></div></details></div>
+    </section>
+
+    <section class="open-questions section-dark section-space" id="research-notes">
+      <div class="shell editorial-grid"><div class="section-label">What remains open</div><div class="editorial-main"><h2>Foresight is a signal.<br>Reliable control is the goal.</h2><p class="lead">Longer sequences still expose brittle stage transitions, contact decisions, and recovery behavior.</p></div></div>
+      <div class="shell research-rows"><article><h3>Isolate the role of prediction</h3><p>The dynamics stream contains current features as well as predictions. Matched training ablations are needed to establish the specific contribution of future information.</p></article><article><h3>Understand failure across stages</h3><p>In the archived L5 ordered-clicking evaluation, stage completions fall from 93 at the first stage to 1 at the fifth. Terminal success alone hides where execution breaks down.</p></article><article><h3>Connect evaluation to deployment</h3><p>Measured latency, physical timing, independently reproduced evaluations, and verified real-robot rollout media remain to be added.</p></article></div>
+    </section>
+
+    <section id="resources" class="resources section-light section-space">
+      <div class="shell section-heading"><div><div class="section-label">Explore further</div><h2>Behind the preview.</h2></div><p>This page presents the current method and archived results. The release materials will grow as the remaining evidence is assembled.</p></div>
+      <div class="shell resource-grid"><a href="results.json" download="WFAN0-reported-results.json"><span class="mono">DATA</span><h3>Reported results</h3><p>Benchmark aggregates, protocol notes, and evidence scope in JSON.</p><span class="resource-action">Download results</span></a><a href="technical-notes.html"><span class="mono">METHOD</span><h3>Technical notes</h3><p>Model components, action generation, state semantics, and checkpoint limitations.</p><span class="resource-action">Read the notes</span></a><a href="#demonstration"><span class="mono">DEMONSTRATION</span><h3>Autonomous rollout</h3><p>Five-bowl stacking in RoboSPA L5, with the executed rollout and predicted feature-change overlays.</p><span class="resource-action">Watch the demonstration</span></a></div>
+      <!-- TODO[中文-演示]: 已加入用户提供的五碗堆叠自主执行视频。继续补充更多成功/失败 rollout 与实机片段；必须标明任务、checkpoint、播放速度及剪辑信息。 -->
+      <!-- TODO[中文-论文]: 补全作者、机构、发布日期与最终报告链接。目前不挂旧版 PDF，避免展示与最新核对内容不一致的稿件。 -->
+      <!-- TODO[中文-证据]: 补全 LIBERO checkpoint/config 绑定、RoboSPA 实际评估权重、匹配训练消融、速度测试和真实机器人证据后再更新对应文字。 -->
+      <div class="shell related-work"><span>Built on and evaluated with</span><div><a href="https://www.pi.website/blog/pi05">π<sub>0.5</sub></a><a href="https://github.com/facebookresearch/dinov3">DINOv3</a><a href="https://libero-project.github.io/">LIBERO</a><a href="https://fanzhenxuan.github.io/RoboSPA/">RoboSPA</a></div></div>
+    </section>
+  </main>
+  <footer class="site-footer shell"><a class="wordmark" href="#">WFAN<span>0</span></a><span>Short-horizon visual prediction for robot control.</span><a href="https://github.com/abyssiphix/WFAN0" class="repository-link">GitHub</a></footer>
+</body>
+</html>
