@@ -1,9 +1,14 @@
 /* WFAN0 共享数据源 / Shared report data. 普通脚本，可直接在 file:// 下运行。
  * 只修改本文件即可更新中/英文全部视频、结果、状态与消融图表。
- * 1. 视频：videos[] 的 src 填相对 site/ 的路径，例如
- *    "assets/media/real_five_bowls.mp4"；补 poster/fps/audio/chapters。
- *    实机视频 metadata 加载成功后自动优先；缺失或损坏时回退到现有仿真视频。
- *    不填 src 的槽位显示状态卡，不创建空/坏播放器。
+ * 1. 真机三任务统一在 realRobot.tasks[]：wfan / pi05 分别填 videoSrc、poster、
+ *    successRate、stageProgress 和 summary（中英文）。路径相对 site/，例如
+ *    "assets/media/real_five_bowls_wfan.mp4"。百分比填 0–100 数字；null 表示待核验，
+ *    不要用 0 代替缺失值；0 是已核验的真实零值。episodes 为每模型评测回合数。
+ *    填入已核验指标后自动画图；整项完成核验再把任务 status 改为 verified。
+ *    chapters: [{time:秒数,label:{zh:"阶段名称",en:"Stage name"}}]，用于两个视频共用的
+ *    对齐时间轴；剪辑应使用相同起点，不能将复查点当作测得的首次完成时刻。
+ *    可补 fps / audio；只有已知帧率才启用逐帧。各栏独立显示素材待导出/加载失败。
+ *    videos[] 保留已有仿真预见素材及历史槽位；历史空槽位已禁用，勿在两处重复填写真机数据。
  * 2. 实验：ablations[].lines[]，status 只用 verified / running / planned。
  *    未完成时 metrics:null；verified 只用于已完成且有真实记录的指标。
  *    柱状图 metrics 格式（value 必须替换为真实数值，不能填猜测）：
@@ -283,7 +288,7 @@ window.WFAN_REPORT_DATA = {
     "scope": "One selected rollout; not an independent verification of aggregate success rates."
   },
   "schema_version": 2,
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "research_status": {
     "real_robot": "running",
     "hardware": "8 × RTX 4090",
@@ -323,8 +328,8 @@ window.WFAN_REPORT_DATA = {
   "videos": [
     {
       "id": "real_five_bowls",
-      "enabled": true,
-      "preferred": true,
+      "enabled": false,
+      "preferred": false,
       "status": "running",
       "src": null,
       "poster": null,
@@ -375,8 +380,8 @@ window.WFAN_REPORT_DATA = {
         "en": "Latent foresight · five-bowl stacking with +0.8s feature overlays"
       },
       "short": {
-        "zh": "潜空间预见可视化",
-        "en": "Latent foresight visualization"
+        "zh": "仿真 · 潜空间预见",
+        "en": "Sim · Latent Foresight"
       },
       "setting": {
         "zh": "RoboSPA L5 · 仿真自主执行",
@@ -440,13 +445,13 @@ window.WFAN_REPORT_DATA = {
         "en": "Manually inspected review points, not exact first-completion timestamps."
       },
       "protocol_note": {
-        "zh": "所示仿真视频由负责人确认为自主执行。视频未在本网站裁剪或变速；原始播放倍速、检查点与回合标识尚待补齐。H32 / EXEC10 是策略默认配置，尚未与该视频的准确权重绑定。复查点已人工查看，不代表阶段精确首次完成时刻。",
-        "en": "The owner identifies the shown simulation clip as autonomous execution. This site does not crop or retime the video. Original speed, checkpoint, and episode identity remain unrecorded. H32 / EXEC10 is the policy default, not an exact checkpoint binding for this clip. Chapters are inspected review points, not exact first-completion times."
+        "zh": "所示仿真视频由负责人确认为自主执行。视频文件未裁剪或重编码；播放器可选择 1× / 2× / 4×。原始素材倍速、检查点与回合标识尚待补齐。H32 / EXEC10 是策略默认配置，尚未与该视频的准确权重绑定。章节为人工复查点，不代表阶段精确首次完成时刻。",
+        "en": "The owner identifies the simulation clip as autonomous execution. The video file is neither cropped nor re-encoded; the player offers 1× / 2× / 4× speed. Original source speed, checkpoint, and episode identity remain unrecorded. H32 / EXEC10 is the policy default, not an exact checkpoint binding. Chapters are inspected review points, not exact first-completion times."
       }
     },
     {
       "id": "long_horizon",
-      "enabled": true,
+      "enabled": false,
       "preferred": false,
       "status": "planned",
       "src": null,
@@ -479,7 +484,7 @@ window.WFAN_REPORT_DATA = {
     },
     {
       "id": "return_boundary",
-      "enabled": true,
+      "enabled": false,
       "preferred": false,
       "status": "planned",
       "src": null,
@@ -555,8 +560,8 @@ window.WFAN_REPORT_DATA = {
         "en": "Future information, or extra supervision?"
       },
       "description": {
-        "zh": "分离预测特征、世界模型辅助监督与基础策略三种影响。",
-        "en": "Separate predicted features, world-model auxiliary supervision, and the base policy."
+        "zh": "分离预测特征、世界模型辅助监督与基础策略三种影响。 真机覆盖五碗叠放、桌面清理与快餐店配餐三任务。",
+        "en": "Separate predicted features, world-model auxiliary supervision, and the base policy. Real-robot studies cover Five-Bowl Stacking, Tabletop Cleanup, and Fast-Food Meal Assembly."
       },
       "status": "running",
       "controlled": {
@@ -633,12 +638,21 @@ window.WFAN_REPORT_DATA = {
         {
           "id": "real_so101",
           "label": {
-            "zh": "SO-101 · 双臂摆碗",
-            "en": "SO-101 · dual-arm bowls"
+            "zh": "SO-101 · 五碗 / 清理 / 配餐",
+            "en": "SO-101 · Bowls / Cleanup / Meals"
           },
           "status": "running",
           "hardware": "8 × RTX 4090",
-          "metrics": null
+          "metrics": null,
+          "tasks": [
+            "five_bowls",
+            "desk_cleanup",
+            "fast_food"
+          ],
+          "description": {
+            "zh": "真机三任务套件：五碗叠放、桌面清理、快餐店配餐。逐任务匹配示范与预算，实测指标待核验。",
+            "en": "Real-robot suite: Five-Bowl Stacking, Tabletop Cleanup, and Fast-Food Meal Assembly. Match demonstrations and budget per task; measurements await verification."
+          }
         }
       ]
     },
@@ -754,8 +768,8 @@ window.WFAN_REPORT_DATA = {
         "en": "Sensitivity under the same weights."
       },
       "description": {
-        "zh": "推理屏蔽用于诊断依赖关系；独立的数据规模对照检验示范数量。",
-        "en": "Inference interventions diagnose dependencies; a separate scaling study tests demonstration count."
+        "zh": "推理屏蔽用于诊断依赖关系；独立的数据规模对照检验示范数量。 真机覆盖五碗叠放、桌面清理与快餐店配餐三任务。",
+        "en": "Inference interventions diagnose dependencies; a separate scaling study tests demonstration count. Real-robot studies cover Five-Bowl Stacking, Tabletop Cleanup, and Fast-Food Meal Assembly."
       },
       "status": "running",
       "controlled": {
@@ -866,8 +880,8 @@ window.WFAN_REPORT_DATA = {
         {
           "id": "real_scaling",
           "label": {
-            "zh": "SO-101 · 80 / 120 示范",
-            "en": "SO-101 · 80 / 120 demos"
+            "zh": "三任务套件 · 80 / 120 示范",
+            "en": "Three-task suite · 80 / 120 demos"
           },
           "status": "running",
           "hardware": "8 × RTX 4090",
@@ -891,7 +905,16 @@ window.WFAN_REPORT_DATA = {
                 "en": "Same held-out set and task protocol"
               }
             }
-          ]
+          ],
+          "tasks": [
+            "five_bowls",
+            "desk_cleanup",
+            "fast_food"
+          ],
+          "description": {
+            "zh": "真机三任务套件：五碗叠放、桌面清理、快餐店配餐。逐任务匹配示范与预算，实测指标待核验。",
+            "en": "Real-robot suite: Five-Bowl Stacking, Tabletop Cleanup, and Fast-Food Meal Assembly. Match demonstrations and budget per task; measurements await verification."
+          }
         }
       ]
     },
@@ -969,5 +992,174 @@ window.WFAN_REPORT_DATA = {
         }
       ]
     }
-  ]
+  ],
+  "realRobot": {
+    "tasks": [
+      {
+        "id": "five_bowls",
+        "title": {
+          "zh": "五碗叠放",
+          "en": "Five-Bowl Stacking"
+        },
+        "short": {
+          "zh": "01 · 五碗叠放",
+          "en": "01 · Five-Bowl Stacking"
+        },
+        "status": "running",
+        "challengeTag": {
+          "zh": "多步精密对准",
+          "en": "Multi-step precise alignment"
+        },
+        "challenge": {
+          "zh": "连续精密叠放",
+          "en": "Sequential precision stacking"
+        },
+        "protocolNote": {
+          "zh": "评测协议：匹配示范集与训练预算，无遥操作自主执行。逐回合记录、权重绑定与实测结果待核验。",
+          "en": "Evaluation protocol: matched demonstrations and training budget, autonomous execution without teleoperation. Episode records, checkpoint bindings, and measurements await verification."
+        },
+        "episodes": null,
+        "wfan": {
+          "videoSrc": null,
+          "poster": null,
+          "successRate": null,
+          "stageProgress": null,
+          "summary": {
+            "zh": "实测结果待核验",
+            "en": "Measurements pending verification"
+          },
+          "config": "SO-101 · 32-D · H32",
+          "audio": null,
+          "fps": null
+        },
+        "pi05": {
+          "videoSrc": null,
+          "poster": null,
+          "successRate": null,
+          "stageProgress": null,
+          "summary": {
+            "zh": "实测结果待核验",
+            "en": "Measurements pending verification"
+          },
+          "config": {
+            "zh": "匹配数据与训练预算",
+            "en": "Matched Data & Budget"
+          },
+          "audio": null,
+          "fps": null
+        },
+        "chapters": []
+      },
+      {
+        "id": "desk_cleanup",
+        "title": {
+          "zh": "桌面清理",
+          "en": "Tabletop Cleanup"
+        },
+        "short": {
+          "zh": "02 · 桌面清理",
+          "en": "02 · Tabletop Cleanup"
+        },
+        "status": "running",
+        "challengeTag": {
+          "zh": "长程杂乱清理",
+          "en": "Long-horizon clutter clearing"
+        },
+        "challenge": {
+          "zh": "多物体顺序拾取归类",
+          "en": "Sequential pickup and sorting of multiple objects"
+        },
+        "protocolNote": {
+          "zh": "评测协议：匹配示范集与训练预算，无遥操作自主执行。逐回合记录、权重绑定与实测结果待核验。",
+          "en": "Evaluation protocol: matched demonstrations and training budget, autonomous execution without teleoperation. Episode records, checkpoint bindings, and measurements await verification."
+        },
+        "episodes": null,
+        "wfan": {
+          "videoSrc": null,
+          "poster": null,
+          "successRate": null,
+          "stageProgress": null,
+          "summary": {
+            "zh": "实测结果待核验",
+            "en": "Measurements pending verification"
+          },
+          "config": "SO-101 · 32-D · H32",
+          "audio": null,
+          "fps": null
+        },
+        "pi05": {
+          "videoSrc": null,
+          "poster": null,
+          "successRate": null,
+          "stageProgress": null,
+          "summary": {
+            "zh": "实测结果待核验",
+            "en": "Measurements pending verification"
+          },
+          "config": {
+            "zh": "匹配数据与训练预算",
+            "en": "Matched Data & Budget"
+          },
+          "audio": null,
+          "fps": null
+        },
+        "chapters": []
+      },
+      {
+        "id": "fast_food",
+        "title": {
+          "zh": "快餐店配餐",
+          "en": "Fast-Food Meal Assembly"
+        },
+        "short": {
+          "zh": "03 · 快餐店配餐",
+          "en": "03 · Fast-Food Meal Assembly"
+        },
+        "status": "running",
+        "challengeTag": {
+          "zh": "多阶段组合规划",
+          "en": "Multi-stage assembly planning"
+        },
+        "challenge": {
+          "zh": "按单多品类组合配餐",
+          "en": "Order-conditioned assembly across food categories"
+        },
+        "protocolNote": {
+          "zh": "评测协议：匹配示范集与训练预算，无遥操作自主执行。逐回合记录、权重绑定与实测结果待核验。",
+          "en": "Evaluation protocol: matched demonstrations and training budget, autonomous execution without teleoperation. Episode records, checkpoint bindings, and measurements await verification."
+        },
+        "episodes": null,
+        "wfan": {
+          "videoSrc": null,
+          "poster": null,
+          "successRate": null,
+          "stageProgress": null,
+          "summary": {
+            "zh": "实测结果待核验",
+            "en": "Measurements pending verification"
+          },
+          "config": "SO-101 · 32-D · H32",
+          "audio": null,
+          "fps": null
+        },
+        "pi05": {
+          "videoSrc": null,
+          "poster": null,
+          "successRate": null,
+          "stageProgress": null,
+          "summary": {
+            "zh": "实测结果待核验",
+            "en": "Measurements pending verification"
+          },
+          "config": {
+            "zh": "匹配数据与训练预算",
+            "en": "Matched Data & Budget"
+          },
+          "audio": null,
+          "fps": null
+        },
+        "chapters": []
+      }
+    ]
+  }
 };
