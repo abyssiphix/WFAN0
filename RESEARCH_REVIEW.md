@@ -1,8 +1,8 @@
-# WFAN0 本地研究审阅 · 2026-12-09
+# WFAN0 研究审阅 · 更新于 2026-12-11
 
 这轮修改将报告的技术主线收敛到：**多时间尺度视觉记忆 → 逐动作时间目标 → 结构化动作生成**。源码能够证明机制存在；已有历史成功率不能单独证明这些机制的因果贡献。完整中英文实验方案在 `site/experiments.html` 与 `site/zh/experiments.html`。
 
-状态更新：负责人已确认双臂 SO-101 / 8×RTX 4090 实验启动。首页的核心真机评测与数据规模研究线标为 `running`；指标、真机视频和实测系统性能尚未回填。E0–E6 是详细实验协议，其完成状态不能从“实验已启动”推断。首页矩阵使用 `site/assets/report-data.js` 作为共享维护入口。
+状态更新：双臂 SO-101 / 8×RTX 4090 实验已启动，匹配闭环对照仍为 `running`。step12000 的 Z1–Z5 离线诊断与留出真机可视化已核验：主页展示 Z1 精度与 Z3/Z4 数值门禁，实验子页保留完整研究矩阵和 E0–E6 协议。尚无独占环境毫秒延迟或新的真机闭环成功率。共享维护入口为 `site/assets/report-data.js`，协议完成状态不能从“实验已启动”推断。
 
 ## 当前结论与证据类型
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 0.4 / 0.8 / 1.6 秒预测共享当前特征，形成 384 个 D token | [Signal] | 已检查源码与配置 | `WFANVLATemporal.py` 的 `encode_sequence` / `build_conditions` |
 | 按 32 个动作结束时刻查询 D，用逐层门控调制动作专家 | [Signal] | 三份已检查配方都开启，源码与之相符 | `temporal_expert.py` 的 `FutureGoalPool`、`_goals`、`_layer_condition` |
-| 条件流不读取含噪动作，可在一次预测调用内缓存 | [Signal] | 实现支持；未测加速幅度 | `tristream_expert.py` 的 `_conditions` / `prepare_conditions`；E5 |
+| 条件流不读取含噪动作，可在一次预测调用内缓存 | [Signal] | Z3 的缓存/非缓存动作数值一致性已通过；加速幅度未测 | `tristream_expert.py` 的 `_conditions` / `prepare_conditions`；E5 |
 | 未来预测提高闭环成功率 | [Bet] | 合理但未被匹配重训证明 | E1：`[C,P,P−C]` vs `[C,C,0]` |
 | 多时间尺度、逐动作时间目标各有独立贡献 | [Bet] | 当前没有对应因果证据 | E2：2 × 2 因素设计 |
 | 显式差分可能改善优化，而不是增加独立信息 | [Inference] | P−C 由 C、P 确定；收益需实测 | E3：`[C,P,P−C]` vs `[C,P,0]` |
@@ -44,13 +44,13 @@ E1 推荐瓶杯与铃/微波炉/物体两个任务族：2 变体 × 2 任务族 
 
 ## 源码与文献依据
 
-本地证据基目录：工作区 `wfan-report/evidence/handoff-20261208/`。未执行归档训练脚本，未反序列化权重执行代码，未重跑评测。
+历史交接源码审阅与 step12000 离线核验分别归档。公开数据记录来源哈希与统计口径，原始证据不进入网站发布目录。本次展示改版不启动训练，也不重新运行基准。
 
 - `source/starVLA/starVLA/model/framework/VLM4A/WFANVLATemporal.py`：多时刻预测、空间池化、`detach`、current-only 干预入口。`encode_sequence` 从第 179 行开始，`build_conditions` 从第 190 行开始。
 - `source/starVLA/starVLA/model/modules/action_model/temporal_expert.py`：`FutureGoalPool` 从第 39 行开始；动作结束时刻与逐层门控在第 86–99 行；条件缓存在第 113 行起。
 - 同目录 `tristream_expert.py`：三路参数划分、注意力与逐层条件缓存。
 - `experiment_configs/midtrain/config.yaml`、`experiment_configs/robospa/config.yaml`、`evidence/libero/config.yaml`：均选择 `WFANVLATemporal`，启用 `goal_modulation`，`goal_time_reference: end`。它们支持实现描述，不自动绑定所有历史评测。
-- `site/results.json`：保留原始 14 条基准聚合记录、计数、协议例外与来源哈希，本轮未修改。
+- `site/results.json`：保留历史基准聚合、计数、协议例外与来源哈希，并同步新增的 step12000 离线核验。
 - [LaWAM v2 方法原文](https://arxiv.org/html/2606.15768v2)：用于辨明冻结 LAM 解码器、潜空间视觉子目标等已有贡献；没有移植其速度或成功率作为 WFAN0 结果。
 - [π0.5](https://arxiv.org/abs/2504.16054)、[DINOv3](https://arxiv.org/abs/2508.10104)、[V-JEPA 2](https://arxiv.org/abs/2506.09985)：初始化、表示与相关研究背景。
 - 检索过本地 VLA-Handbook 的 LaWAM 拆解，再核对上面的论文原文。知识库中的自动摘要与领域预测不作为 WFAN0 的实验证据。

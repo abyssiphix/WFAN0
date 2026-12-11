@@ -5,3 +5,13 @@ Thumbs.db
 *.zip
 .env
 .env.*
+
+# Private source evidence, browser profiles and local integration utilities.
+/evidence/
+/tmp/
+/tools/local-*
+/tools/import-step12000.mjs
+/tools/refine-step12000-charts.mjs
+/tools/update-step12000-pages.mjs
+/tools/verify-step12000-browser.mjs
+/tools/verify-step12000-import.mjs

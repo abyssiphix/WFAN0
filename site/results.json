@@ -1,7 +1,7 @@
 {
   "project": "WFAN0",
   "status": "local technical report",
-  "evidence_scope": "Archived aggregate counts checked for arithmetic consistency. No independent benchmark rerun. No matched-baseline or speedup claim.",
+  "evidence_scope": "Archived benchmark counts checked for arithmetic consistency; no independent benchmark rerun. Step12000 real-robot offline Z1–Z5 diagnostics and visualizations verified. Matched closed-loop gains and latency remain unmeasured.",
   "libero": {
     "checkpoint_scope": "one checkpoint across four suites",
     "tasks": 40,
@@ -261,15 +261,15 @@
     "scope": "One selected rollout; not an independent verification of aggregate success rates."
   },
   "schema_version": 2,
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "research_status": {
     "real_robot": "running",
     "hardware": "8 × RTX 4090",
     "confirmed_by": "project owner",
     "confirmed_on": "2026-12-09",
     "scope": {
-      "zh": "已确认真机实验启动；未提供完成结果。",
-      "en": "Real-robot experiments confirmed running; completed results have not been supplied."
+      "zh": "真机训练与匹配闭环对照进行中；step12000留出轨迹离线诊断已核验，闭环指标仍待完成。",
+      "en": "Real-robot training and matched closed-loop comparisons are running. Step12000 held-out offline diagnostics are verified; closed-loop metrics remain pending."
     }
   },
   "model": {
@@ -313,8 +313,8 @@
         "en": "Real-world · dual-arm five-bowl stacking"
       },
       "short": {
-        "zh": "SO-101 真机",
-        "en": "SO-101 real world"
+        "zh": "真机闭环实测 · 进行中",
+        "en": "Real-robot closed loop · running"
       },
       "setting": {
         "zh": "双臂 SO-101 · 12-DoF",
@@ -487,6 +487,81 @@
       "autonomous": null,
       "source_speed": null,
       "chapters": []
+    },
+    {
+      "id": "step12000_heldout",
+      "enabled": true,
+      "preferred": false,
+      "status": "verified",
+      "src": "assets/media/z5_step12000/heldout_episode_all_horizons.mp4",
+      "poster": "assets/media/z5_step12000/preview.png",
+      "fps": 30,
+      "audio": false,
+      "title": {
+        "zh": "真机潜空间预见 · 留出轨迹热力图",
+        "en": "Real-robot latent foresight · held-out heatmaps"
+      },
+      "short": {
+        "zh": "真机潜空间预见 · 留出轨迹",
+        "en": "Real-robot foresight · held-out"
+      },
+      "setting": {
+        "zh": "SO-101 留出示范 · step12000 · 三时点预测核验",
+        "en": "SO-101 held-out demonstration · step12000 · three-horizon audit"
+      },
+      "caption": {
+        "zh": "纯因果条件先验预测；真实未来仅用于对比面板。这是离线示范轨迹上的预测核验，不是闭环自主执行回合。",
+        "en": "Causal prior predictions; actual future observations appear only in comparison panels. An offline forecast audit on a recorded demonstration, not an autonomous closed-loop rollout."
+      },
+      "autonomous": false,
+      "source_speed": 1,
+      "lockSpeed": true,
+      "protocol_verified": true,
+      "chapters": [
+        {
+          "time": 5.2,
+          "label": {
+            "zh": "抓碗前",
+            "en": "Before grasp"
+          }
+        },
+        {
+          "time": 5.8,
+          "label": {
+            "zh": "抬碗转移",
+            "en": "Lift and transfer"
+          }
+        },
+        {
+          "time": 7,
+          "label": {
+            "zh": "中心对齐",
+            "en": "Center alignment"
+          }
+        }
+      ],
+      "chapter_note": {
+        "zh": "人工审阅阶段帧；不代表精确接触或完成时刻。",
+        "en": "Visually reviewed stages, not exact contact or completion timestamps."
+      },
+      "protocol_note": {
+        "zh": "episode_82 · 1134帧 · 30 FPS · 37.8秒；targets=False 先验计算；共享 P99 Inferno [0, 34.85]。当前与未来教师均独立单帧编码；末帧仅显示真实RGB。",
+        "en": "episode_82 · 1,134 frames · 30 FPS · 37.8s; targets=False prior computation; shared P99 Inferno [0, 34.85]. Current/future teacher frames are encoded separately at batch1; the final frame shows RGB only."
+      },
+      "encoding": {
+        "source_codec": "MPEG-4 Part 2",
+        "browser_codec": "H.264 High / yuv420p",
+        "fast_start": true,
+        "frames": 1134,
+        "duration_seconds": 37.8,
+        "fps": 30,
+        "width": 1280,
+        "height": 1196,
+        "cropped": false,
+        "speed_changed": false,
+        "source_sha256": "edde8a97e8f92c4a273a6f9d1b8a00c2696ddc2be7c6bc6590c7abdb1c58d132",
+        "browser_sha256": "fa738da1c349b0474f1aaed9f60e87c8014cae7c5a1f74bff1c234510cb0fb31"
+      }
     }
   ],
   "diagnostics": {
@@ -732,26 +807,26 @@
     {
       "id": "probes",
       "label": {
-        "zh": "屏蔽与数据规模",
-        "en": "Probes & data scale"
+        "zh": "诊断与预测核验",
+        "en": "Diagnostics & forecast audit"
       },
       "priority": "DIAGNOSTICS",
       "title": {
-        "zh": "同一权重下的敏感性。",
-        "en": "Sensitivity under the same weights."
+        "zh": "预测质量与同权重敏感性。",
+        "en": "Forecast quality and same-weight sensitivity."
       },
       "description": {
-        "zh": "推理屏蔽用于诊断依赖关系；独立的数据规模对照检验示范数量。 真机覆盖五碗叠放、桌面清理与快餐店配餐三任务。",
-        "en": "Inference interventions diagnose dependencies; a separate scaling study tests demonstration count. Real-robot studies cover Five-Bowl Stacking, Tabletop Cleanup, and Fast-Food Meal Assembly."
+        "zh": "step12000 · 8条留出真机轨迹。Z1与Z2已核验；匹配训练及π₀.₅闭环对照仍在进行。",
+        "en": "step12000 · 8 held-out real-robot trajectories. Z1 and Z2 are verified; matched training and closed-loop π₀.₅ comparisons remain in progress."
       },
       "status": "running",
       "controlled": {
-        "zh": "屏蔽实验固定同一检查点、留出窗口、有效轴/时间掩码与动作噪声。规模实验固定其余训练/评测协议。",
-        "en": "Probes share checkpoint, held-out windows, valid-axis/time masks, and action noise. Scaling holds the remaining training/evaluation protocol fixed."
+        "zh": "固定step12000权重、8条留出轨迹与有效未来/动作掩码。Z2每窗口8组固定流时间u与高斯噪声；12个有效动作维，轨迹簇等权。",
+        "en": "Fixed step12000 weights, 8 held-out trajectories, valid-future/action masks. Z2 uses 8 fixed flow times u and Gaussian noise draws per window; 12 valid action coordinates, equal trajectory-cluster weighting."
       },
       "caution": {
-        "zh": "D 流含当前特征。置零 D 或推理时抹除未来会引入分布变化，不能替代匹配重训的因果证据。80/120 是计划示范预算。",
-        "en": "D includes current features. Zeroing D or removing futures at inference shifts the input distribution; neither replaces matched retraining. 80/120 are planned demonstration budgets."
+        "zh": "离线屏蔽存在分布偏移，并受观测历史等条件的共适应影响。D包含当前特征；置零D不能单独归因于未来预测。离线误差不等于闭环成功率，也不能替代匹配重训。",
+        "en": "Inference masks shift the input distribution and interact with co-adapted conditions such as observation history. D includes current features, so zeroing D cannot isolate future prediction. Offline errors are not closed-loop success rates and do not replace matched retraining."
       },
       "variants": [
         {
@@ -841,52 +916,316 @@
       ],
       "lines": [
         {
-          "id": "flow_error",
+          "id": "feature_forecast",
           "label": {
-            "zh": "留出集 Flow 重建误差",
-            "en": "Held-out flow reconstruction"
+            "zh": "真机留出集 · 三时点特征预测误差下降 (Z1)",
+            "en": "Held-out real robot · three-horizon feature error reduction (Z1)"
           },
-          "status": "planned",
-          "hardware": null,
-          "metrics": null
+          "status": "verified",
+          "hardware": "RTX 4090 · batch 1 · BF16",
+          "evidence_kind": "z1",
+          "variant_override": [
+            {
+              "id": "h0.4",
+              "label": {
+                "zh": "+0.4s",
+                "en": "+0.4s"
+              },
+              "tensor": "Pτ → DINOv3(o[t+0.4])",
+              "tokens": null,
+              "world_supervision": null,
+              "control": {
+                "zh": "相同当前特征C基线；有效未来掩码",
+                "en": "Same stay-current C baseline; valid future mask"
+              }
+            },
+            {
+              "id": "h0.8",
+              "label": {
+                "zh": "+0.8s",
+                "en": "+0.8s"
+              },
+              "tensor": "Pτ → DINOv3(o[t+0.8])",
+              "tokens": null,
+              "world_supervision": null,
+              "control": {
+                "zh": "相同当前特征C基线；有效未来掩码",
+                "en": "Same stay-current C baseline; valid future mask"
+              }
+            },
+            {
+              "id": "h1.6",
+              "label": {
+                "zh": "+1.6s",
+                "en": "+1.6s"
+              },
+              "tensor": "Pτ → DINOv3(o[t+1.6])",
+              "tokens": null,
+              "world_supervision": null,
+              "control": {
+                "zh": "相同当前特征C基线；有效未来掩码",
+                "en": "Same stay-current C baseline; valid future mask"
+              }
+            }
+          ],
+          "metrics": {
+            "type": "bar",
+            "unit": "%",
+            "decimals": 2,
+            "higher_better": true,
+            "compare_baseline": false,
+            "source": "WFAN0 step12000 · verified Z1 · equal trajectory-cluster weighting",
+            "values": [
+              {
+                "variant": "h0.4",
+                "value": 21.540926704714202,
+                "ci95": [
+                  20.05802010435549,
+                  23.08552616300803
+                ]
+              },
+              {
+                "variant": "h0.8",
+                "value": 26.053821721703617,
+                "ci95": [
+                  23.740670762412815,
+                  28.29187583589203
+                ]
+              },
+              {
+                "variant": "h1.6",
+                "value": 28.46783258922272,
+                "ci95": [
+                  26.81161843648304,
+                  30.44772438340855
+                ]
+              }
+            ],
+            "notes": {
+              "zh": "128个密集窗口，按有效未来掩码过滤；相对维持当前特征C的MSE下降。95%轨迹簇Bootstrap，20,000次重采样。",
+              "en": "128 dense windows filtered by valid-future masks; MSE reduction relative to retaining current features C. 95% trajectory-cluster bootstrap, 20,000 resamples."
+            }
+          }
         },
         {
-          "id": "real_scaling",
+          "id": "flow_error",
           "label": {
-            "zh": "三任务套件 · 80 / 120 示范",
-            "en": "Three-task suite · 80 / 120 demos"
+            "zh": "同权重7档推理屏蔽 · Flow MSE (Z2)",
+            "en": "Seven same-weight inference interventions · Flow MSE (Z2)"
+          },
+          "status": "verified",
+          "hardware": "GPU 4 → GPU 6; sequential single-GPU execution",
+          "variant_override": [
+            {
+              "id": "normal",
+              "label": {
+                "zh": "正常预测",
+                "en": "Normal prediction"
+              },
+              "tensor": "[C, Pτ, Pτ−C]",
+              "tokens": 384,
+              "world_supervision": true,
+              "control": {
+                "zh": "同一 step12000 权重；仅推理干预；单时距屏蔽以 C 替换 Pτ，保留 token 数",
+                "en": "Same step12000 checkpoint; inference-only. Single-horizon masks replace Pτ with C while retaining token slots."
+              }
+            },
+            {
+              "id": "erase_future",
+              "label": {
+                "zh": "抹除未来变化",
+                "en": "Erase future change"
+              },
+              "tensor": "[C, C, 0]",
+              "tokens": 384,
+              "world_supervision": true,
+              "control": {
+                "zh": "同一 step12000 权重；仅推理干预；单时距屏蔽以 C 替换 Pτ，保留 token 数",
+                "en": "Same step12000 checkpoint; inference-only. Single-horizon masks replace Pτ with C while retaining token slots."
+              }
+            },
+            {
+              "id": "zero_d",
+              "label": {
+                "zh": "D 流置零",
+                "en": "Zero D"
+              },
+              "tensor": "D = 0",
+              "tokens": 384,
+              "world_supervision": true,
+              "control": {
+                "zh": "当前特征C及预测条件一并从D流移除",
+                "en": "Removes both current C and forecast conditions from D"
+              }
+            },
+            {
+              "id": "mask_04",
+              "label": {
+                "zh": "屏蔽 0.4s",
+                "en": "Mask 0.4s"
+              },
+              "tensor": "mask(D0.4)",
+              "tokens": 384,
+              "world_supervision": true,
+              "control": {
+                "zh": "同一 step12000 权重；仅推理干预；单时距屏蔽以 C 替换 Pτ，保留 token 数",
+                "en": "Same step12000 checkpoint; inference-only. Single-horizon masks replace Pτ with C while retaining token slots."
+              }
+            },
+            {
+              "id": "mask_08",
+              "label": {
+                "zh": "屏蔽 0.8s",
+                "en": "Mask 0.8s"
+              },
+              "tensor": "mask(D0.8)",
+              "tokens": 384,
+              "world_supervision": true,
+              "control": {
+                "zh": "同一 step12000 权重；仅推理干预；单时距屏蔽以 C 替换 Pτ，保留 token 数",
+                "en": "Same step12000 checkpoint; inference-only. Single-horizon masks replace Pτ with C while retaining token slots."
+              }
+            },
+            {
+              "id": "mask_16",
+              "label": {
+                "zh": "屏蔽 1.6s",
+                "en": "Mask 1.6s"
+              },
+              "tensor": "mask(D1.6)",
+              "tokens": 384,
+              "world_supervision": true,
+              "control": {
+                "zh": "同一 step12000 权重；仅推理干预；单时距屏蔽以 C 替换 Pτ，保留 token 数",
+                "en": "Same step12000 checkpoint; inference-only. Single-horizon masks replace Pτ with C while retaining token slots."
+              }
+            },
+            {
+              "id": "no_explicit_diff",
+              "label": {
+                "zh": "移除显式差分",
+                "en": "No explicit difference"
+              },
+              "tensor": "[C, Pτ, 0]",
+              "tokens": 384,
+              "world_supervision": true,
+              "control": {
+                "zh": "同一 step12000 权重；仅推理干预；单时距屏蔽以 C 替换 Pτ，保留 token 数",
+                "en": "Same step12000 checkpoint; inference-only. Single-horizon masks replace Pτ with C while retaining token slots."
+              }
+            }
+          ],
+          "metrics": {
+            "type": "bar",
+            "unit": "Flow MSE",
+            "higher_better": false,
+            "source": "WFAN0 step12000 · verified Z2 · dense128 / 8 trajectories",
+            "values": [
+              {
+                "variant": "normal",
+                "value": 0.12243602177181856,
+                "ci95": [
+                  0.09787030675928463,
+                  0.14960015025592516
+                ],
+                "delta_ci95": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "variant": "erase_future",
+                "value": 0.11927433447735325,
+                "ci95": [
+                  0.09478077592883594,
+                  0.14585164208676815
+                ],
+                "delta_ci95": [
+                  -0.005187461698426432,
+                  -0.0011722206714352978
+                ]
+              },
+              {
+                "variant": "zero_d",
+                "value": 0.13872648103358642,
+                "ci95": [
+                  0.11569690846249614,
+                  0.1643451057573202
+                ],
+                "delta_ci95": [
+                  0.006098919295197902,
+                  0.028890633678329804
+                ]
+              },
+              {
+                "variant": "mask_04",
+                "value": 0.12104668420744247,
+                "ci95": [
+                  0.09652008141411912,
+                  0.14813533882849583
+                ],
+                "delta_ci95": [
+                  -0.002568949390877151,
+                  -0.000255303307213243
+                ]
+              },
+              {
+                "variant": "mask_08",
+                "value": 0.12061000576721881,
+                "ci95": [
+                  0.09598031405934648,
+                  0.1478622556608201
+                ],
+                "delta_ci95": [
+                  -0.003053107434766389,
+                  -0.0007010918634478003
+                ]
+              },
+              {
+                "variant": "mask_16",
+                "value": 0.12167012750725803,
+                "ci95": [
+                  0.0974584820939981,
+                  0.14835270531281708
+                ],
+                "delta_ci95": [
+                  -0.001551742257049682,
+                  0.00008394216319942221
+                ]
+              },
+              {
+                "variant": "no_explicit_diff",
+                "value": 0.11890490920836783,
+                "ci95": [
+                  0.09440893993456712,
+                  0.14626402949559747
+                ],
+                "delta_ci95": [
+                  -0.005680967766915046,
+                  -0.0015938032887561349
+                ]
+              }
+            ],
+            "notes": {
+              "zh": "同一权重下七种推理条件；8 条留出轨迹、128 个窗口；轨迹等权。不是七个训练模型，也不是真机成功率。区间与有符号时间段差异见原始报告。",
+              "en": "Seven inference conditions under one checkpoint; 8 held-out trajectories, 128 windows, equal trajectory weighting. Not seven trained models or robot success rates. Intervals and signed temporal differences remain in the raw report."
+            },
+            "decimals": 4
+          },
+          "evidence_kind": "z2"
+        },
+        {
+          "id": "real_so101",
+          "label": {
+            "zh": "SO-101 · 真机训练与π₀.₅对照",
+            "en": "SO-101 · real-robot training & π₀.₅ comparison"
           },
           "status": "running",
           "hardware": "8 × RTX 4090",
           "metrics": null,
-          "x_values": [
-            80,
-            120
-          ],
-          "variant_override": [
-            {
-              "id": "full",
-              "label": {
-                "zh": "WFAN Full",
-                "en": "WFAN Full"
-              },
-              "tensor": "80 → 120 episodes",
-              "tokens": 384,
-              "world_supervision": true,
-              "control": {
-                "zh": "相同留出集与任务协议",
-                "en": "Same held-out set and task protocol"
-              }
-            }
-          ],
-          "tasks": [
-            "five_bowls",
-            "desk_cleanup",
-            "fast_food"
-          ],
           "description": {
-            "zh": "真机三任务套件：五碗叠放、桌面清理、快餐店配餐。逐任务匹配示范与预算，实测指标待核验。",
-            "en": "Real-robot suite: Five-Bowl Stacking, Tabletop Cleanup, and Fast-Food Meal Assembly. Match demonstrations and budget per task; measurements await verification."
+            "zh": "匹配训练及闭环对照仍在进行；成功率尚未核验。",
+            "en": "Matched training and closed-loop comparisons are running; success rates are not yet verified."
           }
         }
       ]
@@ -912,8 +1251,8 @@
         "en": "RTX 4090, batch 1, identical dtype, checkpoint, inputs, and initial noise; 50 warm-up calls and at least 500 synchronized measurements."
       },
       "caution": {
-        "zh": "规划吞吐 1000/ms 不等于控制频率；20 Hz 是配置的指令时间网格。实测延迟、P50/P95、显存与数值误差都待回填。",
-        "en": "Planning throughput (1000/ms) is not control frequency. 20 Hz is the configured command grid. Latency, P50/P95, memory, and numerical error are pending."
+        "zh": "缓存数值一致不等于速度提升。N=50只是积分参考解，非真实动作；N增大不保证示范误差降低。20Hz仅为配置的动作时间网格，不是实测控制频率。",
+        "en": "Numerical cache agreement is not a speedup measurement. N=50 is a numerical integration reference, not ground truth; larger N need not reduce demonstration error. 20Hz is the configured action-time grid, not a measured control rate."
       },
       "variants": [
         {
@@ -961,7 +1300,12 @@
             5,
             10,
             20
-          ]
+          ],
+          "evidence_kind": "systems",
+          "pending_note": {
+            "zh": "Z3数值门禁已通过，Z4收敛已测。毫秒级延迟、P50/P95和控制频率尚未计时，等待独占环境。",
+            "en": "Z3 numerical agreement passed and Z4 convergence was measured. Millisecond latency, P50/P95 and control frequency remain unmeasured pending an exclusive environment."
+          }
         }
       ]
     }
@@ -975,8 +1319,8 @@
           "en": "Five-Bowl Stacking"
         },
         "short": {
-          "zh": "01 · 五碗叠放",
-          "en": "01 · Five-Bowl Stacking"
+          "zh": "真机闭环实测 · 进行中",
+          "en": "Real-robot closed loop · running"
         },
         "status": "running",
         "challengeTag": {
@@ -1134,5 +1478,917 @@
         "chapters": []
       }
     ]
+  },
+  "step12000": {
+    "status": "verified",
+    "checkpoint_step": 12000,
+    "checkpoint_sha256": "b83e25abcaa8cde22d59795171e2f6320890c349a74ef4518eb67fa66087793a",
+    "source_summary_sha256": "1b93cd00c6ad179af6bc56eed919b934f2b03c27f42428a6ef4da7734248f425",
+    "independent_trajectories": 8,
+    "window_sets": {
+      "standard": 32,
+      "dense": 128,
+      "unique": 152
+    },
+    "bootstrap": {
+      "unit": "trajectory",
+      "paired": true,
+      "replicates": 20000,
+      "seed": 12000,
+      "confidence_level": 0.95,
+      "method": "percentile; pointwise, not simultaneous"
+    },
+    "z1": {
+      "standard": [
+        {
+          "horizon": 0.4,
+          "valid_windows": 32,
+          "reduction": {
+            "estimate": 22.55407140420114,
+            "ci95": [
+              16.044668192153058,
+              27.484372662198208
+            ]
+          },
+          "causal_mse": {
+            "estimate": 0.11664341331925243,
+            "ci95": [
+              0.10058354120701551,
+              0.13371767557691783
+            ]
+          },
+          "current_mse": {
+            "estimate": 0.1506127119064331,
+            "ci95": [
+              0.12308730860240757,
+              0.17904092702665364
+            ]
+          },
+          "posterior_mse": {
+            "estimate": 0.11230307607911527,
+            "ci95": [
+              0.09578484890516847,
+              0.12967475363984704
+            ]
+          },
+          "causal_cosine": {
+            "estimate": 0.9379067327827215,
+            "ci95": [
+              0.9284027609974146,
+              0.9469208717346191
+            ]
+          },
+          "posterior_cosine": {
+            "estimate": 0.9402606710791588,
+            "ci95": [
+              0.9304697483777999,
+              0.9496073145419359
+            ]
+          }
+        },
+        {
+          "horizon": 0.8,
+          "valid_windows": 32,
+          "reduction": {
+            "estimate": 28.809556572549987,
+            "ci95": [
+              23.099129413815778,
+              33.006718534155546
+            ]
+          },
+          "causal_mse": {
+            "estimate": 0.15217571356333792,
+            "ci95": [
+              0.13278298160294072,
+              0.17504517850466073
+            ]
+          },
+          "current_mse": {
+            "estimate": 0.21375862578861415,
+            "ci95": [
+              0.17593814502470195,
+              0.25114179169759154
+            ]
+          },
+          "posterior_mse": {
+            "estimate": 0.1469918538350612,
+            "ci95": [
+              0.12609913642518222,
+              0.16993336635641754
+            ]
+          },
+          "causal_cosine": {
+            "estimate": 0.917608605697751,
+            "ci95": [
+              0.904500987380743,
+              0.928668612614274
+            ]
+          },
+          "posterior_cosine": {
+            "estimate": 0.9205992724746466,
+            "ci95": [
+              0.9073086548596621,
+              0.9327007504645735
+            ]
+          }
+        },
+        {
+          "horizon": 1.6,
+          "valid_windows": 32,
+          "reduction": {
+            "estimate": 29.46393850697341,
+            "ci95": [
+              23.92187098407077,
+              34.702019057522634
+            ]
+          },
+          "causal_mse": {
+            "estimate": 0.19118634588085115,
+            "ci95": [
+              0.17027986142784357,
+              0.21577792055904865
+            ]
+          },
+          "current_mse": {
+            "estimate": 0.2710476624779403,
+            "ci95": [
+              0.23926507448777556,
+              0.3058685109950601
+            ]
+          },
+          "posterior_mse": {
+            "estimate": 0.18522157752886415,
+            "ci95": [
+              0.16567425360553897,
+              0.20797266880981624
+            ]
+          },
+          "causal_cosine": {
+            "estimate": 0.8952873237431049,
+            "ci95": [
+              0.8807405009865761,
+              0.9075149568729102
+            ]
+          },
+          "posterior_cosine": {
+            "estimate": 0.8985704053193331,
+            "ci95": [
+              0.8852171525359154,
+              0.9102011566050351
+            ]
+          }
+        }
+      ],
+      "dense": [
+        {
+          "horizon": 0.4,
+          "valid_windows": 120,
+          "reduction": {
+            "estimate": 21.540926704714202,
+            "ci95": [
+              20.05802010435549,
+              23.08552616300803
+            ]
+          },
+          "causal_mse": {
+            "estimate": 0.11786434603855014,
+            "ci95": [
+              0.106907586256663,
+              0.12794013656675818
+            ]
+          },
+          "current_mse": {
+            "estimate": 0.1502239844140907,
+            "ci95": [
+              0.13553699718167384,
+              0.16411017496371644
+            ]
+          },
+          "posterior_mse": {
+            "estimate": 0.11156340468054016,
+            "ci95": [
+              0.10135425018767515,
+              0.12118085970481236
+            ]
+          },
+          "causal_cosine": {
+            "estimate": 0.9372566352287928,
+            "ci95": [
+              0.9316366431862115,
+              0.9433913066983224
+            ]
+          },
+          "posterior_cosine": {
+            "estimate": 0.9405398920178413,
+            "ci95": [
+              0.9350585356354713,
+              0.9463305289546649
+            ]
+          }
+        },
+        {
+          "horizon": 0.8,
+          "valid_windows": 120,
+          "reduction": {
+            "estimate": 26.053821721703617,
+            "ci95": [
+              23.740670762412815,
+              28.29187583589203
+            ]
+          },
+          "causal_mse": {
+            "estimate": 0.15470675515631835,
+            "ci95": [
+              0.14206547159701585,
+              0.1657945178449154
+            ]
+          },
+          "current_mse": {
+            "estimate": 0.20921534926941,
+            "ci95": [
+              0.19200816371788582,
+              0.22488353531807662
+            ]
+          },
+          "posterior_mse": {
+            "estimate": 0.14987853399167458,
+            "ci95": [
+              0.13785164840519426,
+              0.1609190698713064
+            ]
+          },
+          "causal_cosine": {
+            "estimate": 0.9162572607398033,
+            "ci95": [
+              0.9100036988655726,
+              0.9234230188156168
+            ]
+          },
+          "posterior_cosine": {
+            "estimate": 0.9187689488132794,
+            "ci95": [
+              0.9123600562413534,
+              0.9257125839839379
+            ]
+          }
+        },
+        {
+          "horizon": 1.6,
+          "valid_windows": 116,
+          "reduction": {
+            "estimate": 28.46783258922272,
+            "ci95": [
+              26.81161843648304,
+              30.44772438340855
+            ]
+          },
+          "causal_mse": {
+            "estimate": 0.1941766327069629,
+            "ci95": [
+              0.17846982140714923,
+              0.20948039784672715
+            ]
+          },
+          "current_mse": {
+            "estimate": 0.27145358477940873,
+            "ci95": [
+              0.25274594943449347,
+              0.29115918308452116
+            ]
+          },
+          "posterior_mse": {
+            "estimate": 0.1895515778057632,
+            "ci95": [
+              0.1752544566279366,
+              0.204256310043413
+            ]
+          },
+          "causal_cosine": {
+            "estimate": 0.8932922262521017,
+            "ci95": [
+              0.8845337877316135,
+              0.9023133206908546
+            ]
+          },
+          "posterior_cosine": {
+            "estimate": 0.8959464512765407,
+            "ci95": [
+              0.8874065550070788,
+              0.9043059999389308
+            ]
+          }
+        }
+      ]
+    },
+    "z2": {
+      "normal": {
+        "flow_mse": {
+          "estimate": 0.12243602177181856,
+          "ci95": [
+            0.09787030675928463,
+            0.14960015025592516
+          ]
+        },
+        "flow_delta": {
+          "estimate": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "action_rmse": {
+          "estimate": 0.1934645659980988,
+          "ci95": [
+            0.15983398792875705,
+            0.22977406865436253
+          ]
+        },
+        "action_mae": {
+          "estimate": 0.08817822794277057,
+          "ci95": [
+            0.0752165993317992,
+            0.10206640290051727
+          ]
+        }
+      },
+      "erase_future": {
+        "flow_mse": {
+          "estimate": 0.11927433447735325,
+          "ci95": [
+            0.09478077592883594,
+            0.14585164208676815
+          ]
+        },
+        "flow_delta": {
+          "estimate": -0.0031616872944653096,
+          "ci95": [
+            -0.005187461698426432,
+            -0.0011722206714352978
+          ]
+        },
+        "action_rmse": {
+          "estimate": 0.19119866329812965,
+          "ci95": [
+            0.15728071365294505,
+            0.22734915452707796
+          ]
+        },
+        "action_mae": {
+          "estimate": 0.08715009184385963,
+          "ci95": [
+            0.07376121269017814,
+            0.10127185814978501
+          ]
+        }
+      },
+      "zero_d": {
+        "flow_mse": {
+          "estimate": 0.13872648103358642,
+          "ci95": [
+            0.11569690846249614,
+            0.1643451057573202
+          ]
+        },
+        "flow_delta": {
+          "estimate": 0.016290459261767865,
+          "ci95": [
+            0.006098919295197902,
+            0.028890633678329804
+          ]
+        },
+        "action_rmse": {
+          "estimate": 0.2055711847707219,
+          "ci95": [
+            0.1791529755891999,
+            0.23267902590912592
+          ]
+        },
+        "action_mae": {
+          "estimate": 0.10884562391667166,
+          "ci95": [
+            0.09449418896521461,
+            0.12255164983330297
+          ]
+        }
+      },
+      "mask_04": {
+        "flow_mse": {
+          "estimate": 0.12104668420744247,
+          "ci95": [
+            0.09652008141411912,
+            0.14813533882849583
+          ]
+        },
+        "flow_delta": {
+          "estimate": -0.001389337564376092,
+          "ci95": [
+            -0.002568949390877151,
+            -0.000255303307213243
+          ]
+        },
+        "action_rmse": {
+          "estimate": 0.19261788786336062,
+          "ci95": [
+            0.15847168658171154,
+            0.22886718048833007
+          ]
+        },
+        "action_mae": {
+          "estimate": 0.08782470226365166,
+          "ci95": [
+            0.07463791192284124,
+            0.10177356601222916
+          ]
+        }
+      },
+      "mask_08": {
+        "flow_mse": {
+          "estimate": 0.12061000576721881,
+          "ci95": [
+            0.09598031405934648,
+            0.1478622556608201
+          ]
+        },
+        "flow_delta": {
+          "estimate": -0.0018260160045997509,
+          "ci95": [
+            -0.003053107434766389,
+            -0.0007010918634478003
+          ]
+        },
+        "action_rmse": {
+          "estimate": 0.19214281220217808,
+          "ci95": [
+            0.15785830501224507,
+            0.22872011229393116
+          ]
+        },
+        "action_mae": {
+          "estimate": 0.0875717818799701,
+          "ci95": [
+            0.07442448178376943,
+            0.10158889068713506
+          ]
+        }
+      },
+      "mask_16": {
+        "flow_mse": {
+          "estimate": 0.12167012750725803,
+          "ci95": [
+            0.0974584820939981,
+            0.14835270531281708
+          ]
+        },
+        "flow_delta": {
+          "estimate": -0.0007658942645605293,
+          "ci95": [
+            -0.001551742257049682,
+            0.00008394216319942221
+          ]
+        },
+        "action_rmse": {
+          "estimate": 0.1930105906059678,
+          "ci95": [
+            0.1597778746373778,
+            0.22903692746149087
+          ]
+        },
+        "action_mae": {
+          "estimate": 0.08796697894265548,
+          "ci95": [
+            0.07509996576709482,
+            0.10168579706193857
+          ]
+        }
+      },
+      "no_explicit_diff": {
+        "flow_mse": {
+          "estimate": 0.11890490920836783,
+          "ci95": [
+            0.09440893993456712,
+            0.14626402949559747
+          ]
+        },
+        "flow_delta": {
+          "estimate": -0.0035311125634507334,
+          "ci95": [
+            -0.005680967766915046,
+            -0.0015938032887561349
+          ]
+        },
+        "action_rmse": {
+          "estimate": 0.19060919107879173,
+          "ci95": [
+            0.1565771130908409,
+            0.22705928748315696
+          ]
+        },
+        "action_mae": {
+          "estimate": 0.0869867238566086,
+          "ci95": [
+            0.0737790864872315,
+            0.1009968862229588
+          ]
+        }
+      }
+    },
+    "z3": {
+      "standard": {
+        "included_windows": 32,
+        "excluded_windows": 0,
+        "max_action_error": 0,
+        "mean_action_error": 0
+      },
+      "dense": {
+        "included_windows": 116,
+        "excluded_windows": 12,
+        "max_action_error": 0,
+        "mean_action_error": 0
+      }
+    },
+    "z4": [
+      {
+        "n": 1,
+        "vs_n50_rmse": {
+          "estimate": 0.04536893521427463,
+          "ci95": [
+            0.04017987160257129,
+            0.051269456185822807
+          ]
+        },
+        "vs_gt_rmse": {
+          "estimate": 0.18944193049076427,
+          "ci95": [
+            0.1588771359449891,
+            0.22154486247263463
+          ]
+        },
+        "vs_gt_mae": {
+          "estimate": 0.0923169287749909,
+          "ci95": [
+            0.08013341992872752,
+            0.10524086872098715
+          ]
+        }
+      },
+      {
+        "n": 2,
+        "vs_n50_rmse": {
+          "estimate": 0.03230023853603948,
+          "ci95": [
+            0.028827941731059466,
+            0.035780856264411014
+          ]
+        },
+        "vs_gt_rmse": {
+          "estimate": 0.19062001783962354,
+          "ci95": [
+            0.15845072824494386,
+            0.2244775672753366
+          ]
+        },
+        "vs_gt_mae": {
+          "estimate": 0.0886355573482801,
+          "ci95": [
+            0.07590782181664345,
+            0.10226693951941063
+          ]
+        }
+      },
+      {
+        "n": 3,
+        "vs_n50_rmse": {
+          "estimate": 0.025947025631872022,
+          "ci95": [
+            0.02368169444268129,
+            0.027963557163284625
+          ]
+        },
+        "vs_gt_rmse": {
+          "estimate": 0.1918657382168943,
+          "ci95": [
+            0.15897576042785355,
+            0.22710086917462083
+          ]
+        },
+        "vs_gt_mae": {
+          "estimate": 0.08822646944759459,
+          "ci95": [
+            0.07531304673522055,
+            0.10203569353126346
+          ]
+        }
+      },
+      {
+        "n": 5,
+        "vs_n50_rmse": {
+          "estimate": 0.019062749620553064,
+          "ci95": [
+            0.017780932487632406,
+            0.020220886717411273
+          ]
+        },
+        "vs_gt_rmse": {
+          "estimate": 0.19272772307820746,
+          "ci95": [
+            0.15919362620131985,
+            0.22864204733588556
+          ]
+        },
+        "vs_gt_mae": {
+          "estimate": 0.08803764525792764,
+          "ci95": [
+            0.07499048151382245,
+            0.10197359919577559
+          ]
+        }
+      },
+      {
+        "n": 10,
+        "vs_n50_rmse": {
+          "estimate": 0.011344416419322786,
+          "ci95": [
+            0.010876434511951279,
+            0.011798915858086298
+          ]
+        },
+        "vs_gt_rmse": {
+          "estimate": 0.1934645659980988,
+          "ci95": [
+            0.15983398792875705,
+            0.22977406865436253
+          ]
+        },
+        "vs_gt_mae": {
+          "estimate": 0.08817822794277057,
+          "ci95": [
+            0.0752165993317992,
+            0.10206640290051727
+          ]
+        }
+      },
+      {
+        "n": 20,
+        "vs_n50_rmse": {
+          "estimate": 0.0055659839115077495,
+          "ci95": [
+            0.005475465944305991,
+            0.005643171645218196
+          ]
+        },
+        "vs_gt_rmse": {
+          "estimate": 0.19410322333184632,
+          "ci95": [
+            0.16038735839640894,
+            0.23052854527555086
+          ]
+        },
+        "vs_gt_mae": {
+          "estimate": 0.08891975610639746,
+          "ci95": [
+            0.07602689179086135,
+            0.10280992770858123
+          ]
+        }
+      },
+      {
+        "n": 50,
+        "vs_n50_rmse": {
+          "estimate": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "vs_gt_rmse": {
+          "estimate": 0.19471908110378652,
+          "ci95": [
+            0.16087014686001952,
+            0.23120471693907516
+          ]
+        },
+        "vs_gt_mae": {
+          "estimate": 0.08979377460232475,
+          "ci95": [
+            0.0768808548618283,
+            0.10370234173229691
+          ]
+        }
+      }
+    ],
+    "temporal_deterioration": {
+      "rows": [
+        "normal",
+        "erase_future",
+        "zero_d",
+        "mask_04",
+        "mask_08",
+        "mask_16",
+        "no_explicit_diff"
+      ],
+      "bins": [
+        [
+          1,
+          8
+        ],
+        [
+          9,
+          16
+        ],
+        [
+          17,
+          32
+        ]
+      ],
+      "values": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.00007039478552182954,
+          -0.0007944249422785488,
+          -0.003313101139747504
+        ],
+        [
+          0.02357975150329185,
+          0.019173866603929085,
+          0.008444489363090557
+        ],
+        [
+          -0.00020337522440243283,
+          -0.00058947814555807,
+          -0.001079865264141916
+        ],
+        [
+          -0.0003409886462671513,
+          -0.0011783644302299223,
+          -0.001664150612344678
+        ],
+        [
+          -0.00011105736052748061,
+          0.00003242846984924386,
+          -0.0007120471279770113
+        ],
+        [
+          -0.00039670315478572415,
+          -0.0014284682997014186,
+          -0.004140231323082
+        ]
+      ],
+      "ci95": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            -0.002048851146159464,
+            0.0018597666209701769
+          ],
+          [
+            -0.00356652608487254,
+            0.002166480858464881
+          ],
+          [
+            -0.004249429339086702,
+            -0.002293754173311374
+          ]
+        ],
+        [
+          [
+            0.011274637593872538,
+            0.035142071249234894
+          ],
+          [
+            0.006185457323685432,
+            0.03451237574743164
+          ],
+          [
+            -0.011204259951569595,
+            0.030440956061989488
+          ]
+        ],
+        [
+          [
+            -0.0015135297009739729,
+            0.0008191316734988963
+          ],
+          [
+            -0.0021140950441441144,
+            0.001127580362598607
+          ],
+          [
+            -0.00203669226746185,
+            -0.00020256666812304425
+          ]
+        ],
+        [
+          [
+            -0.001389267618441749,
+            0.0005699930718502388
+          ],
+          [
+            -0.00258442082999491,
+            0.00006240175995891883
+          ],
+          [
+            -0.0026254476366339955,
+            -0.000727535984020089
+          ]
+        ],
+        [
+          [
+            -0.00029488373933541506,
+            0.0000661845703199826
+          ],
+          [
+            -0.0002337081116044033,
+            0.0003067504867283466
+          ],
+          [
+            -0.0022987960438082267,
+            0.0015413570920922437
+          ]
+        ],
+        [
+          [
+            -0.0017387570473359204,
+            0.0008136814770273752
+          ],
+          [
+            -0.003504275321140421,
+            0.0004300177445087372
+          ],
+          [
+            -0.006169593884793943,
+            -0.0026412288678573925
+          ]
+        ]
+      ],
+      "definition": "RMSE(intervention) - RMSE(normal); positive = deterioration; normalized action units"
+    },
+    "latency_status": "planned",
+    "closed_loop_success": null,
+    "visualization": {
+      "episode_id": "thor_so101:bowls:episode_82",
+      "fps": 30,
+      "frames": 1134,
+      "duration_seconds": 37.8,
+      "source_speed": 1,
+      "feature_anchors": 1133,
+      "color_scale": [
+        0,
+        34.8476427841
+      ],
+      "colormap": "Inferno",
+      "percentile": 99,
+      "causal_targets": false,
+      "src": "assets/media/z5_step12000/heldout_episode_all_horizons.mp4",
+      "poster": "assets/media/z5_step12000/preview.png",
+      "reviewed_frames": [
+        {
+          "id": "grasp",
+          "time": 5.2,
+          "frame": 156,
+          "label": {
+            "zh": "抓碗前",
+            "en": "Before grasp"
+          },
+          "src": "assets/media/z5_step12000/grasp_reviewed_frame_000156.png"
+        },
+        {
+          "id": "transfer",
+          "time": 5.8,
+          "frame": 174,
+          "label": {
+            "zh": "抬碗转移",
+            "en": "Lift and transfer"
+          },
+          "src": "assets/media/z5_step12000/transfer_reviewed_frame_000174.png"
+        },
+        {
+          "id": "alignment",
+          "time": 7,
+          "frame": 210,
+          "label": {
+            "zh": "中心对齐",
+            "en": "Center alignment"
+          },
+          "src": "assets/media/z5_step12000/alignment_reviewed_frame_000210.png"
+        }
+      ]
+    }
   }
 }
