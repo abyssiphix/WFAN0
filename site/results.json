@@ -493,8 +493,8 @@
       "enabled": true,
       "preferred": false,
       "status": "verified",
-      "src": "assets/media/z5_step12000/heldout_episode_all_horizons.mp4",
-      "poster": "assets/media/z5_step12000/preview.png",
+      "src": "assets/media/z5_step12000/tabletop-v2/three-horizons.mp4",
+      "poster": "assets/media/z5_step12000/tabletop-v2/three-horizons.jpg",
       "fps": 30,
       "audio": false,
       "title": {
@@ -545,8 +545,8 @@
         "en": "Visually reviewed stages, not exact contact or completion timestamps."
       },
       "protocol_note": {
-        "zh": "episode_82 · 1134帧 · 30 FPS · 37.8秒；targets=False 先验计算；共享 P99 Inferno [0, 34.85]。当前与未来教师均独立单帧编码；末帧仅显示真实RGB。",
-        "en": "episode_82 · 1,134 frames · 30 FPS · 37.8s; targets=False prior computation; shared P99 Inferno [0, 34.85]. Current/future teacher frames are encoded separately at batch1; the final frame shows RGB only."
+        "zh": "SO-101 留出示范 82 · 1,134 帧 · 30 FPS · 37.8 秒。预测仅使用当时可见的信息。六格共用 P99 Inferno 色阶 [0, 34.85]。画面统一裁切、校正。横线表示该位置没有对应数据。",
+        "en": "SO-101 held-out demonstration 82 · 1,134 frames · 30 FPS · 37.8 s. Forecasts use only information available at the anchor. All six panels use the same crop, perspective correction and P99 Inferno scale [0, 34.85]. A dash marks unavailable data."
       },
       "encoding": {
         "source_codec": "MPEG-4 Part 2",
@@ -555,12 +555,13 @@
         "frames": 1134,
         "duration_seconds": 37.8,
         "fps": 30,
-        "width": 1280,
-        "height": 1196,
-        "cropped": false,
+        "width": 1600,
+        "height": 728,
+        "cropped": true,
         "speed_changed": false,
         "source_sha256": "edde8a97e8f92c4a273a6f9d1b8a00c2696ddc2be7c6bc6590c7abdb1c58d132",
-        "browser_sha256": "fa738da1c349b0474f1aaed9f60e87c8014cae7c5a1f74bff1c234510cb0fb31"
+        "browser_sha256": "e895c61ccc08229b7a75b2f8a917fd1708430d687f6f27a8b6efa40333075751",
+        "perspective_corrected": true
       }
     }
   ],
@@ -2352,8 +2353,8 @@
       "colormap": "Inferno",
       "percentile": 99,
       "causal_targets": false,
-      "src": "assets/media/z5_step12000/heldout_episode_all_horizons.mp4",
-      "poster": "assets/media/z5_step12000/preview.png",
+      "src": "assets/media/z5_step12000/tabletop-v2/three-horizons.mp4",
+      "poster": "assets/media/z5_step12000/tabletop-v2/three-horizons.jpg",
       "reviewed_frames": [
         {
           "id": "grasp",
@@ -2363,7 +2364,7 @@
             "zh": "抓碗前",
             "en": "Before grasp"
           },
-          "src": "assets/media/z5_step12000/grasp_reviewed_frame_000156.png"
+          "src": "assets/media/z5_step12000/tabletop-v2/grasp_reviewed_frame_000156.png"
         },
         {
           "id": "transfer",
@@ -2373,7 +2374,7 @@
             "zh": "抬碗转移",
             "en": "Lift and transfer"
           },
-          "src": "assets/media/z5_step12000/transfer_reviewed_frame_000174.png"
+          "src": "assets/media/z5_step12000/tabletop-v2/transfer_reviewed_frame_000174.png"
         },
         {
           "id": "alignment",
@@ -2383,8 +2384,42 @@
             "zh": "中心对齐",
             "en": "Center alignment"
           },
-          "src": "assets/media/z5_step12000/alignment_reviewed_frame_000210.png"
+          "src": "assets/media/z5_step12000/tabletop-v2/alignment_reviewed_frame_000210.png"
         }
+      ],
+      "width": 1600,
+      "height": 728,
+      "comparison": {
+        "src": "assets/media/z5_step12000/tabletop-v2/four-columns.mp4",
+        "poster": "assets/media/z5_step12000/tabletop-v2/alignment_reviewed_frame_000210.png",
+        "width": 1920,
+        "height": 972,
+        "browser_sha256": "d156d87802ae0eb5ebc6eb8171185bd9eb4e6378130ae7f2bd4bcda0beee0d97"
+      },
+      "review_panel": {
+        "x": 128,
+        "y": 64,
+        "width": 438,
+        "height": 292,
+        "gap": 8
+      },
+      "source_quad_xy": [
+        [
+          22,
+          13.4
+        ],
+        [
+          319,
+          28.8
+        ],
+        [
+          18,
+          224.7
+        ],
+        [
+          315,
+          252.65
+        ]
       ]
     }
   },

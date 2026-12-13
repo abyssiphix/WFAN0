@@ -254,13 +254,29 @@
   const foresightVideo=$('#foresight-video');
   const z5=D.step12000?.visualization;
   if(foresightVideo&&z5){
-    foresightVideo.src=asset(z5.src);foresightVideo.poster=asset(z5.poster);
+    if(foresightVideo.src!==asset(z5.src))foresightVideo.src=asset(z5.src);
+    foresightVideo.poster=asset(z5.poster);
     foresightVideo.addEventListener('play',pauseDemo);
     foresightVideo.addEventListener('ratechange',()=>{if(foresightVideo.playbackRate!==1)foresightVideo.playbackRate=1;});
     if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)foresightVideo.pause();},{threshold:.15}).observe(foresightVideo);
     let pendingSeek=null;
     const seekFrame=()=>{if(pendingSeek!==null&&foresightVideo.readyState>=1){foresightVideo.currentTime=pendingSeek;pendingSeek=null;}};
     foresightVideo.addEventListener('loadedmetadata',seekFrame);
+    // The two encodes have identical frame clocks. Load the alternate only on demand.
+    const layouts=$$('[data-z5-view]');
+    layouts.forEach(button=>button.addEventListener('click',()=>{
+      const view=button.dataset.z5View==='comparison'?z5.comparison:z5;
+      if(foresightVideo.src===asset(view.src))return;
+      const playing=!foresightVideo.paused&&!foresightVideo.ended;
+      pendingSeek=pendingSeek??foresightVideo.currentTime;
+      foresightVideo.pause();
+      foresightVideo.width=view.width;
+      foresightVideo.height=view.height;
+      foresightVideo.poster=asset(view.poster);
+      foresightVideo.src=asset(view.src);
+      layouts.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      if(playing)foresightVideo.play().catch(()=>{ /* Native controls remain available. */ });
+    }));
     const selectFrame=(index,seek=true)=>{
       const frame=z5.reviewed_frames[index];if(!frame)return;
       $$('[data-z5-frame]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.z5Frame)===index)));
@@ -270,7 +286,8 @@
       if(seek){foresightVideo.pause();pendingSeek=frame.time;seekFrame();}
     };
     $('#z5-keyframes').innerHTML=z5.reviewed_frames.map((f,i)=>`<button type="button" data-z5-frame="${i}" aria-pressed="${i===0}" aria-controls="foresight-video z5-reviewed-image"><img src="${esc(asset(f.src))}" alt="" loading="lazy"><span><strong>${esc(f.label)}</strong><small>${f.time.toFixed(1)}s · Frame ${f.frame}</small></span><span class="z5-seek-label">${say('定位视频 / 选择大图','Seek / select image')}</span></button>`).join('');
-    $$('[data-z5-frame]').forEach(b=>b.addEventListener('click',()=>selectFrame(Number(b.dataset.z5Frame))));selectFrame(0,false);
+    $$('[data-z5-frame]').forEach(b=>b.addEventListener('click',()=>selectFrame(Number(b.dataset.z5Frame))));
+    selectFrame(Math.max(0,z5.reviewed_frames.findIndex(f=>f.src===z5.comparison.poster)),false);
   }
   function selectHorizon(k){if(!$('#feature-grid'))return;const grid=M.grids[k];$('#feature-grid').style.setProperty('--grid',grid);$('#feature-grid').style.color=colors[k];$('#feature-grid').innerHTML='<span></span>'.repeat(grid*grid);$('#feature-grid-shape').textContent=`+${M.horizons[k].toFixed(1)}s · ${grid} × ${grid} · ${M.tokens[k]} tokens`;$$('[data-horizon]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.horizon)===k)));$('#feature-readout-title').textContent=k===2?say('终点保留完整空间网格。','Full spatial detail at the endpoint.'):say('近程记忆采用空间池化。','Spatial pooling for near-term memory.');$('#feature-readout-copy').textContent=k===2?say('1.6秒预测保留16×16的256个位置，作为时间窗口终点的高分辨率条件。','The 1.6-second prediction retains 256 locations on a 16×16 grid as a higher-resolution endpoint condition.'):say('对当前与预测特征同时做8×8池化，每个近程时刻形成64个条件token。','Current and predicted features are pooled to 8×8, yielding 64 condition tokens for each near-term horizon.');$('#feature-media-note').textContent=say('视频同时展示三个时距的实测预测。此网格仅示意张量结构，不是另一个热力图。','The video shows measured forecasts at all three horizons. This grid illustrates tensor structure only; it is not another heatmap.');}
   $$('[data-horizon]').forEach(el=>el.addEventListener('click',()=>selectHorizon(Number(el.dataset.horizon))));selectHorizon(0);

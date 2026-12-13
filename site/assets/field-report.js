@@ -33,12 +33,15 @@
   all('[data-mse]').forEach(e=>{e.textContent=[dense[0],dense.at(-1)].map(r=>fmt(r[e.dataset.mse].estimate)).join(t(' 增至 ',' to '));});
   all('[data-mask]').forEach(e=>{e.textContent=fmt(z.z2[e.dataset.mask].action_mae.estimate);});
 
-  // Each original 1280 × 1196 review sheet has 4 columns of 320 px and 3 image rows.
-  // CSS positions are fractions of the image space left after subtracting the viewport.
+  // Measure each panel within the rectified four-column sheet, excluding its gutters.
+  const {comparison:sheet,review_panel:panel}=z.visualization;
+  const coverScene=Math.max(0,frames.findIndex(f=>f.src===sheet.poster));
   const tile=(el,scene,row,col)=>{
     const link=new URL(frames[scene].src,base);
     el.style.backgroundImage=`url("${link.href}")`;
-    el.style.backgroundPosition=`${col/3*100}% ${(110+350*row)/876*100}%`;
+    const x=panel.x+col*(panel.width+panel.gap),y=panel.y+row*(panel.height+panel.gap);
+    el.style.backgroundSize=`${100*sheet.width/panel.width}% ${100*sheet.height/panel.height}%`;
+    el.style.backgroundPosition=`${100*x/(sheet.width-panel.width)}% ${100*y/(sheet.height-panel.height)}%`;
   };
   const cap=$('#layers');
   all('[data-plane]').forEach(el=>{
@@ -47,15 +50,15 @@
     el.querySelector('small').textContent=model.grids[i]+' × '+model.grids[i]+' '+t('记忆网格','GRID');
     el.setAttribute('aria-label',t('对照预测与实测，时距 ','Compare predicted and observed changes at ')+horizons[i]+' s');
   });
-  put('#scene-clock',frames[1].time.toFixed(1)+' s');
+  put('#scene-clock',frames[coverScene].time.toFixed(1)+' s');
   group('mode',1,mode=>{
     cap.dataset.layer=mode;
-    all('[data-plane]').forEach(el=>tile(el.querySelector('.tile'),1,+el.dataset.plane,+mode));
+    all('[data-plane]').forEach(el=>tile(el.querySelector('.tile'),coverScene,+el.dataset.plane,+mode));
   });
   const actions=(key,labels)=>labels.map((v,i)=>`<button type="button" data-${key}="${i}">${v}</button>`).join('');
   $('#scene-jumps').innerHTML=actions('scene',frames.map(f=>f.label[t('zh','en')]));
   $('#time-jumps').innerHTML=actions('delay',horizons.map(h=>'+'+h.toFixed(1)+' s'));
-  let scene=1,delay=2;
+  let scene=coverScene,delay=2;
   const drawReview=()=>{
     tile($('#predicted-tile'),scene,delay,1);
     tile($('#observed-tile'),scene,delay,2);

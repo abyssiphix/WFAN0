@@ -70,9 +70,9 @@
 .plane-2{--y:69%;--shade:#bcabff;--start:0s}
 .plane-1{--y:48%;--shade:#70efd1;--start:.12s}
 .plane-0{--y:27%;--shade:#d8ff70;--start:.24s}
-.tile{background-size:400% 373.75%;background-repeat:no-repeat;background-color:#123426}
+.tile{background-repeat:no-repeat;background-color:#123426;aspect-ratio:3/2}
 .plane-tile{
-  position:absolute;display:block;width:49%;aspect-ratio:1;left:45%;top:0;overflow:hidden;
+  position:absolute;display:block;width:55%;left:45%;top:0;overflow:hidden;
   border:1.5px solid currentColor;box-shadow:0 4px 0 #0c170efa,0 5px 0 currentColor,0 22px 45px #040c09ae;
   transform:translate(-50%,-50%) rotateX(59deg) rotateZ(-35deg);border-radius:3px;
   transition:transform .55s cubic-bezier(.16,.8,.2,1),filter .45s;filter:saturate(1.18) brightness(1.09)
@@ -151,8 +151,8 @@
 #time-lab .essay{margin-block:60px 40px}
 .viewer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px)}
 .wipe-column{min-width:0}
-.wipe{position:relative;isolation:isolate;aspect-ratio:1;--cut:48%;border-radius:5px;overflow:hidden}
-.wipe .tile{position:absolute;inset:0}
+.wipe{position:relative;isolation:isolate;aspect-ratio:3/2;--cut:48%;border-radius:5px;overflow:hidden}
+.wipe .tile{position:absolute;inset:0;aspect-ratio:auto}
 #predicted-tile{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
 .split-handle{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:#eefae2;box-shadow:0 0 12px #0009}
 .split-handle span{position:absolute;width:42px;height:42px;top:50%;left:1px;transform:translate(-50%,-50%);background:#f2f6e9;color:#1b291c;border-radius:50%;display:grid;place-items:center;font:600 22px var(--sans);box-shadow:0 4px 12px #08100866}
