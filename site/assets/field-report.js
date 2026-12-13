@@ -33,6 +33,65 @@
   all('[data-mse]').forEach(e=>{e.textContent=[dense[0],dense.at(-1)].map(r=>fmt(r[e.dataset.mse].estimate)).join(t(' 增至 ',' to '));});
   all('[data-mask]').forEach(e=>{e.textContent=fmt(z.z2[e.dataset.mask].action_mae.estimate);});
 
+  const showcase = $('#showcase');
+  if (showcase) {
+    const link = showcase.querySelector('.showcase-media a');
+    const img = link.querySelector('img');
+    const film = showcase.querySelector('video');
+    const caption = showcase.querySelector('figcaption p');
+    const open = showcase.querySelector('.showcase-open');
+    const imageLabel = open.textContent;
+    const gallery = new URL('./',link.href);
+    const descriptions = {
+      '01-spatial-gain': [img.alt,caption.textContent],
+      '02-validation-windows': [
+        t('8 条示范的逐窗结果，114 个窗口改善，2 个变差','Window results across eight demonstrations. Error fell in 114 windows and rose in two.'),
+        t('提前 1.6 秒时，128 个窗口中有 12 个缺少对应的未来帧。在其余 116 个窗口中，高变化区域有 114 个误差降低，2 个升高。全图有 109 个改善。多个窗口来自同一条示范，不能把这个比例解读为真机任务成功率。',
+          'At 1.6 s, 12 of 128 windows lack a future frame. Error fell in the high-change patches of 114 of the 116 valid windows and rose in two. Full-frame error fell in 109. These windows share eight demonstrations and do not measure robot task success.')
+      ],
+      '03-posterior-reference': [
+        t('对比沿用当前特征、因果预测与可见真实未来的后验重建','Full-frame MSE for fixed features, causal forecasts and reconstruction with the future frame.'),
+        t('提前 1.6 秒时，WFAN0 仅用当时可得的信息预测，全图特征均方误差为 0.19418。能看到真实未来帧的后验重建为 0.18955。以沿用当前特征为基线，预测获得了后验重建误差降幅的 94.35%。',
+          'At 1.6 s, forecasting from available observations yields a full-frame MSE of 0.19418. Reconstruction with the actual future frame yields 0.18955. Relative to holding features fixed, forecasting achieves 94.35% of the error reduction of reconstruction.')
+      ],
+      '04-temporal-memory': [
+        t('32 个动作位置查询三个时距的视觉记忆','Thirty-two action positions query memory at three forecast horizons.'),
+        t('32 个动作位置按执行时刻查询同一组视觉记忆。0.4、0.8 和 1.6 秒分别使用 64、64 和 256 个 token，共 384 个，较三个完整网格减少 50%。连线示意查询关系，实际推理耗时仍需单独测量。',
+          'The 32 action positions query shared memory by execution time. The 0.4, 0.8 and 1.6 s grids contain 64, 64 and 256 tokens. Their total of 384 halves the token count versus three full grids. Lines illustrate access. Latency requires separate measurement.')
+      ],
+      film: [null,
+        t('短片依次展示误差在画面中的分布、8 条示范的逐窗结果、后验重建对照和 32 步动作查询。前三幅图取自离线评测，最后一幅是模型结构示意。',
+          'This silent film shows spatial error differences, validation windows, the posterior reference and 32 action queries. The first three figures report offline evaluation. The fourth illustrates the architecture. Select each figure above for an English explanation.')
+      ]
+    };
+    group('plate','01-spatial-gain',key=>{
+      const isFilm = key === 'film';
+      const [alt,description] = descriptions[key];
+      film.hidden = !isFilm;
+      link.hidden = isFilm;
+      caption.textContent = description;
+      if (isFilm) {
+        open.href = film.src;
+        open.textContent = t('打开短片 ↗','Open film ↗');
+        film.play().catch(()=>{}); // Native controls remain available if playback needs another gesture.
+      } else {
+        film.pause();
+        img.src = new URL(key+'.jpg',gallery);
+        img.alt = alt;
+        link.href = open.href = new URL(key+'.png',gallery);
+        open.textContent = imageLabel;
+      }
+    });
+    film.addEventListener('play',()=>$('#foresight-video')?.pause());
+    document.addEventListener('play',e=>{
+      if (e.target instanceof HTMLVideoElement && e.target!==film) film.pause();
+    },true);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([view])=>{
+      if (!view.isIntersecting) film.pause();
+    }).observe(showcase);
+    document.addEventListener('visibilitychange',()=>{if (document.hidden) film.pause();});
+  }
+
   // Measure each panel within the rectified four-column sheet, excluding its gutters.
   const {comparison:sheet,review_panel:panel}=z.visualization;
   const coverScene=Math.max(0,frames.findIndex(f=>f.src===sheet.poster));

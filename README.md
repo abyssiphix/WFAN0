@@ -4,6 +4,10 @@
 
 在线访问：[中文版](https://abyssiphix.github.io/WFAN0/zh/) · [English](https://abyssiphix.github.io/WFAN0/)。网页公开可读，访客无需 GitHub 账号。
 
+[四张 4K 图与 23.2 秒短片](https://abyssiphix.github.io/WFAN0/zh/#showcase) · [English guide](https://abyssiphix.github.io/WFAN0/#showcase) · [下载完整合集（18 MB）](https://abyssiphix.github.io/WFAN0/assets/media/showcase/WFAN0-showcase.zip)
+
+图集展示 SO-101 五碗任务的空间预测增益、逐窗口结果、后验重建对照与多时距记忆。合集含原图、短片、中文讲稿和两份 CSV。前两图中高变化区域由真实未来特征离线选定，预测误差相对沿用当前特征的基线计算。
+
 ## 展示主页与学术子页
 
 主页从 LaWAM 的单终点子目标讲起，依次展示 WFAN0 的多时距视觉记忆、逐动作查询、SO-101 预测核验、与 π₀.₅ 的 12k 日志对照、去噪曲折度及归档仿真。正文最大宽度 760px，图表最大宽度 1190px。

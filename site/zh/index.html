@@ -5,8 +5,8 @@
 <meta name="description" content="WFAN0 让 32 步动作分别读取三个时距的视觉预测。交互查看真机留出示范、两份 12k 验证曲线、去噪轨迹与仿真结果。">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="../assets/technical.css">
 <script src="../assets/report-data.js?v=z5-v2" defer></script><script src="../assets/app.js?v=z5-v2" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
-<link rel="stylesheet" href="../assets/field-report.css?v=z5-v2">
-<script src="../assets/field-report.js?v=z5-v2" defer></script>
+<link rel="stylesheet" href="../assets/field-report.css?v=showcase-1">
+<script src="../assets/field-report.js?v=showcase-1" defer></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="#approach">对比 LaWAM</a><a href="#architecture">模型</a><a href="#time-lab">时间</a><a href="#foresight">预测验证</a><a href="#comparison">12k 对照</a><a href="#results">仿真</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -161,9 +161,31 @@
 <div class="shell-prose chapter-intro reveal">
   <span class="eyebrow">04 / 预测验证 · SO-101</span>
   <h2>提前 1.6 秒，能预测多少变化？</h2>
-  <p class="lead">最简单的预测，是假设眼前的场景保持不变。我们用这条基线检验 WFAN0 在真机示范上学到了多少额外信息。以 12k 检查点为例，三个时距的预测都降低了特征均方误差，最远时距的相对降幅达到 <strong data-far-gain></strong>。</p>
+  <p class="lead">机械臂抬起碗时，桌面大部分区域保持不变。我们用 8 条留出的真机示范检验 WFAN0 的 12k 检查点。与直接沿用当前特征相比，提前 1.6 秒预测时，全图特征均方误差降低了 <strong data-far-gain></strong>。只看实测变化最大的四分之一图像块，降幅达到 <strong>40.91%</strong>。</p>
 
 </div>
+<figure class="shell-stage reveal" id="showcase" aria-label="WFAN0 预测验证图集与短片">
+  <div class="switches" role="group" aria-label="切换图表或播放短片">
+    <button type="button" data-plate="01-spatial-gain" aria-pressed="true">01　空间增益</button>
+    <button type="button" data-plate="02-validation-windows">02　逐窗验证</button>
+    <button type="button" data-plate="03-posterior-reference">03　后验对照</button>
+    <button type="button" data-plate="04-temporal-memory">04　多时距记忆</button>
+    <button type="button" data-plate="film"><span aria-hidden="true">▶</span> 短片 · 23.2 秒</button>
+  </div>
+  <div class="showcase-media">
+    <a href="../assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener"><img src="../assets/media/showcase/01-spatial-gain.jpg" width="1200" height="675" loading="lazy" alt="单帧特征误差差值图，青色表示误差降低，橙色表示升高"></a>
+    <video hidden controls playsinline muted preload="none" poster="../assets/media/showcase/01-spatial-gain.jpg" src="../assets/media/showcase/WFAN0-showcase.mp4" aria-label="WFAN0 预测验证短片，无声"></video>
+  </div>
+  <figcaption>
+    <p aria-live="polite">评测时，我们按实测变化幅度，从每个窗口的 256 个图像块中选出前 64 个。8 条示范等权汇总后，特征均方误差从 0.79644 降至 0.47058。右图展示第 82 条示范的一个窗口，青色表示误差降低，橙色表示升高。</p>
+    <div class="showcase-links">
+      <a class="showcase-open" href="../assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener">查看 4K 原图 ↗</a>
+      <a href="../assets/media/showcase/summary.csv" download>汇总 CSV</a>
+      <a href="../assets/media/showcase/window-evidence.csv" download>逐窗 CSV</a>
+      <a href="../assets/media/showcase/WFAN0-showcase.zip" download>下载图集、短片、讲稿与数据 · 18 MB ↓</a>
+    </div>
+  </figcaption>
+</figure>
 <figure class="viewer shell-stage reveal" id="viewer">
   <div class="wipe-column">
     <div class="wipe" id="wipe">
