@@ -1,0 +1,209 @@
+// The report runs from disk as well as GitHub Pages. Use only bundled media and report-data.js.
+(() => {
+  'use strict';
+  const data = window.WFAN_REPORT_DATA;
+  const base = new URL('../',document.currentScript.src);
+  const zh = document.documentElement.lang.startsWith('zh');
+  const t = (z,e) => zh ? z : e;
+  const $ = s => document.querySelector(s);
+  const all = s => [...document.querySelectorAll(s)];
+  const put = (s,v) => all(s).forEach(el=>{ el.textContent = v; });
+  const fmt = (n,k=4) => n.toFixed(k);
+  const group = (key,init,change) => {
+    const buttons=all('[data-'+key+']');
+    const choose = v => {
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===String(v))));
+      change(v);
+    };
+    buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset[key])));
+    choose(init);
+    return choose;
+  };
+  const model=data.model, z=data.step12000;
+  const frames=z.visualization.reviewed_frames, horizons=model.horizons, dense=z.z1.dense;
+  const tokens=model.tokens.reduce((a,b)=>a+b,0);
+  const grid=Math.max(...model.grids), full=grid*grid*horizons.length;
+  const gain=fmt(dense.at(-1).reduction.estimate,2)+'%';
+  put('#stat-readout',horizons.length+' → '+model.chunk);
+  put('#stat-memory','−'+fmt(100*(1-tokens/full),0)+'%');
+  put('#stat-reduction','−'+gain);
+  put('[data-far-gain]',gain);
+  put('#stat-libero',data.libero.success_percent+'%');
+  put('[data-valid-windows]',dense.map(d=>d.valid_windows).join(' / '));
+  all('[data-mse]').forEach(e=>{e.textContent=[dense[0],dense.at(-1)].map(r=>fmt(r[e.dataset.mse].estimate)).join(t(' 增至 ',' to '));});
+  all('[data-mask]').forEach(e=>{e.textContent=fmt(z.z2[e.dataset.mask].action_mae.estimate);});
+
+  // Each original 1280 × 1196 review sheet has 4 columns of 320 px and 3 image rows.
+  // CSS positions are fractions of the image space left after subtracting the viewport.
+  const tile=(el,scene,row,col)=>{
+    const link=new URL(frames[scene].src,base);
+    el.style.backgroundImage=`url("${link.href}")`;
+    el.style.backgroundPosition=`${col/3*100}% ${(110+350*row)/876*100}%`;
+  };
+  const cap=$('#layers');
+  all('[data-plane]').forEach(el=>{
+    const i=+el.dataset.plane;
+    el.querySelector('b').textContent='+'+horizons[i].toFixed(1)+' s';
+    el.querySelector('small').textContent=model.grids[i]+' × '+model.grids[i]+' '+t('记忆网格','GRID');
+    el.setAttribute('aria-label',t('对照预测与实测，时距 ','Compare predicted and observed changes at ')+horizons[i]+' s');
+  });
+  put('#scene-clock',frames[1].time.toFixed(1)+' s');
+  group('mode',1,mode=>{
+    cap.dataset.layer=mode;
+    all('[data-plane]').forEach(el=>tile(el.querySelector('.tile'),1,+el.dataset.plane,+mode));
+  });
+  const actions=(key,labels)=>labels.map((v,i)=>`<button type="button" data-${key}="${i}">${v}</button>`).join('');
+  $('#scene-jumps').innerHTML=actions('scene',frames.map(f=>f.label[t('zh','en')]));
+  $('#time-jumps').innerHTML=actions('delay',horizons.map(h=>'+'+h.toFixed(1)+' s'));
+  let scene=1,delay=2;
+  const drawReview=()=>{
+    tile($('#predicted-tile'),scene,delay,1);
+    tile($('#observed-tile'),scene,delay,2);
+    put('#frame-time',`${frames[scene].time.toFixed(1)} s  →  ${(frames[scene].time+horizons[delay]).toFixed(1)} s`);
+    put('#frame-copy',[
+      t('先观察接近目标时，腕部与周围静止区域的变化强度有何差异。','Compare changes near the approaching wrist with those in stationary areas.'),
+      t('沿机械臂移动的方向比较亮区的形状。拉长时距，看看哪些位置的变化被低估了。','Follow the arm and compare the extent of the bright areas. At longer horizons, look for changes the model underestimated.'),
+      t('比较中心区域和机械臂附近的亮度。热力图编码的是特征变化幅度，无法据此判断接触是否成功。','Compare the center to the regions near the arms. Feature-change magnitude alone cannot establish contact success.')
+    ][scene]);
+  };
+  group('scene',scene,v=>{scene=+v;drawReview();});
+  const chooseDelay=group('delay',delay,v=>{delay=+v;drawReview();});
+  all('[data-plane]').forEach(a=>a.addEventListener('click',()=>chooseDelay(a.dataset.plane)));
+  const wipe=$('#wipe-range');
+  function slide(){
+    $('#wipe').style.setProperty('--cut',wipe.value+'%');
+    wipe.setAttribute('aria-valuetext',t('预测 ','Forecast ')+wipe.value+'% · '+t('实测 ','Observed ')+(100-+wipe.value)+'%');
+  }
+  wipe.addEventListener('input',slide);slide();
+
+  // Each comparison is structural. The length of the drawing does not specify LaWAM's horizon.
+  const lenses=[
+    [[t('一个动作块，一个终点子目标','One endpoint per action chunk'),
+      t('LaWM 根据当前特征与潜动作预测终点的空间特征。动作专家可以直接参考这份预测。','LaWM decodes one spatial endpoint from current features and a latent action. The action expert has direct access to the prediction.')],
+     [t('一个起点，三组带时间的预测','One origin, three timed forecasts'),
+      t('共享 Bridge 分别接收三个时距。从同一当前特征并行预测，模型可以同时参考中间变化与远端目标。','One Bridge receives three horizon values. Parallel predictions anchored to the same observation expose intermediate changes alongside the endpoint.')]],
+    [[t('物理时间编码与终点特征','Physical timestamps and an endpoint'),
+      t('动作查询包含物理时间。Alternate-DiT 交替读取语义信息与当前、终点视觉特征。','Action queries include physical time. Alternate-DiT alternates between semantic context and spatial features of the present and endpoint.')],
+     [t('32 个位置，各自查询整份记忆','32 individual reads over shared memory'),
+      t('每个动作时刻结合语义和状态历史，生成自己的查询。目标向量通过 18 层可学习门控调节动作生成。','Time, semantics and history form a query per command. The resulting goals modulate generation through gates in 18 expert layers.')]],
+    [[t('第二阶段继续训练前向解码器','Stage 2 updates the forward decoder'),
+      t('后验编码器提供教师信号。未来特征损失可以更新解码器，动作损失在预测特征处停止回传。','The posterior encoder supplies targets. Future-feature supervision can update the decoder. Action gradients stop at the forecast.')],
+     [t('固定解码器，学习时间条件映射','A fixed decoder and a learned time mapping'),
+      t('在 12k 配方中，预测损失穿过冻结的解码器训练 Bridge。可以在固定解码映射下研究不同时间条件。动作损失同样在预测特征处截断。','In our 12k recipe, forecast gradients flow through a frozen decoder to train the Bridge. This keeps the decoder mapping fixed across horizons. The forecast also stops action gradients.')]]
+  ];
+  const diagram=(i,k)=>{
+    const stroke=i?'#d8ff70':'#bbcad8';
+    const path=(d,dash='')=>`<path d="${d}" stroke="${stroke}" stroke-opacity=".62" stroke-dasharray="${dash}" fill="none"/>`;
+    const txt=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${stroke}">${s}</text>`;
+    const node=(x,y,s,size=50)=>`<rect x="${x-size/2}" y="${y-17}" width="${size}" height="34" fill="${stroke}" fill-opacity=".085" stroke="${stroke}" rx="3"/>${txt(x,y+4,s)}`;
+    const patch=(x,y,l,n=6)=>`<g>${Array.from({length:n*n},(_,m)=>`<rect x="${x-21+m%n*42/n}" y="${y-21+Math.floor(m/n)*42/n}" height="${42/n-1.1}" width="${42/n-1.1}" fill="${stroke}" opacity="${.45+.45*(m%n)/n}"/>`).join('')}${txt(x,y+43,l)}</g>`;
+    let fig;
+    if(k===0){
+      const pos=i?[[136,'+0.4 s',4],[233,'+0.8 s',4],[360,'+1.6 s',8]]:[[360,'T',6]];
+      fig=patch(36,73,t('当前','Now'))+path('M62 73H334','3 5')+pos.map(([x,label,n],j)=>path(`M36 48 C36 ${13+j*5} ${x} ${13+j*5} ${x} 48`)+patch(x,73,label,n)).join('');
+    }else if(k===1){
+      fig=i?node(200,24,'D  ·  384 tokens',170)+[0,1,2,3,4,5,6,7].map(j=>path(`M${131+20*j} 41L${32+48*j} 85`)).join('')+node(200,99,'g₁   g₂   ···   g₃₂',374):
+        node(98,24,t('语义','Semantics'),124)+node(302,24,'C  +  P(T)',124)+path('M98 41V58H302V41M200 58V82')+node(200,99,'Alternate-DiT    ·    PE(tᵢ)',332);
+    }else{
+      fig=node(59,58,i?'Bridge':'VLM',98)+path('M108 58H135M265 58H292')+node(200,58,'Decoder',130)+node(346,58,i?'P(τ)':'P(T)',96)+path(i?'M346 78V103H59V78':'M346 78V103H200V78','5 3')+txt(i?200:274,123,i?t('冻结 · 梯度穿过','Frozen · gradients pass'):t('更新解码器','Decoder updates'));
+    }
+    return `<svg viewBox="0 0 400 135" aria-hidden="true">${fig}</svg>`;
+  };
+  group('lens',0,k=>{
+    all('.track').forEach((track,i)=>{
+      track.querySelector('.track-graphic').innerHTML=diagram(i,+k);
+      track.querySelector('h4').textContent=lenses[k][i][0];
+      track.querySelector('p').textContent=lenses[k][i][1];
+    });
+  });
+  group('budget','mixed',mode=>{
+    const sizes=model.grids.map(n=>mode==='mixed'?n:grid), counts=sizes.map(n=>n*n);
+    $('#budget-grids').innerHTML=sizes.map((n,i)=>`<div><div class="cell-box"><i style="--grid-size:${100/n}%;width:${n/grid*100}%"></i></div><span>+${horizons[i]} s</span><b>${n} × ${n}</b></div>`).join('');
+    put('#budget-result',counts.join(' + ')+' = '+counts.reduce((a,b)=>a+b)+' tokens');
+  });
+
+  // Both plots use screen-space coordinates to keep text and strokes legible on phones.
+  const rows=data.comparison12k.series;
+  const slider=$('#step-range'),line=$('#line-plot');
+  const seriesColors=['','#d8ff70','#83caff'];
+  slider.max=rows.length-1;
+  slider.value=slider.max;
+  all('[data-final]').forEach(e=>{e.textContent=fmt(rows.at(-1)[e.dataset.final]);});
+  const stepLabel=x=>x.toLocaleString('en-US');
+  $('#step-jumps').innerHTML=rows.map(([s],i)=>s%1000?'':`<button type="button" data-at="${i}">${s/1000}k</button>`).join('');
+  const draw=(el,label,content)=>{
+    const width=Math.max(225,el.clientWidth),height=width<550?245:300;
+    const left=44,top=16,bottom=height-32,right=width-18;
+    const x=v=>left+v*(right-left), y=v=>bottom-v*(bottom-top);
+    const tick=(px,py,v,where='middle')=>`<text x="${px}" y="${py}" text-anchor="${where}" fill="currentColor">${v}</text>`;
+    const grid=(py,v)=>tick(left-9,py+4,v,'end')+`<path d="M${left} ${py}H${right}" stroke="currentColor" opacity=".26"/>`;
+    const graph=content({x,y,tick,grid,top,bottom,width,left,right});
+    el.innerHTML=`<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${label}">${graph}</svg>`;
+  };
+  function plot(){
+    const j=+slider.value,[step,w,p]=rows[j];
+    const reading=`${stepLabel(step)} · WFAN0 ${fmt(w)} · π₀.₅ ${fmt(p)}`;
+    slider.setAttribute('aria-valuetext',reading);
+    $('#trace-read').innerHTML=`<span>STEP <strong>${stepLabel(step)}</strong></span><span>WFAN0 <strong>${fmt(w)}</strong></span><span>π₀.₅ <strong>${fmt(p)}</strong></span>`;
+    all('[data-at]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.at===j)));
+    draw(line,reading,({x,y,tick,grid,top,bottom,width})=>{
+      const at=i=>x(i/(rows.length-1)), val=n=>y((n-.08)/.05);
+      let svg=Array.from({length:6},(_,k)=>grid(y(k/5),fmt((8+k)/100,2))).join('');
+      svg+=rows.map(([s],i)=>s%(width<440?2000:1000)?'':tick(at(i),bottom+23,s/1000+'k')).join('');
+      svg+=`<path d="M${at(j)} ${top}V${bottom}" stroke="#fff" opacity=".7" stroke-dasharray="3 4"/>`;
+      for(const k of [1,2]){
+        const path=rows.map((r,i)=>`${at(i)},${val(r[k])}`).join(' ');
+        svg+=`<polyline points="${path}" fill="none" stroke-width="2.3" stroke="${seriesColors[k]}" stroke-linejoin="round"/><circle cx="${at(j)}" cy="${val(rows[j][k])}" r="5" fill="${seriesColors[k]}" stroke="#15211a" stroke-width="2"/>`;
+      }
+      return svg;
+    });
+  }
+  slider.addEventListener('input',plot);
+  all('[data-at]').forEach(b=>b.addEventListener('click',()=>{slider.value=b.dataset.at;plot();}));
+  function scrub(e){
+    const {left,width}=line.getBoundingClientRect();
+    const k=Math.round((e.clientX-left-44)/(width-62)*(rows.length-1));
+    if(+slider.value!==k){slider.value=k;plot();}
+  }
+  line.addEventListener('pointerdown',e=>{line.setPointerCapture(e.pointerId);scrub(e);});
+  line.addEventListener('pointermove',e=>{if(line.hasPointerCapture(e.pointerId))scrub(e);});
+  const bend=data.bend12k;
+  put('[data-rho]',fmt(bend.rho,3));
+  put('[data-rho-ci]','['+bend.rho_ci95.map(n=>fmt(n,3)).join(', ')+']');
+  let cutoffId='p90';
+  function scatter(){
+    const {cutoff,episodes,hits,high_error_count:count}=bend.thresholds[cutoffId];
+    const selected=bend.points.filter(([d])=>d>=cutoff);
+    const mean=pts=>pts.reduce((a,p)=>a+p[1],0)/pts.length;
+    const rest=mean(bend.points.filter(([d])=>d<cutoff));
+    const above=mean(selected);
+    $('#tail-readout').innerHTML=`<strong>${fmt(above/rest,2)}×</strong><p>${t('选中组与其余组的平均 MAE 之比','Mean MAE of selected windows vs. the rest')}</p>
+      <dl><dt>${t('曲折度阈值','Cutoff')}</dt><dd>${fmt(cutoff,7)}</dd>
+      <dt>${t('窗口 / 示范','Windows / demos')}</dt><dd>${selected.length} / ${episodes}</dd>
+      <dt>${t('选中 / 其余 MAE','Selected / other MAE')}</dt><dd>${fmt(above)} / ${fmt(rest)}</dd>
+      <dt>${t('命中误差最高的 10%','Top-decile errors found')}</dt><dd>${hits} / ${count}</dd></dl>`;
+    draw($('#tail-plot'),t('曲折度与动作误差','Bend and action MAE'),({x,y,tick,grid,top,bottom,width})=>{
+      const px=d=>x(Math.log10(d/.00005)/Math.log10(220)),py=m=>y(m/.36);
+      const ticks=width<390?[.0001,.001,.01]:[.0001,.0003,.001,.003,.01];
+      let items=[0,.1,.2,.3].map(m=>grid(py(m),fmt(m,1))).join('')+tick(6,top,'MAE','start');
+      items+=ticks.map(d=>tick(px(d),bottom+23,d)).join('');
+      items+=`<rect fill="#dbe8b8" opacity=".6" x="${px(cutoff)}" y="${top}" height="${bottom-top}" width="${x(1)-px(cutoff)}"/><path d="M${px(cutoff)} ${top}V${bottom}" stroke="#4b6527" stroke-dasharray="3 4"/>`;
+      items+=tick(px(cutoff)-5,top+11,cutoffId.toUpperCase(),'end');
+      items+=bend.points.map(([d,m])=>`<circle cx="${px(d)}" cy="${py(m)}" r="${d>=cutoff?4.7:3.3}" fill="${d>=cutoff?'#225324':'#46677c'}" fill-opacity="${d>=cutoff?1:.63}" stroke="#fff" stroke-width=".6"><title>${t('曲折度','Bend')} ${fmt(d,7)} · MAE ${fmt(m)}</title></circle>`).join('');
+      return items;
+    });
+  }
+  group('cut',cutoffId,value=>{cutoffId=value;scatter();});
+  plot();
+  if('ResizeObserver' in window){
+    const sizes=new WeakMap();
+    const observer=new ResizeObserver(entries=>{
+      for(const {target,contentRect} of entries){
+        if(sizes.get(target)===contentRect.width)continue;
+        sizes.set(target,contentRect.width);
+        if(target===line)plot(); else scatter();
+      }
+    });
+    observer.observe(line);observer.observe($('#tail-plot'));
+  }else window.addEventListener('resize',()=>{plot();scatter();});
+})();

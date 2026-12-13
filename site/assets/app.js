@@ -53,7 +53,7 @@
     const blob=new Blob([JSON.stringify(D,null,2)+'\n'],{type:'application/json;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='WFAN0-report-data.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }));
-  $$('[data-campaign-note]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)}<p>${esc(say('负责人已确认双臂 SO-101 / 8 × RTX 4090 实验启动。以下保留详细协议；本页研究矩阵显示当前状态，未完成指标不填数值。','The owner has confirmed dual-arm SO-101 / 8 × RTX 4090 experiments are running. Detailed protocols remain below; the study matrix tracks status without populating unfinished metrics.'))} <a href="experiments.html#experiment-matrix">${say('查看实验矩阵','Open the experiment matrix')}</a></p>`;});
+  $$('[data-campaign-note]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)}<p>${esc(say('双臂 SO-101 已有两份 12k 检查点的离线记录。自主执行成绩仍待评测。','Both SO-101 policies have 12k validation logs. Autonomous comparisons are pending.'))} <a href="experiments.html#experiment-matrix">${say('查看实验矩阵','Open the experiment matrix')}</a></p>`;});
 
   const metricStrip=$('#core-metrics');
   $$('[data-real-status]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)} <span class="technical-caption">SO-101 · ${esc(D.research_status.hardware)}</span>`;});
@@ -78,7 +78,7 @@
   }
   function renderRealRobotBoard(tasks){
     const state=tasks.length && tasks.every(t=>t.status==='verified')?'verified':tasks.some(t=>t.status==='running')?'running':'planned';
-    return `<div class="real-board-heading"><div><span class="eyebrow">SO-101 / ${say('真机三任务套件','THREE REAL-ROBOT TASKS')}</span><h3>${say('SO-101 真机实测：与匹配 π₀.₅ 的同台对比','SO-101 Real-Robot Evaluation: Head-to-Head vs. Matched π₀.₅')}</h3></div><div>${badge(state)}<div class="model-legend"><span class="ours">WFAN0 (Ours)</span><span class="baseline">${say('匹配 π₀.₅ 基线','Matched π₀.₅')}</span></div></div></div><div class="real-task-grid">${tasks.map((task,i)=>`<article class="real-task-card"><header><span class="eyebrow">0${i+1} / SO-101</span><h4>${esc(task.title)}</h4><span class="challenge-tag">${esc(task.challengeTag)}</span><small>${Number.isInteger(task.episodes)&&task.episodes>0?say(`每模型 ${task.episodes} 个评测回合`,`${task.episodes} evaluation episodes per model`):say('评测回合数待核验','Evaluation episode count pending')}</small></header>${renderRobotMetric(say('整回合成功率','Episode success rate'),task.wfan.successRate,task.pi05.successRate)}${renderRobotMetric(say('平均阶段完成率','Stage completion'),task.wfan.stageProgress,task.pi05.stageProgress)}<button type="button" class="quiet-button" data-watch-task="${esc(task.id)}">${say('观看同屏实录 ↑','Watch side-by-side ↑')}</button></article>`).join('')}</div><p class="technical-caption">${say('相同示范集与训练预算；无遥操作自主执行。缺失指标显示为待核验，不记作零。','Matched demonstrations and training budget; autonomous execution without teleoperation. Missing metrics are shown as pending, never as zero.')}</p>`;
+    return `<div class="real-board-heading"><div><span class="eyebrow">SO-101 / ${say('真机三任务套件','THREE REAL-ROBOT TASKS')}</span><h3>${say('SO-101 自主执行评测','SO-101 autonomous evaluation')}</h3></div><div>${badge(state)}<div class="model-legend"><span class="ours">WFAN0 (Ours)</span><span class="baseline">${say('π₀.₅ 基线','π₀.₅')}</span></div></div></div><div class="real-task-grid">${tasks.map((task,i)=>`<article class="real-task-card"><header><span class="eyebrow">0${i+1} / SO-101</span><h4>${esc(task.title)}</h4><span class="challenge-tag">${esc(task.challengeTag)}</span><small>${Number.isInteger(task.episodes)&&task.episodes>0?say(`每模型 ${task.episodes} 个评测回合`,`${task.episodes} evaluation episodes per model`):say('评测回合数待核验','Evaluation episode count pending')}</small></header>${renderRobotMetric(say('整回合成功率','Episode success rate'),task.wfan.successRate,task.pi05.successRate)}${renderRobotMetric(say('平均阶段完成率','Stage completion'),task.wfan.stageProgress,task.pi05.stageProgress)}<button type="button" class="quiet-button" data-watch-task="${esc(task.id)}">${say('查看任务视频 ↑','Watch footage ↑')}</button></article>`).join('')}</div><p class="technical-caption">${say('五碗训练前 2k 步的数据覆盖不同。自主执行单独评测，空缺表示尚无核验数据。','Training coverage for five bowls differs over the first 2k steps. Autonomous metrics require separate trials. Missing results are unmeasured.')}</p>`;
   }
   function pauseDemo(){playing=false;playEpoch++;stage?.setAttribute('aria-busy','false');allPlayers().forEach(v=>v.pause());updateTransport();}
   function seekDemo(time){if(!Number.isFinite(time))return;timeline=Math.max(0,time);readyPlayers().forEach(v=>{v.currentTime=clamp(time,0,v.duration);});updateTransport();}
@@ -113,11 +113,11 @@
     $$('[data-chapter]').forEach(b=>{b.disabled=!available;b.setAttribute('aria-pressed',String(Number(b.dataset.chapter)===index));});
   }
   function placeholder(task,key,failed=false){
-    const model=key==='wfan'?'WFAN0 (Ours)':'π₀.₅ (Matched Baseline)';
+    const model=key==='wfan'?'WFAN0 (Ours)':'π₀.₅';
     return `<div class="model-placeholder"><span class="eyebrow">${esc(model)}</span><h3>${esc(task.title)}</h3><p>${failed?say('视频暂不可用','Video unavailable'):say('实测视频待导出','Video pending')}</p><small>${say('SO-101 · 自主执行','SO-101 · Autonomous execution')}</small>${fallbackVideo?`<button type="button" class="quiet-button" data-fallback>${say('观看已就绪的仿真预见 ↗','Watch available simulation ↗')}</button>`:''}</div>`;
   }
   function pane(task,key){
-    const model=task[key],ours=key==='wfan',name=ours?'WFAN0 (Ours)':'π₀.₅ (Matched Baseline)';
+    const model=task[key],ours=key==='wfan',name=ours?'WFAN0 (Ours)':'π₀.₅';
     return `<article class="model-panel ${ours?'ours':'baseline'}" data-model-panel="${key}"><div class="model-panel-heading"><div><strong>${name}</strong><small>${esc(model.config || (ours?'SO-101 · 32-D · H32':say('匹配数据与训练预算','Matched Data & Budget')))}</small></div><span class="model-summary">${esc(model.summary)}</span></div><div class="model-media">${model.videoSrc?`<video data-model="${key}" ${ours?'id="demo-video"':''} muted playsinline preload="metadata" aria-label="${esc(task.title)} · ${name}"${model.poster?` poster="${esc(asset(model.poster))}"`:''} src="${esc(asset(model.videoSrc))}"></video>`:placeholder(task,key)}</div></article>`;
   }
   function bindMedia(){
@@ -161,7 +161,7 @@
       $('#video-hud').innerHTML=`<span>SO-101 / ${say('匹配对照协议','MATCHED COMPARISON')}</span>${badge(task.status)}`;
       $('#video-caption-title').textContent=text(task.title);$('#video-caption').textContent=text(task.challenge||task.challengeTag);
       $('#video-protocol').textContent=text(task.protocolNote);
-      $('#video-chapter-note').textContent=say('匹配示范集 · 匹配训练预算 · 无遥操作自主执行','Matched demonstrations · Matched training budget · No teleoperation');
+      $('#video-chapter-note').textContent=say('自主执行评测 · 按任务核验','Autonomous evaluation · verified per task');
     }else{
       stage.innerHTML=`<div class="sim-media"><video id="demo-video" muted playsinline preload="metadata" aria-label="${esc(sim.title)}" src="${esc(asset(sim.src))}"${sim.poster?` poster="${esc(asset(sim.poster))}"`:''}></video></div>`;
       $('#video-hud').innerHTML=`<span>${esc(sim.setting)}</span>${badge(sim.status)}`;
@@ -174,7 +174,7 @@
     if(autoplay&&!motion.matches){const start=()=>{if(videoVisible&&readyPlayers().length===players().length)playDemo();};allPlayers().forEach(v=>v.addEventListener('loadedmetadata',start,{once:true}));}
   }
   if(stage){
-    const tabs=[...realTasks.map(t=>({id:t.id,label:t.short||t.title,status:t.status})),...D.videos.filter(v=>v.enabled&&v.src).map(v=>({id:v.id,label:v.short||v.title,status:v.status}))];
+    const tabs=[...realTasks.filter(t=>t.wfan.videoSrc || t.pi05.videoSrc).map(t=>({id:t.id,label:t.short||t.title,status:t.status})),...D.videos.filter(v=>v.enabled&&v.src).map(v=>({id:v.id,label:v.short||v.title,status:v.status}))];
     $('#video-tabs').innerHTML=tabs.map(t=>`<button type="button" role="tab" id="video-tab-${esc(t.id)}" data-video="${esc(t.id)}" aria-controls="video-stage" aria-selected="false"><span>${esc(t.label)}</span>${badge(t.status)}</button>`).join('');
     $$('[data-video]').forEach(b=>b.addEventListener('click',()=>showTask(b.dataset.video)));
     stage.addEventListener('click',event=>{if(event.target.closest('[data-fallback]'))showTask(fallbackVideo.id,{autoplay:true});});
@@ -190,7 +190,18 @@
     showTask(fallbackVideo?.id||realTasks[0]?.id,{autoplay:true});
   }
   const realBoard=$('#real-robot-board');
-  if(realBoard){realBoard.innerHTML=renderRealRobotBoard(realTasks);$$('[data-watch-task]',realBoard).forEach(b=>b.addEventListener('click',()=>{showTask(b.dataset.watchTask);$('#demonstration').scrollIntoView({behavior:motion.matches?'auto':'smooth',block:'start'});$('#video-tab-'+b.dataset.watchTask)?.focus({preventScroll:true});}));}
+  if(realBoard){
+    realBoard.innerHTML=renderRealRobotBoard(realTasks);
+    $$('[data-watch-task]',realBoard).forEach(b=>{
+      const tab=$('#video-tab-'+b.dataset.watchTask);
+      if(!tab){ b.hidden=true;return; }
+      b.addEventListener('click',()=>{
+        showTask(b.dataset.watchTask);
+        $('#demonstration').scrollIntoView({behavior:motion.matches?'auto':'smooth',block:'start'});
+        tab.focus({preventScroll:true});
+      });
+    });
+  }
 
 
   const ARCH={

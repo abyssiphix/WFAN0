@@ -6,7 +6,10 @@
 
 ## 展示主页与学术子页
 
-主页沿一条主线展开：真机对决舞台 → 核心方法 → 全链路架构 → 时间实验室 → 真机潜空间预见与预测精度 → 真机及仿真结果 → 深入阅读。正文最大宽度 800px，视觉舞台最大宽度 1320px。
+主页从 LaWAM 的单终点子目标讲起，依次展示 WFAN0 的多时距视觉记忆、逐动作查询、SO-101 预测核验、与 π₀.₅ 的 12k 日志对照、去噪曲折度及归档仿真。正文最大宽度 760px，图表最大宽度 1190px。
+
+- 论文机制对比参考 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 第 3 节与附录 E.3–E.6。LaWAM 已使用物理时间编码。WFAN0 进一步让每步动作查询多时距记忆。没有同条件 LaWAM 成绩。
+- 首页三层预见图和横向滑动对照都来自 Z5 审阅图。背景位置按 1280×1196 原图的 4 列、3 行取景。更换素材时需复核尺寸及色阶。
 
 - **时间实验室：** 384 个记忆 token、32 个动作查询与滚动执行示意，下方直接展示已核验的 Z3 条件缓存一致性与 Z4 Euler 积分收敛。
 - **潜空间预见：** 留出 SO-101 五碗轨迹的三时点预测/真实未来对比视频，37.8 秒、30 FPS；三个审阅阶段支持跳转与高清图展开。视频下方直接展示 Z1 误差下降及 95% 轨迹簇 Bootstrap 区间，并将因果 Cosine 与非部署 LAM 后验参考分开标注。
@@ -26,6 +29,8 @@ HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或
 
 共享样式位于 `site/assets/styles.css`、`technical.css`、`step12000.css`；交互位于 `app.js`。主页的精度图、机制卡和子页表格均读取同一份已核验数据，不单独硬编码展示数字。
 
+长文首页新增样式与交互分别在 site/assets/field-report.css 和 field-report.js。覆盖性修改后需检查窄屏数值区间表、同帧滑块、快捷步数及视频定位。
+
 ## 数据维护
 
 **维护入口：`site/assets/report-data.js`。** 页面从 `window.WFAN_REPORT_DATA` 读取双语数据，无运行时网络请求。
@@ -33,9 +38,10 @@ HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或
 1. **真机视频及结果：** 更新 `realRobot.tasks[]`，为两模型填写 `videoSrc`、`poster`、实际 `fps`、`episodes`、`successRate` 和 `stageProgress`。百分比使用 0–100 数字，未测值保持 `null`，真实零值填 `0`。视频放入 `site/assets/media/`，路径从 `assets/` 开始且大小写准确。章节时间使用秒数。
 2. **研究矩阵：** 更新 `ablations[].lines[]`。运行中为 `running`，尚未启动为 `planned`，两者 `metrics:null`；完成核验才设 `verified` 并填写指标来源。`metrics.decimals` 控制精度，`higher_better:false` 标明误差越低越好。Flow MSE 等误差指标保留四位小数。
 3. **step12000 核验：** `step12000` 保存 Z1–Z4 原始点估计与区间、样本范围、权重哈希和 Bootstrap 口径；`step12000.visualization` 保存 Z5 素材信息。更新时保持同一检查点与统计口径，不能将非部署后验混为因果预测。
-4. **同步归档：** 运行 `node tools/sync-report-data.mjs` 更新 `site/results.json`。网页“导出当前数据”下载当前对象，不能自行覆盖磁盘文件。
+4. **新增离线结果**。comparison12k.series 存放 8k–12k 每 100 步的两模型验证均值，列顺序由 columns 标明。bend12k.points 仅含匿名的曲折度和动作 MAE，不带训练样本或示范索引。P90/P95 的阈值由 120 个训练窗口确定。两个数组均保留 SHA-256 摘要，按 JSON.stringify 的结果计算。
+5. **同步归档：** 运行 `node tools/sync-report-data.mjs` 更新 `site/results.json`。网页“导出当前数据”下载当前对象，不能自行覆盖磁盘文件。
 
-`videos[]` 的默认项仍为已有 RoboSPA L5 自主叠碗视频，另有独立的留出真机热力图页签。SO-101 真机闭环对照仍为 `running`，已留出视频不是闭环自主执行成绩。计划中的 80/120 回合预算不表示已经完成的回合数。
+`videos[]` 的默认项仍为已有 RoboSPA L5 自主叠碗视频，另有独立的留出真机热力图页签。闭环视频就绪后，对应任务才会出现在播放器中。SO-101 真机闭环对照仍为 `running`，已留出视频不是闭环自主执行成绩。计划中的 80/120 回合预算不表示已经完成的回合数。
 
 ## 已核验结果与解释范围
 
