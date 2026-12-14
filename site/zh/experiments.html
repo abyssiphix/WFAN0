@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101313"><meta name="description" content="WFAN0 实现细节与待执行研究验证方案。"><title>WFAN0 — 实验方案</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="../assets/technical.css?v=so101-control-1"><script src="../assets/report-data.js?v=so101-control-1" defer></script><script src="../assets/app.js?v=so101-control-1" defer></script><link rel="stylesheet" href="../assets/step12000.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101313"><meta name="description" content="WFAN0 实现细节与待执行研究验证方案。"><title>WFAN0 — 实验方案</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="../assets/technical.css?v=so101-control-1"><script src="../assets/report-data.js?v=study-20261214" defer></script><script src="../assets/app.js?v=so101-control-1" defer></script><link rel="stylesheet" href="../assets/step12000.css"></head>
 <body><a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="index.html#approach">概览</a><a href="index.html#architecture">系统</a><a href="index.html#time-lab">时间接口</a><a href="index.html#results">结果</a><a href="experiments.html#experiment-matrix">实验</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../experiments.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="experiments.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header>
 <main id="main" class="notes-main"><article class="notes-article shell-prose"><a class="back-link" href="index.html">← 项目主页</a><div class="eyebrow notes-kicker">研究协议 / 核验记录</div><h1>多时距预见如何影响控制？</h1>
 <p class="lead">LaWAM 提供结构参照，真机评测计划用独立训练的 π₀.₅ 作为对照。要把控制增益归因到多时距设计，还需要保持其他条件一致的重训。</p>
 <div class="campaign-note" data-campaign-note></div>
 <section class="experiment" id="comparison-plan">
-<h2>从架构差异到可检验的优势</h2>
+<h2>从架构差异到可检验的优势</h2><p>两份检查点的首次对照见<a href="index.html#pilot">真机运行日志汇总</a>。已有记录可用于比较跨轮目标变化与推理耗时。以下方案用于按同一布局测量自主完成率。</p>
 <p>第一项实验用 2 × 2 设计分离两个变量。视觉记忆取单终点或三个时距，动作条件取共享目标或逐动作查询。四组共用相同的视觉骨干、初始化、训练数据顺序、预算、动作长度和执行前缀。单终点组保留相同的 token 预算，用终点信息构造各分组，同时记录重复与池化方式。</p>
 <p>这四组都是 WFAN0 的内部变体。完整 LaWAM 对照需要按原论文复现策略，核准动作与传感器接口，另列适配改动。报告端到端成功率、实际前缀误差、延迟与显存，并保留与论文原始设置的差异。</p>
 <h3>双模型 12k 对照</h3>

@@ -1,7 +1,347 @@
 {
   "project": "WFAN0",
-  "status": "local technical report",
-  "evidence_scope": "Archived simulation counts. SO-101 offline WFAN0 diagnostics, exploratory denoising scores and two validation series at 8k–12k. Closed-loop gains and latency remain unmeasured.",
+  "status": "technical report",
+  "evidence_scope": "Archived simulation, a separately labeled 14-family report cohort, LIBERO interventions, SO-101 held-out diagnostics and unpaired control timings. Paired robot success rates remain open.",
+  "report_study": {
+    "edition": "2026-12-14",
+    "sources": {
+      "report": "WFANVLA 技术报告, 2026-12-11, §§ 4.1–5.4",
+      "slides": "WFANVLA 技术汇报, 2026-12-11, slides 2–14",
+      "robospa_table_15": "https://arxiv.org/pdf/2609.05324#page=22",
+      "libero_reference": "https://github.com/Physical-Intelligence/openpi/tree/main/examples/libero#results"
+    },
+    "initialization": {
+      "vlm_tensors": 604,
+      "original_action_tensors": 0,
+      "midtraining_steps": 22500
+    },
+    "frozen_libero": {
+      "steps": 25000,
+      "vlm_frozen": true,
+      "lam_frozen": true,
+      "execute_steps": 32,
+      "episodes_per_suite": 100,
+      "successes": [
+        84,
+        87,
+        90,
+        72
+      ],
+      "suite_order": [
+        "Spatial",
+        "Object",
+        "Goal",
+        "Long"
+      ]
+    },
+    "libero_reference": {
+      "Spatial": 98.8,
+      "Object": 98.2,
+      "Goal": 98,
+      "Long": 92.4,
+      "All": 96.85
+    },
+    "libero_moka": {
+      "paired_scenes": 40,
+      "both_lifted_two_pots": 22,
+      "wfan_both_placed": 21,
+      "pi05_both_placed": 13
+    },
+    "libero_intervention": {
+      "metric": "Normalized six-axis flow velocity MSE at u=0.5. Fixed trained model and noise. No retraining.",
+      "trajectories": 109,
+      "windows": 128,
+      "improved_vs_zero_d": 98,
+      "future_feature_reductions_pct": [
+        53.5,
+        59.2,
+        60.8
+      ],
+      "mse": {
+        "full": 0.1171,
+        "endpoint": 0.141,
+        "zero_d": 0.2052,
+        "no_semantic_language": 0.1339,
+        "no_bridge_language": 0.1179,
+        "no_language": 0.1504,
+        "no_goal_pool": 0.1131
+      }
+    },
+    "robospa": {
+      "source": "WFANVLA §5.1, 14 task families. Reference: RoboSPA Table 15. Training and evaluation budgets differ.",
+      "level_order": [
+        "L3",
+        "L5"
+      ],
+      "episodes_per_level": 100,
+      "bowls": {
+        "execute_steps": [
+          10,
+          10
+        ],
+        "cap": [
+          600,
+          600
+        ],
+        "note": "Separate from the older robospa archive, which used exec32 for bowls L3."
+      },
+      "rows": [
+        {
+          "task": {
+            "zh": "五碗摆放",
+            "en": "Stack five bowls"
+          },
+          "adaptation": "20k",
+          "wfan": [
+            74,
+            27
+          ],
+          "pi05": [
+            61,
+            22
+          ]
+        },
+        {
+          "task": {
+            "zh": "瓶杯摆放",
+            "en": "Arrange bottles and cups"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            96,
+            56
+          ],
+          "pi05": [
+            69,
+            30
+          ]
+        },
+        {
+          "task": {
+            "zh": "按铃、开微波炉、放物",
+            "en": "Ring bell, open microwave, place item"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            56,
+            20
+          ],
+          "pi05": [
+            37,
+            11
+          ]
+        },
+        {
+          "task": {
+            "zh": "按罐与物品归位",
+            "en": "Press can and return objects"
+          },
+          "adaptation": "10k + 600",
+          "wfan": [
+            79,
+            23
+          ],
+          "pi05": [
+            47,
+            18
+          ]
+        },
+        {
+          "task": {
+            "zh": "汉堡薯条与按铃",
+            "en": "Burger, fries and bell"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            77,
+            35
+          ],
+          "pi05": [
+            57,
+            34
+          ]
+        },
+        {
+          "task": {
+            "zh": "顺时针按铃",
+            "en": "Ring bells clockwise"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            69,
+            46
+          ],
+          "pi05": [
+            45,
+            28
+          ]
+        },
+        {
+          "task": {
+            "zh": "重复双臂抬锅",
+            "en": "Repeated two-arm pot lifts"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            93,
+            97
+          ],
+          "pi05": [
+            63,
+            63
+          ]
+        },
+        {
+          "task": {
+            "zh": "移开积木",
+            "en": "Sort blocks by color"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            62,
+            25
+          ],
+          "pi05": [
+            24,
+            18
+          ]
+        },
+        {
+          "task": {
+            "zh": "放手机与按订书机",
+            "en": "Place phone and press stapler"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            35,
+            0
+          ],
+          "pi05": [
+            17,
+            1
+          ]
+        },
+        {
+          "task": {
+            "zh": "上秤、点击与归位",
+            "en": "Weigh, tap and return"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            10,
+            0
+          ],
+          "pi05": [
+            56,
+            5
+          ]
+        },
+        {
+          "task": {
+            "zh": "顺序点击物体",
+            "en": "Tap objects in order"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            28,
+            1
+          ],
+          "pi05": [
+            16,
+            15
+          ]
+        },
+        {
+          "task": {
+            "zh": "多瓶入桶",
+            "en": "Move bottles into bucket"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            56,
+            45
+          ],
+          "pi05": [
+            81,
+            61
+          ]
+        },
+        {
+          "task": {
+            "zh": "薯条面包分区",
+            "en": "Separate fries and bread"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            33,
+            9
+          ],
+          "pi05": [
+            58,
+            36
+          ]
+        },
+        {
+          "task": {
+            "zh": "移开扑克牌",
+            "en": "Move playing cards"
+          },
+          "adaptation": "10k",
+          "wfan": [
+            53,
+            36
+          ],
+          "pi05": [
+            54,
+            47
+          ]
+        }
+      ]
+    },
+    "so101_hot_region": {
+      "source": "assets/media/showcase/summary.csv",
+      "horizon_s": 1.6,
+      "patches": 64,
+      "total_patches": 256,
+      "copy_mse": 0.7964391446982821,
+      "prediction_mse": 0.4705808081176309,
+      "improved_windows": 114,
+      "valid_windows": 116
+    },
+    "so101_pilot": {
+      "source": "SO-101 five-bowl execution logs, 2026-12-11 and 2026-12-14, snapshot 2026-12-14. Run-level aggregates only.",
+      "steps": 12000,
+      "paired": false,
+      "sampling": "Completed execution reports using matched controller settings and recording, aggregated over runs issuing commands. Days in chronological order. Each statistic is a median of per-run values. No episode outcomes inferred.",
+      "handover": "Mean absolute difference over ten arm joints between previous final sent command and new first unconstrained target. Grippers excluded. Native units.",
+      "wfan": {
+        "reports": 60,
+        "with_commands": 57,
+        "by_day": [
+          59,
+          1
+        ],
+        "handover_p50": 0.9054,
+        "handover_p95": 2.5267,
+        "inference_ms": 530,
+        "frame_age_ms": 645,
+        "request_interval_s": 1.425
+      },
+      "pi05": {
+        "reports": 13,
+        "with_commands": 13,
+        "by_day": [
+          0,
+          13
+        ],
+        "handover_p50": 1.405,
+        "handover_p95": 3.8221,
+        "inference_ms": 400,
+        "frame_age_ms": 513,
+        "request_interval_s": 1.294
+      }
+    }
+  },
   "libero": {
     "checkpoint_scope": "one checkpoint across four suites",
     "tasks": 40,
@@ -261,15 +601,15 @@
     "scope": "One selected rollout; not an independent verification of aggregate success rates."
   },
   "schema_version": 2,
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "research_status": {
     "real_robot": "running",
     "hardware": "8 × RTX 4090",
     "confirmed_by": "project owner",
     "confirmed_on": "2026-12-09",
     "scope": {
-      "zh": "五碗任务的两份 12k 检查点已完成固定窗口验证。真机闭环结果待评测。",
-      "en": "Both 12k five-bowl checkpoints have fixed-window validation logs. Closed-loop results are pending."
+      "zh": "两份 12k 检查点已有未配对的控制日志。按布局配对的自主完成率仍待评测。",
+      "en": "Both 12k checkpoints have unpaired controller logs. Success rates on matched layouts remain open."
     }
   },
   "model": {

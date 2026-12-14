@@ -33,6 +33,80 @@
   all('[data-mse]').forEach(e=>{e.textContent=[dense[0],dense.at(-1)].map(r=>fmt(r[e.dataset.mse].estimate)).join(t(' 增至 ',' to '));});
   all('[data-mask]').forEach(e=>{e.textContent=fmt(z.z2[e.dataset.mask].action_mae.estimate);});
 
+  // The December report and the earlier archive used different L3 bowl rollouts.
+  const study = data.report_study;
+  const hot = study.so101_hot_region;
+  const far = dense.find(d=>d.horizon===hot.horizon_s);
+  const share = hot.patches/hot.total_patches;
+  const quiet = (all,active) => fmt((all-share*active)/(1-share),5);
+  put('[data-study="region-share"]',fmt(100*share*hot.copy_mse/far.current_mse.estimate,2)+'%');
+  put('[data-study="quiet-copy"]',quiet(far.current_mse.estimate,hot.copy_mse));
+  put('[data-study="quiet-prediction"]',quiet(far.causal_mse.estimate,hot.prediction_mse));
+
+  const measures=[
+    ['handover_p50',t('跨轮首目标差 P50','Target change, P50'),4,''],
+    ['handover_p95',t('跨轮首目标差 P95','Target change, P95'),4,''],
+    ['inference_ms',t('模型推理 P50','Inference, P50'),0,' ms'],
+    ['frame_age_ms',t('取像至首次下发 P50','Frame to first command, P50'),0,' ms'],
+    ['request_interval_s',t('相邻请求间隔 P50','Request interval, P50'),3,' s']
+  ];
+  $('#pilot-metrics').innerHTML=measures.map(([key,label,k,unit])=>{
+    const val=model=>fmt(study.so101_pilot[model][key],k)+unit;
+    return `<tr><th scope="row">${label}</th><td>${val('wfan')}</td><td>${val('pi05')}</td></tr>`;
+  }).join('');
+
+  const mse=study.libero_intervention.mse;
+  const labels={
+    full:t('完整输入','Full input'),
+    endpoint:t('仅 1.6 秒终点','1.6 s endpoint only'),
+    zero_d:t('视觉转移 D 置零','Zero visual stream D'),
+    no_semantic_language:t('关闭直接语言输入','Mask direct language'),
+    no_bridge_language:t('关闭桥中语言输入','Mask bridge language'),
+    no_language:t('两条语言路径都关闭','Mask both paths'),
+    no_goal_pool:t('关闭逐动作读取','Disable timed readout')
+  };
+  const tests={
+    time:[['full','endpoint','zero_d'],
+      t('只留终点时，专家仍能看到远端目标。把 D 置零还会一起移除当前画面和显式差分，因而两种干预测量的范围不同。',
+        'The endpoint test retains the distant goal. Setting D to zero also removes the current features and their explicit differences, making it a broader intervention.')],
+    language:[['full','no_semantic_language','no_bridge_language','no_language'],
+      t('单独关闭进入专家的语言条件，比只关闭时间桥中的语言条件影响更大。两者都关闭时误差最高。要检验物体选择是否随指令改变，可以固定布局后对调蓝色和橙色的目标侧。',
+        'Masking the direct language path has a larger effect than masking language in the bridge alone. Removing both gives the highest error in this group. Swapping the color rule in a fixed scene would directly test target selection.')],
+    readout:[['full','no_goal_pool','endpoint'],
+      t('关闭逐动作读取后，专家仍能通过联合注意力访问三个预测。它的误差略低于完整输入。仅保留终点则同时改变可见时刻和 token 数量。',
+        'Without the timed lookup, joint attention still sees all three forecasts. Error is slightly lower than with the full model. Keeping just the endpoint changes both the visible horizons and the token count.')]
+  };
+  group('ablate','time',key=>{
+    const [conditions,explanation]=tests[key];
+    const scale=Math.max(...Object.values(mse));
+    $('#input-readout').innerHTML=conditions.map(id=>
+      `<div class="test-line${id==='full'?' reference':''}"><span>${labels[id]}</span><i aria-hidden="true" style="--measure:${100*mse[id]/scale}%"></i><b>${fmt(mse[id])}</b></div>`
+    ).join('')+`<p>${explanation}</p>`;
+  });
+
+  const families=study.robospa.rows;
+  const diff=(row,i)=>row.wfan[i]-row.pi05[i];
+  const signed=(n,k=0)=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),k);
+  const levelCell=(row,i)=>{
+    const level=study.robospa.level_order[i], delta=diff(row,i);
+    const label=zh?row.task.zh:row.task.en;
+    return `<div class="family-cell">
+      <span class="family-level">${level}</span>
+      <div class="family-bars">${['wfan','pi05'].map((name,j)=>
+        `<div><span class="study-sr">${label} ${level} ${j?'π₀.₅':'WFAN0'} </span><i aria-hidden="true" style="--measure:${row[name][i]}%"></i><span>${row[name][i]}%</span></div>`).join('')}</div>
+      <b class="${delta>0?'ahead':'behind'}">${signed(delta)}<span class="study-sr"> ${t('个百分点','pp')}</span></b>
+    </div>`;
+  };
+  group('cohort','all',filter=>{
+    const rows=families.filter(row=>filter==='all'||(diff(row,0)>0&&(filter==='l3'||diff(row,1)>0)));
+    const mean=i=>rows.reduce((s,row)=>s+diff(row,i),0)/rows.length;
+    $('#family-summary').innerHTML=`<span>${t(`${rows.length} 项等权平均差值`,`Mean gaps · ${rows.length} families`)}</span>
+      <strong>L3 ${signed(mean(0),2)} ${t('个百分点','pp')}</strong><strong>L5 ${signed(mean(1),2)} ${t('个百分点','pp')}</strong>`;
+    $('#family-rows').innerHTML=rows.map(row=>
+      `<div class="family-row"><div class="family-task">${zh?row.task.zh:row.task.en}<small>${row.adaptation}</small></div>${levelCell(row,0)}${levelCell(row,1)}</div>`
+    ).join('');
+  });
+
   const showcase = $('#showcase');
   if (showcase) {
     const link = showcase.querySelector('.showcase-media a');

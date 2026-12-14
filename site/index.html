@@ -1,21 +1,22 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0a">
-<title>WFAN0 · From visual subgoals to time-indexed action goals</title>
-<meta name="description" content="Explore how WFAN0 connects three visual forecasts to 32 robot commands. Inspect held-out SO-101 footage, denoising paths and simulation results.">
+<title>WFAN0 Technical Report · Multi-horizon visual forecasting for long-horizon manipulation</title>
+<meta name="description" content="WFAN0 uses three visual forecasts to guide 32 actions. It exceeds published π₀.₅ results on 10 of 14 tested RoboSPA families at L3 and eight at both L3 and L5. Explore the architecture, individual tasks and physical robot trials.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/technical.css?v=so101-control-1">
-<script src="assets/report-data.js?v=so101-control-1" defer></script><script src="assets/app.js?v=so101-control-1" defer></script><link rel="stylesheet" href="assets/step12000.css?v=z5-v2">
-<link rel="stylesheet" href="assets/field-report.css?v=protocol-1">
-<script src="assets/field-report.js?v=protocol-1" defer></script>
+<script src="assets/report-data.js?v=study-20261214" defer></script><script src="assets/app.js?v=study-20261214" defer></script><link rel="stylesheet" href="assets/step12000.css?v=z5-v2">
+<link rel="stylesheet" href="assets/field-report.css?v=study-20261214">
+<script src="assets/field-report.js?v=study-20261214" defer></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="Sections"><a href="#approach">LaWAM</a><a href="#architecture">Model</a><a href="#time-lab">Timing</a><a href="#foresight">Forecasts</a><a href="#comparison">Test plan</a><a href="#results">Simulation</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
+<header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="Sections"><a href="#approach">LaWAM</a><a href="#architecture">Model</a><a href="#time-lab">Timing</a><a href="#foresight">Forecasts</a><a href="#comparison">Robot trials</a><a href="#results">Simulation</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
 <section class="cover dark" aria-labelledby="hero-title">
   <div class="cover-inner shell-stage">
     <div class="cover-copy">
       <div class="issue"><i></i> WFAN0 &nbsp; / &nbsp; TECHNICAL REPORT &nbsp; · &nbsp; 2026.12</div>
       <h1 id="hero-title">Three horizons.<br><em>One goal</em> per<br>action.</h1>
-      <p>Building on LaWAM, WFAN0 expands a single endpoint subgoal into a shared memory of visual change. Each of 32 commands queries that memory at its own time over the next 1.6 seconds.</p>
+      <p>WFAN0 extends LaWAM’s visual subgoal to three horizons at 0.4, 0.8 and 1.6 seconds. Each of 32 actions can draw on all three forecasts, linking the next contact to the eventual placement.</p>
+      <a class="cover-finding" href="#robospa-table"><span>ROBOSPA &nbsp; / &nbsp; 14 LONG-HORIZON TASK FAMILIES</span>WFAN0 exceeds published π₀.₅ scores on <strong>10 families at L3</strong> and eight at both L3 and L5. <i aria-hidden="true">↗</i></a>
       <div class="hero-links"><a class="button primary" href="#approach">Compare with LaWAM <span aria-hidden="true">↓</span></a><a class="text-link" href="#foresight">Inspect the forecasts &nbsp; ↗</a></div>
     </div>
     <figure class="layers" id="layers">
@@ -52,9 +53,12 @@
 <section id="approach" class="paper chapter">
 <div class="shell-prose chapter-intro reveal">
   <span class="eyebrow">01 / FROM LaWAM TO WFAN0</span>
-  <h2>A future that each action can query</h2>
-  <p class="lead">Commands have an order in physical time. The first ends 50 milliseconds from now. The last looks 1.6 seconds ahead. Even with the same observation, those commands may need different visual evidence. WFAN0 makes that distinction part of the architecture.</p>
-  <p>We separate two questions. <strong>How will the scene change?</strong> A prediction branch estimates three future states in parallel in a shared visual space, keeping track of where change occurs. <strong>Which changes matter to a particular command?</strong> A query at each action position combines its time with task semantics and state history to read a goal from all three forecasts.</p><p>This lets us choose the number of visual predictions independently of the number of actions. Three horizons supply a shared memory for 32 commands without rendering an image per command. It also gives us a prediction we can test independently of control.</p>
+  <h2>One instruction, five placements</h2>
+  <p class="lead">“Blue blocks on the left, orange blocks on the right.” In RoboSPA L5 episode 514098 the robot sorted all five blocks. The instruction stayed the same after the first placement. The position of the gripper, the remaining objects and the free space on the table all changed.</p>
+  <p>If a blue block lands neatly on the right, we would first check how the policy relates color to destination. If the arm moves left but drops the block just before reaching the target, the grasp, route and release timing deserve attention. Both attempts earn the same terminal score. They point to different ways to improve control.</p>
+  <p><strong>How can a robot keep the task in mind while revising its next move?</strong> A vision-language backbone represents the instruction in context. A forecast branch describes where the image may change. An independently trained action expert combines both with recent robot states to produce continuous control targets.</p>
+  <p>All five placements passed the terminal checks in this episode. Across 100 L5 trials, WFAN0 completed the task 25 times, against a published π₀.₅ score of 18%. To investigate the seven-point gap, we begin with the information available before a grasp.</p>
+  <nav class="study-links" aria-label="Report highlights"><a class="text-link" href="#expert-training">Training the expert →</a><a class="text-link" href="#forecast-study">Testing three horizons →</a><a class="text-link" href="#robospa-study">All 14 comparisons →</a></nav>
 </div>
 <figure class="lineage shell-stage reveal" id="lawam">
   <figcaption><div><span class="issue">FIG. 01 &nbsp; / &nbsp; POLICY DESIGN</span>
@@ -75,9 +79,9 @@
 <article class="shell-prose essay reveal">
   <h3>Beyond a shared endpoint</h3>
   <p>During inference, LaWAM uses its latent world model, LaWM, to decode a latent action into a spatial subgoal at the end of the chunk. Its action expert alternates between semantic context and current and endpoint features. Physical timestamps also align action queries across control frequencies.</p>
-  <p>Consider a gripper approaching a target from opposite sides of an obstacle. The two routes can end in nearly identical images while passing through very different regions. Forecasts inside the chunk can represent that difference explicitly.</p>
-  <p>WFAN0 puts time on <strong>both sides of the interface</strong>. The same current feature map anchors predictions at 0.4, 0.8 and 1.6 seconds. At readout, command eight ends at 0.4 seconds yet can consult the 1.6-second forecast as well. Near-term commands have access to the distant goal while intermediate changes remain spatially identifiable.</p><p>This gives us two independent experimental controls. We can replace one forecast while keeping all 32 commands and the same memory length. Or we can keep the predictions fixed and change how the commands read them. We can then test the choice of horizons separately from the choice of readout.</p>
- <p class="source-note">We compare the published architecture with our implementation. A LaWAM retraining run on the same data and hardware is still needed for a performance comparison. <a href="technical-notes.html#positioning">Method and sources ↗</a></p>
+  <p>Consider moving a cup onto a tray. An endpoint feature can capture the final relationship between cup and tray. The arm might first lift the cup and carry it, or slide it along the table. The first route requires a sustained grasp. The second involves friction and obstacles on the surface. Similar endpoints tell us little about those differences along the way.</p>
+  <p>WFAN0 uses physical time <strong>both to forecast and to read</strong>. All three forecasts start from the same observation. Action eight is timed for 0.4 seconds, yet it can consult the cup and tray arrangement at 1.6 seconds. The distant target can guide the approach while the near forecast may indicate whether the cup will leave the table. Demonstrations teach the expert how to weight those cues.</p>
+ <p class="source-note">WFAN0 is the project name. The policy is called WFANVLA in the technical documentation. This figure compares the published LaWAM architecture with our implementation. A LaWAM retraining run on the same data and hardware is still needed for a performance comparison. <a href="technical-notes.html#positioning">Method and sources ↗</a></p>
 </article>
 <div class="shell-stage editorial-features reveal"><article><span class="feature-symbol">P<sub>τ</sub></span><h3>One present, three futures</h3><p>Starting from the same DINO features, a temporal bridge predicts latent actions and our frozen LAM decoder produces features at 0.4, 0.8, and 1.6 seconds.</p></article><article><span class="feature-symbol">g<sub>i</sub></span><h3>A timed goal for every action</h3><p>32 queries jointly read all 384 dynamics tokens. Semantics, history, and command endpoint times determine the readout, which enters the expert through layer-specific gates.</p></article><article><span class="feature-symbol">KV</span><h3>Build once, reuse across flow</h3><p>Ten flow steps reuse the same cached conditions and time goals to generate a chunk. The SO-101 requests a fresh plan after sending 16 commands.</p></article></div>
 <div class="shell-prose embodiment-route reveal"><span class="eyebrow">ONE CONTROL INTERFACE</span><div class="route-chain"><div><strong>9</strong><span>mid-training contracts</span></div><span class="route-line" aria-hidden="true"></span><div><strong>32-D</strong><span>valid-axis masking</span></div><span class="route-line" aria-hidden="true"></span><div><strong>14 / 12</strong><span>ALOHA / SO-101</span></div></div><span data-real-status></span><details class="boundary"><summary>Foundations and contribution scope</summary><p>The VLM is initialized from π0.5; the visual subgoal follows LaWAM. Our recipe freezes the LAM decoder. The focus here is multi-horizon readout and per-command time conditioning. A 32-D interface supports embodiment alignment, but does not itself establish held-out embodiment generalization. SO-101 autonomous results are pending. <a href="technical-notes.html#positioning">Read the technical positioning</a></p></details></div>
@@ -89,6 +93,7 @@
   <h2>Three parallel forecasts from one observation</h2>
   <p class="lead">The semantic stream S carries the task and current context. The dynamics stream D represents expected visual change. The history stream H keeps eight recent robot states. Together they expose intent, recent motion and anticipated change to the action expert.</p>
   <p>A shared Bridge maps semantics and horizon τ to a 32-dimensional latent action. The frozen LAM decoder combines it with current DINOv3 features C to predict P<sub>τ</sub>. Each horizon starts from the same C, so computing the most distant forecast does not require rolling out intermediate images.</p>
+  <p>Consider a gripper obscuring the rim of a bowl. A patch that showed the rim now shows the gripper. DINOv3 maps the frames into a common feature space. LaWAM’s latent action model (LAM) represents a transition with a latent action. Its inverse dynamics teacher sees the later frame during training. At inference, a time-conditioned bridge trained for WFAN0 must estimate that latent action from available evidence before the frozen forward decoder can use it.</p>
 </div>
 <div class="shell-stage metric-strip reveal" id="core-metrics"></div>
 <div class="shell-stage architecture-stage reveal"><div class="stage-toolbar"><div class="segmented" role="group" aria-label="Architecture mode"><button type="button" data-arch-mode="inference" aria-pressed="true">Inference · causal inputs</button><button type="button" data-arch-mode="training" aria-pressed="false">Training · supervision</button></div><span class="mono stage-meta" id="architecture-mode-note">Current observation available · future frames unseen</span></div><div class="arch-scroll"><svg id="architecture-svg" class="architecture-svg" viewBox="0 0 1320 625" role="img" aria-labelledby="arch-svg-title arch-svg-desc"><title id="arch-svg-title">WFAN0 end-to-end system architecture</title><desc id="arch-svg-desc">Semantics S, predicted dynamics D, and causal history H condition an eighteen-layer action expert. Time goals and conditions are cached across ten flow steps. Training mode adds future-frame and latent supervision.</desc>
@@ -136,7 +141,23 @@
 <article class="shell-prose essay reveal">
   <h3>Why keep the present, the forecast and the difference?</h3>
   <p>Two visually similar objects may be about to move in different ways. A difference vector alone loses much of their appearance. A pair of feature maps leaves the reader to learn the comparison. At each location WFAN0 concatenates C, P<sub>τ</sub> and P<sub>τ</sub> − C, projects 2,304 channels to 1,024 and adds spatial coordinates and the forecast horizon.</p>
-  <p>The difference is determined by the first two terms. Giving it its own channels changes how readily the network can access change. Masking those channels probes the trained model. Retraining without them tests whether the representation helps learning.</p>
+  <p>The difference compares one fixed patch across time. A large change can mean that a bowl moved and exposed the tabletop, or that the gripper briefly covered the bowl. Retaining both endpoints lets the expert examine the contents before and after the change. The difference alone cannot tell us how far the bowl traveled.</p>
+</article>
+<article class="shell-prose essay reveal" id="expert-training">
+  <span class="issue study-tag">TRAINING / 01</span>
+  <h3>Learning control with a new action expert</h3>
+  <p>How much control depends on the original policy head? At initialization WFAN0 copied <strong>604 vision-language tensors and zero original action-head tensors</strong> from π₀.₅. It projects and fuses backbone features from layers 4, 10 and 17. The time bridge and 18-layer expert start from random parameters and learn from demonstrations.</p>
+  <p>Parameter counts establish provenance. To test control, a separate LIBERO run kept the VLM and LAM frozen throughout 25,000 training updates. We trained a new bridge and expert, then evaluated 100 episodes in each suite. Each plan executed its entire 32-action chunk before the policy observed the scene again.</p>
+  <p>The robot finished 84 Spatial, 87 Object, 90 Goal and 72 Long trials, totaling <strong>333/400 (83.25%)</strong>. A new control module can learn to use these representations. Action supervision, visual forecasts and robot history all remain available, so the experiment cannot assign all of that competence to the language backbone.</p>
+  <p>Recent state also helps distinguish phases. Two images can show a gripper close to the rim of a bowl, one just before closing and one just after release. Up to eight state samples over roughly 0.7 seconds supply evidence of joint motion and gripper opening.</p>
+</article>
+<article class="shell-prose essay reveal" id="adaptation">
+  <span class="issue study-tag">TRAINING / 02</span>
+  <h3>Adapting the shared policy to a robot</h3>
+  <p>Production training follows a separate path. We froze the VLM and LAM during multi-embodiment training and retained the base checkpoint at step 22,500. Each command holds up to 32 components. ALOHA-AgileX uses 14 for its two arms and grippers, while SO-101 uses 12. The training interface records active joints, command semantics and normalization scales. Padding carries no loss.</p>
+  <p>For RoboSPA we adapted the base to ALOHA-AgileX, then updated the VLM, time bridge and action expert per family. Bottle and cup placement and the microwave sequence each used 50 demonstrations at L3 and 50 at L5, a global batch of 80 and 10,000 updates. The starting point and interface transfer across embodiments. Each family still has its own fitted weights.</p>
+  <p>A demonstration may end just after release and retraction. With only 0.9 seconds remaining, the 0.4 and 0.8 second visual targets are still valid. The training code skips the missing 1.6 second target and keeps all available actions. Separate masks recover supervision near the end without treating a repeated final frame as evidence about the future.</p>
+  <a class="text-link" href="technical-notes.html#training">Training objectives and gradient paths →</a>
 </article>
 </section>
 
@@ -152,6 +173,7 @@
   <h3>Two clocks inside one policy</h3>
   <p>Physical time marks when each waypoint is intended to occur in the predicted sequence. Flow time tracks how a noisy action chunk turns into joint commands. Each denoising update refines all 32 positions together. A learned gate in each of the 18 expert layers controls the contribution of the time-indexed goals.</p>
   <p>Within a planning call the observation stays fixed and the goals are independent of the evolving noise. We can compute condition keys, values and goals once, reuse them across integration steps, and refresh them at the next observation. The example below follows the first round of a recorded SO-101 run.</p>
+  <p>Suppose the first plan schedules release near the end of a carry, but the bowl shifts in the gripper early on. A fresh image can change the next targets before release. The forecast horizon determines how far ahead a command can look. The execution interval determines when the controller gets a chance to correct it.</p>
   <p>The dual-arm SO-101 predicts 32 waypoints spanning 1.6 seconds. At 20 Hz, the controller schedules 16 commands over 0.8 seconds before taking a new observation. Larger joint changes take several commands. In the first round, the first waypoint took eight commands and the next three took two, three and three.</p>
 </article>
 <section class="shell-stage cycle-lab reveal" id="control-cycle" aria-labelledby="cycle-title">
@@ -264,22 +286,60 @@
   <h3>The largest relative gain still leaves the largest error</h3>
   <p>From 0.4 to 1.6 seconds, error for the unchanged-scene reference goes from <span data-mse="current_mse"></span>. WFAN0 error also rises from <span data-mse="causal_mse"></span>. Holding a scene still becomes a weaker forecast as the scene changes, so the relative gain and absolute error tell complementary stories.</p>
   <p>We start with 128 candidate windows across eight held-out demonstrations. Requiring a recorded future frame leaves <span data-valid-windows></span> valid windows, respectively. We give each demonstration equal weight and resample whole trajectories in pairs for confidence intervals.</p>
+  <p><strong>Where did the gain come from?</strong> At 1.6 seconds the 64 patches with the largest observed changes occupy a quarter of the grid but account for about <span data-study="region-share"></span> of the error from copying the current features. In those patches WFAN0 reduces MSE from 0.79644 to 0.47058. Across the other 192 patches mean error rises from <span data-study="quiet-copy"></span> to <span data-study="quiet-prediction"></span>. The net improvement comes from the regions that changed most.</p>
+  <p>We selected patches offline using observed change. They can include a bowl rim, a gripper, a shadow or newly exposed tabletop. A policy could anticipate the passing gripper accurately even when it missed the bowl. We therefore also examined how the action expert responds to forecast information.</p>
 </article>
 <div id="forecast-accuracy" class="shell-stage forecast-accuracy reveal" data-forecast-accuracy></div>
 <div class="shell-prose"><details class="boundary"><summary>How do the three horizons condition actions?</summary><div class="foresight-readout"><div class="horizon-tabs" role="group" aria-label="Feature-grid structure"><button type="button" data-horizon="0" aria-pressed="true">+0.4s</button><button type="button" data-horizon="1" aria-pressed="false">+0.8s</button><button type="button" data-horizon="2" aria-pressed="false">+1.6s</button></div><div class="feature-grid-wrap"><div id="feature-grid" class="feature-grid" aria-hidden="true"></div><span id="feature-grid-shape" class="mono"></span></div><h3 id="feature-readout-title"></h3><p id="feature-readout-copy"></p><div class="formula">[C, P<sub>τ</sub>, P<sub>τ</sub> − C] · 2304 → 1024 + PE<sub>xy</sub> + PE<sub>τ</sub></div><small id="feature-media-note"></small></div></details><p class="technical-caption z5-scope">For τ = Δ ∈ {0.4, 0.8, 1.6} s, the forecast shows ‖P<sub>τ</sub> − C‖₂ and the observation shows ‖Cₜ₊τ − C‖₂. The model predicts with targets=False. Actual future frames are used only for evaluation.</p></div>
 
 <article class="shell-prose essay reveal">
-  <h3>Do better forecasts improve actions?</h3>
+  <h3>Do better visual forecasts reduce error on robot demonstrations?</h3>
   <p>We ran two interventions with fixed weights. Zeroing the entire D stream increased action MAE from <span data-mask="normal"></span> to <span data-mask="zero_d"></span>. D also carries the current image. When we kept those features and replaced each forecast with the present, MAE was <span data-mask="erase_future"></span>, slightly lower than the full model.</p>
   <p>The full dynamics input affects the policy. The forecast content alone showed no error advantage in this offline test. To estimate its contribution to control we need matched retraining with one endpoint and with multiple horizons, followed by paired autonomous trials.</p><a class="text-link" href="experiments.html#e2">See the horizon and readout controls →</a>
+</article>
+<article class="shell-prose essay reveal" id="forecast-study">
+  <span class="issue study-tag">LIBERO / INPUT INTERVENTIONS</span>
+  <h3>What does the expert miss with only an endpoint?</h3>
+  <p>To test the contribution of intermediate information, keep the 1.6 second goal and remove only the 0.4 and 0.8 second forecasts. In a separate LIBERO study we fixed the weights, noise and flow time u = 0.5 across 128 windows from 109 demonstrations. The measure is mean squared error in the normalized six-axis pose velocity field. It evaluates the direction and magnitude of an intermediate denoising update.</p>
+  <p>Error measured 0.1410 with only the endpoint and 0.1171 with all three forecasts. Relative to the endpoint input, <strong>the full input reduced error by about 17.0%</strong>. This experiment changed inputs to one trained WFAN0 expert. LaWAM provides the architectural reference. A matched training comparison of the two policies remains open.</p>
+</article>
+<figure class="shell-prose study-plot reveal" aria-labelledby="intervention-title">
+  <figcaption><h4 id="intervention-title">Same action windows, different inputs</h4>
+    <span>Six-axis flow MSE ↓ · 128 windows</span>
+  </figcaption>
+  <div class="study-choices" role="group" aria-label="Select intervention">
+    <button type="button" data-ablate="time" aria-pressed="true">Horizons</button>
+    <button type="button" data-ablate="language" aria-pressed="false">Language</button>
+    <button type="button" data-ablate="readout" aria-pressed="false">Readout</button>
+  </div>
+  <div id="input-readout" aria-live="polite" aria-atomic="true"></div>
+</figure>
+<article class="shell-prose essay reveal" id="evidence-scope">
+  <h3>Why the two studies give different signals</h3>
+  <p>Removing the whole visual transition stream increases LIBERO error to 0.2052. The full input has 42.9% lower error and improves 98 of 109 trajectories. This broader change also removes current features and differences. Disabling only the extra per-action lookup while retaining joint attention slightly lowers error. Visual content and readout design need separate tests.</p>
+  <p>SO-101 measures final joint-action MAE after a full solve on physical demonstrations. LIBERO measures velocity-field MSE partway through denoising in simulation. The checkpoints, tasks, interventions and metrics differ. The former shows why improved image forecasting alone cannot establish lower action error. The latter identifies sensitivity to intermediate forecasts in the trained expert.</p>
+  <p>A controlled test would train endpoint-only and multi-horizon versions with equal training data, visual token counts and execution intervals. Within each version we would vary the timed readout independently, then compare placement after lift and full task completion on matched layouts.</p>
 </article>
 </section>
 
 <section class="dark chapter" id="comparison">
   <div class="shell-prose chapter-intro reveal"><span class="eyebrow">05 / SO-101 &nbsp; · &nbsp; 12,000 STEPS</span>
     <h2>WFAN0 <em>×</em> π₀.₅</h2>
-    <p class="lead">Given the same five-bowl layout, how often can each policy finish the stack without help? We plan to alternate the two 12,000-step checkpoints across paired trials, recording how many bowls each policy stacks and when it needs intervention.</p>
+    <p class="lead">A new plan must pick up where the previous one left off. How far does its first target move from the last command, and how long does the controller wait for that new plan? On the dual-arm SO-101 five-bowl task, the two 12k checkpoints show different strengths.</p>
   </div>
+<article class="shell-prose essay reveal" id="pilot">
+  <span class="issue study-tag">SO-101 / PILOT</span>
+  <h3>How far does the first target move across plans?</h3>
+  <p>We compare the last command sent in one plan with the first raw target of the next plan before rate limiting. We average absolute differences over ten arm joints and leave out both grippers to exclude routine opening and closing. We first compute a median or 95th percentile within each run and then report the median across runs.</p>
+  <p>Both deployments used the same controller and action coordinates. Of 60 WFAN0 and 13 π₀.₅ runs with end reports, 57 and 13 actually sent commands. <strong>WFAN0’s median target change was about 35.6% smaller</strong>, while its inference took about 130 milliseconds longer.</p>
+  <table class="pilot-table">
+    <caption>12k robot logs · same controller settings · unmatched layouts</caption>
+    <thead><tr><th scope="col">Run statistic</th><th scope="col">WFAN0</th><th scope="col">π₀.₅</th></tr></thead>
+    <tbody id="pilot-metrics"></tbody>
+  </table>
+  <p>The median overhead frame age at WFAN0’s first command was 645 ms. Measured from image capture, this already exceeds the nearest 0.4 second forecast horizon. Aligning image capture, forecasts and measured contact on one clock would test the timing of the prediction.</p>
+  <p class="pilot-caveat">Snapshot from December 14, 2026. Of 60 WFAN0 launches, 59 occurred on December 11. All 13 π₀.₅ launches occurred on December 14. WFAN0 went from 80 training demos to 120, while π₀.₅ used 120 throughout. Smaller motions can also reduce target change. Launches cannot identify independent task attempts. Physical smoothness and autonomous success require matched trials.</p>
+</article>
   <div class="study-plan shell-stage reveal">
     <div><span class="issue">NEXT &nbsp; / &nbsp; PROPOSED TESTS</span>
     <h3>Action accuracy, task progress and latency</h3>
@@ -301,13 +361,15 @@
     <div><div id="tail-plot"></div><figcaption>Each point is a complete validation window. Horizontal axis shows bend on a log scale. Vertical axis shows normalized action MAE. Highlighted windows meet the threshold fitted on 120 training windows.</figcaption></div>
   </figure>
   <div class="shell-prose essay reveal"><p>Across 116 full windows from eight demonstrations, the Spearman correlation with action MAE is <strong data-rho></strong>. Resampling whole demonstrations gives a 95% interval of <span data-rho-ci></span>. P95 concentrates errors in only two demonstrations. P90 covers a broader set.</p>
-    <p>This is a WFAN0 diagnostic. Establishing slower learning or a sampling benefit would require tracking these windows across checkpoints and testing uniform versus targeted sampling at equal budgets.</p></div>
+    <p>Grouping windows by grasp, transport and release would reveal whether the upper tail mainly contains gripper transitions. Extra sampling could simply increase the weight of opening and closing. A persistent error gap within a phase would give curvature information beyond a phase label.</p>
+<p>This is a WFAN0 diagnostic. Establishing slower learning or a sampling benefit would require tracking these windows across checkpoints and testing uniform versus targeted sampling at equal budgets.</p></div>
 </section>
 <section id="results" class="paper chapter results-chapter">
 <div class="shell-prose chapter-intro reveal">
   <span class="eyebrow">07 / TASK PERFORMANCE</span>
-  <h2>Four suites and a long-horizon test</h2>
-  <p class="lead">One policy succeeded in 1,943 of 2,000 LIBERO trials across 40 tasks. RoboSPA uses separate task-family adaptations to study longer sequences. The clip shows one behavior. The counts include both successes and failures. Both simulation studies use archived evaluation checkpoints.</p>
+  <h2>Higher L3 success on 10 long-horizon task families</h2>
+  <p class="lead">Across 14 evaluated RoboSPA families, WFAN0 exceeds the published π₀.₅ score on 10 at L3. Eight also lead at L5. With equal weight for every family, the mean margins are 9.71 percentage points at L3 and 2.21 points at L5.</p>
+  <p>RoboSPA uses a separate adaptation per family. LIBERO tests one policy across four suites. The videos below illustrate individual runs. <a class="text-link" href="#robospa-table">See all 14 results →</a></p>
 
 </div>
 
@@ -319,15 +381,67 @@
 <div class="video-controls" id="video-controls"><div class="transport"><button type="button" id="video-play">Play</button><button type="button" id="video-replay">Replay</button><button type="button" id="video-mute">Unmute</button><button type="button" id="video-prev-frame" aria-label="Previous frame">−1 frame</button><button type="button" id="video-next-frame" aria-label="Next frame">+1 frame</button><div id="video-speed" class="segmented" role="group" aria-label="Playback speed"><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button><button type="button" data-speed="4" aria-pressed="false">4×</button></div><span id="video-clock" class="mono" aria-live="off">00:00 / 00:00</span></div><label class="sr-only" for="video-seek">Synchronized playback position</label><input type="range" id="video-seek" min="0" max="1000" step="1" value="0"><div id="video-chapters" class="video-chapters" role="group" aria-label="Task chapters and review points"></div></div>
 <div class="showcase-note"><span id="video-chapter-note"></span><details><summary>Evaluation and video protocol</summary><p id="video-protocol"></p></details></div></div>
 </div>
-<article class="shell-prose essay reveal">
-  <h3>What gets lost in the average?</h3>
-  <p>The overall LIBERO success rate is <span id="stat-libero"></span>. The Object suite accounts for two failures. The Long suite accounts for 33 of the 57 total failures. That concentration motivates looking at where progress stalls.</p>
-  <p>Ordered clicking in RoboSPA has stage-level logs. Of 100 L5 trials, 93 reached stage one and 39 reached stage two. One finished all five stages. The first transition alone lost 54 episodes, a detail invisible in the final score.</p>
+<article class="shell-prose essay reveal" id="robospa-study">
+  <span class="issue study-tag">ROBOSPA / 14 TASK FAMILIES</span>
+  <h3>Ten L3 leads, eight at both levels</h3>
+  <p>A long instruction can require selecting an object, transporting it, triggering a mechanism and returning to an earlier location. We applied the official terminal checks with unseen instructions in 100 valid episodes per family and level. An individual grasp or placement is only part of that sequence.</p>
+  <p>The opening block task scored 62% versus 24% at L3, a 38-point gap. At L5 it narrowed to 25% versus 18%. <strong>Repeated two-arm pot lifts</strong> followed a different pattern. WFAN0 achieved 93% and 97% against a published π₀.₅ score of 63% at both levels. The arms continued to coordinate across repeated lifts.</p>
+  <p>Two families led at L3 alone. Placing a phone and pressing a stapler, and tapping objects in order, gained 18 and 12 points at L3. At L5 they finished just zero and one trials respectively. Separating these cases shows how much of the L3 advantage carried over.</p>
 </article>
-<div class="shell-stage result-board reveal" id="libero-board"></div><div class="shell-stage robospa-board reveal"><div class="board-heading"><div><span class="eyebrow">ROBOSPA / TASK-FAMILY ADAPTATION</span><h3>From three stages to five.</h3></div><div class="segmented" role="group" aria-label="RoboSPA display levels"><button type="button" data-level="both" aria-pressed="true">Compare</button><button type="button" data-level="l3" aria-pressed="false">L3</button><button type="button" data-level="l5" aria-pressed="false">L5</button></div></div><div class="bar-legend"><span><i class="l3"></i>L3</span><span><i class="l5"></i>L5</span><span>n = 100 / task · level</span></div><div id="robospa-chart"></div><details class="boundary"><summary>Evaluation protocol and comparability</summary><div id="benchmark-protocol"></div></details></div>
+<figure id="robospa-table" class="shell-stage study-board reveal" aria-labelledby="family-title">
+  <figcaption>
+    <div><span class="issue">WFAN0 × π₀.₅ &nbsp; / &nbsp; ROBOSPA</span><h3 id="family-title">Terminal success at both levels</h3></div>
+    <div class="study-choices" role="group" aria-label="Filter task families">
+      <button type="button" data-cohort="all" aria-pressed="true">All 14</button>
+      <button type="button" data-cohort="l3" aria-pressed="false">10 L3 leads</button>
+      <button type="button" data-cohort="both" aria-pressed="false">8 at both</button>
+    </div>
+  </figcaption>
+  <p class="study-legend"><span>WFAN0</span><span>π₀.₅</span>Difference in percentage points relative to published π₀.₅</p>
+  <div id="family-summary" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="family-rows"></div>
+  <p class="study-foot">100 episodes per level. The eight dual leads are selected by outcome. Use all 14 for the overall comparison. <a href="https://arxiv.org/pdf/2609.05324#page=22">RoboSPA Table 15 ↗</a></p>
+</figure>
+
+<article class="shell-prose essay reveal" id="task-scope">
+  <h3>Why does the full L5 margin come to just 2.21 points?</h3>
+  <p>At L5, repeated pot lifts, bottle and cup placement, and clockwise bell ringing contribute 34, 26 and 18 points respectively. Together they account for 78 of the 105 positive points. The other six families contribute −74. The remaining 31 points divided by 14 give the overall margin.</p>
+  <p>Among the eight families ahead at both levels the mean gaps are 25.38 points at L3 and 13.13 at L5. This subset describes where the advantage is concentrated. Moving multiple bottles into a bucket also requires repeated transport, yet it trails by 16 points at L5. Occlusion, grasp retention and destination geometry merit separate tests.</p>
+  <p><strong>Training conditions differ.</strong> The published π₀.₅ recipe uses 50 demos per level across L1–L5, 20,000 updates and a batch of 16. The main WFAN0 recipe uses 50 demos each at L3 and L5. Bowls uses a 20k checkpoint, executes 10 commands and caps both levels at 600 actions. Can return includes 600 extra gripper updates. These scores compare trained systems. They cannot isolate the effect of multiple horizons.</p>
+</article>
+<details class="shell-stage study-archive"><summary>Earlier five-family archive and bowl execution protocols</summary>
+<p>The 14-family view uses §5.1 of the December 11 technical report. The earlier L3 bowl run executed 32 commands and scored 62/100. The report run used 10 and scored 74/100. Both list 27/100 at L5. The earlier record is shown for reference and is excluded from the report average.</p>
+<div class="shell-stage robospa-board"><div class="board-heading"><div><span class="eyebrow">ROBOSPA / TASK-FAMILY ADAPTATION</span><h3>From three stages to five.</h3></div><div class="segmented" role="group" aria-label="RoboSPA display levels"><button type="button" data-level="both" aria-pressed="true">Compare</button><button type="button" data-level="l3" aria-pressed="false">L3</button><button type="button" data-level="l5" aria-pressed="false">L5</button></div></div><div class="bar-legend"><span><i class="l3"></i>L3</span><span><i class="l5"></i>L5</span><span>n = 100 / task · level</span></div><div id="robospa-chart"></div><details class="boundary"><summary>Evaluation protocol and comparability</summary><div id="benchmark-protocol"></div></details></div>
+</details>
+<article class="shell-prose essay reveal" id="libero-analysis">
+  <span class="issue study-tag">LIBERO / 40 TASKS</span>
+  <h3>One policy, 1,943 successes. Where did it fail?</h3>
+  <p>Each LIBERO suite contains 500 trials. We generated 32 actions and executed ten per plan. Overall success reached <strong id="stat-libero"></strong> against 96.85% in the public OpenPI reference. Long reached 93.4% versus 92.4%. These archived results follow continued training with end-of-trajectory masks. Both training and execution length differ from the frozen-backbone study that reached 333/400.</p>
+  <p>The 57 unsuccessful episodes split into 9 Spatial, 2 Object, 13 Goal and 33 Long trials. Long accounts for a quarter of attempts but 57.9% of the failures. The 0.30-point aggregate gap motivates a more precise question. Once both policies can grasp the objects, how often do they leave them in the right place?</p>
+  <a class="text-link" href="https://github.com/Physical-Intelligence/openpi/tree/main/examples/libero#results">OpenPI results ↗</a>
+</article>
+<div class="shell-stage result-board reveal" id="libero-board"></div>
+<article class="shell-prose essay reveal" id="placement">
+  <span class="issue study-tag">LIBERO / PAIRED SCENES</span>
+  <h3>Both pots were lifted. Did both stay in place?</h3>
+  <p>The two-moka-pot task requires both pots to finish inside the target area. A failed run might involve missing the second grasp or losing a pot while carrying it. In 22 of 40 paired scenes both policies had contacted and lifted both pots.</p>
+  <p><strong>In those 22 scenes, WFAN0 finished with both pots in place 21 times, compared with 13 for π₀.₅.</strong> An eight-scene gap remains after the common lift milestone. Replay can now focus on releases outside the boundary or displacement of the first pot while moving the second. These counts apply only to the shared-lift subset.</p>
+</article>
+<article class="shell-prose essay reveal" id="failure-stages">
+  <span class="issue study-tag">ROBOSPA / L5</span>
+  <h3>Where does the next step break down?</h3>
+  <p>Of 100 L5 ordered-click trials, 93 reached stage one, 39 reached stage two and just one finished all five stages. The first transition alone loses 54 episodes. That makes selection, withdrawal and renewed contact immediately after the first tap priorities for review.</p>
+  <p>A return task adds constraints after the object reaches the table. Position, separation from the tray and gripper release all matter. Adjust horizontal error below to see how a visually plausible return can cross the acceptance boundary.</p>
+</article>
 <div class="shell-stage diagnostics-grid reveal"><article class="diagnostic-card"><div class="eyebrow">ORDERED CLICK / L5</div><h3>Where does failure<br>accumulate?</h3><div id="stage-funnel"></div><p class="technical-caption" id="funnel-note"></p></article><article class="diagnostic-card boundary-card"><div class="eyebrow">RETURN-TO-ORIGIN / PHYSICAL CRITERIA</div><h3>Back on the table<br>is not the full criterion.</h3><svg id="return-svg" viewBox="0 0 520 245" role="img" aria-label="Illustration of the strict four-centimeter horizontal threshold"><defs><pattern id="return-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#77846c" opacity=".2"/></pattern></defs><rect width="520" height="245" fill="url(#return-grid)"/><circle class="threshold-zone" cx="180" cy="121" r="80"/><circle cx="180" cy="121" r="5" fill="#354d2b"/><path d="M180 30V212M90 121H460" class="geometry-axis"/><path d="M180 121H280" id="return-distance"/><circle id="return-object" cx="280" cy="121" r="11"/><text x="104" y="229">Home position</text><text x="254" y="48">r &lt; 4 cm</text><text id="return-distance-label" x="303" y="112">5.0 cm</text></svg><label class="boundary-slider" for="return-error">Illustrative horizontal error<span id="return-verdict"></span></label><input id="return-error" type="range" min="0" max="8" step="0.1" value="5"><div class="criterion-badges"><span>XY &lt; 4 cm</span><span>Z &lt; 5 mm</span><span>No tray contact</span><span>Open · no grip contact</span></div><p class="technical-caption">Illustration, not a measured trajectory. The final scorer also requires prior placement and bell completion; satisfying the horizontal bound alone does not establish task success.</p></article></div>
 
 <details class="shell-stage future-board"><summary>SO-101 closed-loop evaluation plan and data status</summary><div class="shell-stage result-board reveal" id="real-robot-board"></div></details>
+<article class="shell-prose essay reveal" id="conclusion">
+  <span class="issue study-tag">CONCLUSIONS / WFAN0</span>
+  <h3>From short forecasts to sustained manipulation</h3>
+  <p>Return to the five blocks. The robot must preserve the color rule while finding a new approach after every placement. WFAN0 retains a pretrained representation of the task and trains a new expert to consult recent motion and anticipated visual change at every plan.</p>
+  <p>The frozen-backbone experiment demonstrates that the new expert can learn control. The endpoint intervention shows sensitivity to earlier forecasts. Task comparisons highlight coordinated lifts, bottle and cup placement, and placement after grasp. A decisive next test would ask whether intermediate forecasts help a robot that has already secured an object place it correctly and preserve that progress on its next move.</p>
+</article>
 </section>
 
 
