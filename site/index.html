@@ -56,10 +56,10 @@
 <section id="architecture" class="dark chapter network-section">
 <div class="shell-prose chapter-intro reveal">
   <span class="eyebrow">01 / WFAN0 ARCHITECTURE</span>
-  <h2>How visual forecasts guide action</h2>
-  <p class="lead">As the gripper approaches a bowl, the action expert can already consult a forecast of the landing area. WFAN0 predicts what will change at each location in feature space, <strong>without rendering future RGB frames</strong>.</p>
-  <p>At each planning step the semantic stream S encodes the instruction and scene. History H carries the eight most recent robot states. Dynamics D supplies the current features, three forecasts and the difference between each forecast and the present. The expert combines all three streams to generate 32 action targets.</p>
-  <p>Select the Bridge in the diagram to trace how a 32-dimensional latent action enters the forecast. Training mode shows where recorded future frames provide supervision and where action gradients stop.</p>
+  <h2>Multi-horizon forecasting and action generation</h2>
+  <p class="lead">WFAN0 is a vision-language-action model for long-horizon robotic manipulation. It aligns visual forecasts and actions on a shared timeline, predicting future visual features at each spatial location <strong>without rendering future RGB frames</strong>.</p>
+  <p>At each planning step, the semantic stream S combines the instruction, multiple camera views and the current robot state. The dynamics stream D encodes the current visual features, forecasts at 0.4, 0.8 and 1.6 seconds, and the difference between each forecast and the present. The history stream H encodes up to eight robot states over roughly 0.7 seconds, giving the action expert information about recent motion and changes in state.</p>
+  <p>The action expert combines all three streams and uses flow matching to generate 32 actions in one plan. Each action can query all three forecasts using its scheduled execution time, so even the earliest actions can draw on anticipated changes farther ahead.</p>
 </div>
 <div class="shell-stage metric-strip reveal" id="core-metrics"></div>
 <div class="shell-stage model-figure-title"><span class="issue">FIG. 01 &nbsp; / &nbsp; WFAN0</span><strong>Three conditioning streams and the action expert</strong></div>
@@ -102,7 +102,6 @@
   <p>How much control depends on the original policy head? At initialization WFAN0 copied <strong>604 vision-language tensors and zero original action-head tensors</strong> from π₀.₅. It projects and fuses backbone features from layers 4, 10 and 17. The time bridge and 18-layer expert start from random parameters and learn from demonstrations.</p>
   <p>Parameter counts establish provenance. To test control, a separate LIBERO run kept the VLM and LAM frozen throughout 25,000 training updates. We trained a new bridge and expert, then evaluated 100 episodes in each suite. Each plan executed its entire 32-action chunk before the policy observed the scene again.</p>
   <p>The robot finished 84 Spatial, 87 Object, 90 Goal and 72 Long trials, totaling <strong>333/400 (83.25%)</strong>. A new control module can learn to use these representations. Action supervision, visual forecasts and robot history all remain available, so the experiment cannot assign all of that competence to the language backbone.</p>
-  <p>Recent state also helps distinguish phases. Two images can show a gripper close to the rim of a bowl, one just before closing and one just after release. Up to eight state samples over roughly 0.7 seconds supply evidence of joint motion and gripper opening.</p>
 </article>
 <article class="shell-prose essay reveal" id="adaptation">
   <span class="issue study-tag">TRAINING / 02</span>
@@ -110,7 +109,7 @@
   <p>For the shared policy, we froze the VLM and LAM during training across nine embodiments and retained the base checkpoint at step 22,500. Each command holds up to 32 components. ALOHA-AgileX uses 14 for its two arms and grippers, while SO-101 uses 12. The training interface records active joints, command semantics and normalization scales. Padding carries no loss.</p>
   <details class="boundary"><summary>Task adaptation and supervision near the end of a demonstration</summary>
     <p>For RoboSPA we adapted the base to ALOHA-AgileX, then updated the VLM, time bridge and action expert per family. Bottle and cup placement and the microwave sequence each used 50 demonstrations at L3 and 50 at L5, a global batch of 80 and 10,000 updates. The starting point and interface transfer across embodiments. Each family still has its own fitted weights.</p>
-  <p>A demonstration may end just after release and retraction. With only 0.9 seconds remaining, the 0.4 and 0.8 second visual targets are still valid. The training code skips the missing 1.6 second target and keeps all available actions. Separate masks recover supervision near the end without treating a repeated final frame as evidence about the future.</p>
+  <p>Training checks for a recorded future observation at each forecast horizon. With only 0.9 seconds remaining, the 0.4 and 0.8 second visual targets are still valid. The training code skips the missing 1.6 second target and keeps all available actions. This preserves supervision near the end without treating a repeated final frame as evidence about the future.</p>
   </details>
   <a class="text-link" href="technical-notes.html#training">Training objectives and gradient paths →</a>
 </article>
