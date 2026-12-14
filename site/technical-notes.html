@@ -62,7 +62,7 @@
   <div class="shell-prose notes-article appendix-body">
     <h3>A.1　Forecast targets and physical time</h3>
     <p>LaWAM uses its latent world model, LaWM, to predict a spatial visual subgoal at the end of an action chunk from current features and a latent action. Its action queries already encode physical time to represent command times across sampling rates.</p>
-    <p>WFAN0 uses physical time for both forecasting and readout. A shared Bridge receives three different horizons and predicts from a single current representation. For instance, the eighth waypoint in the bowl task is due at 0.4 s and can still consult the 1.6 s forecast. The execution time of an action is separate from the range of forecasts it can access.</p>
+    <p>WFAN0 uses physical time for both forecasting and readout. A shared Bridge conditions forecasts on horizons of 0.4, 0.8 and 1.6 seconds from the same observation. At readout, each target time shapes its own query. All 32 positions can access the complete memory across all three horizons without fixed interpolation between adjacent forecasts.</p>
     <h3>A.2　What can the action expert read?</h3>
     <p>In LaWAM, Alternate-DiT alternates between semantics and current and endpoint features. WFAN0 adds a memory spanning three marked horizons. FutureGoalPool uses task semantics, causal state history and each command end time to read goals for layer-wise gating.</p>
     <p>LaWAM uses vision and language with end-effector action labels. Our SO-101 configuration also takes robot states and predicts absolute joint targets. Cross-report scores cannot isolate the temporal interface.</p>

@@ -281,14 +281,17 @@
   if(qsvg){
     let markup='';const centers=[190,550,910];
     centers.forEach((cx,k)=>{const grid=M.grids[k],cell=108/grid,gap=grid===16?1.2:2;markup+=`<g style="color:${colors[k]}"><rect class="grid-memory-bg" x="${cx-91}" y="25" width="182" height="186" rx="7"/><text class="memory-label" x="${cx}" y="55" text-anchor="middle">+${M.horizons[k].toFixed(1)}s</text>`;for(let y=0;y<grid;y++)for(let x=0;x<grid;x++)markup+=`<rect class="memory-cell" x="${cx-54+x*cell}" y="${73+y*cell}" width="${cell-gap}" height="${cell-gap}"/>`;markup+=`<text class="memory-count" x="${cx}" y="199" text-anchor="middle">${grid}×${grid} · ${M.tokens[k]} tokens</text><path class="query-path" id="query-path-${k}" d="M${cx} 214Q${cx} 250 300 291"/></g>`;});
-    markup+='<circle class="query-dot" id="query-dot" cx="300" cy="291" r="8"/><text class="query-label" id="query-dot-label" x="300" y="275">q₈</text>';
-    for(let i=0;i<32;i++)markup+=`<rect data-slot="${i+1}" class="query-slot" x="${38+i*32}" y="327" width="25" height="42" rx="2"/>`;
-    [1,8,16,32].forEach(i=>{const x=50.5+(i-1)*32;markup+=`<text class="query-axis-label" text-anchor="middle" x="${x}" y="391">${i}</text><text class="query-axis-label" text-anchor="middle" x="${x}" y="414">${(i*.05).toFixed(2)}s</text>`;});
-    [8,16,32].forEach(i=>{const x=50.5+(i-1)*32;markup+=`<path class="query-anchor" d="M${x} 313V374"/>`;});qsvg.innerHTML=markup;
+    markup+='<circle class="query-dot" id="query-dot" cy="291" r="8"/><text class="query-label" id="query-dot-label" y="275"></text>';
+    for(let i=0;i<M.chunk;i++)markup+=`<rect data-slot="${i+1}" class="query-slot" x="${38+i*32}" y="327" width="25" height="42" rx="2"/>`;
+    // The horizon ticks mark times on the axis. Every query connects to every grid.
+    const ticks=M.horizons.map(seconds=>Math.round(seconds/M.command_dt));
+    [1,...ticks].forEach(i=>{const x=50.5+(i-1)*32;markup+=`<text class="query-axis-label" text-anchor="middle" x="${x}" y="391">${i}</text><text class="query-axis-label" text-anchor="middle" x="${x}" y="414">${(i*M.command_dt).toFixed(2)}s</text>`;});
+    ticks.forEach(i=>{const x=50.5+(i-1)*32;markup+=`<path class="query-anchor" d="M${x} 313V374"/>`;});qsvg.innerHTML=markup;
     const updateQuery=()=>{const i=Number(query.value),time=(i*M.command_dt).toFixed(2),x=50.5+(i-1)*32;$('#query-index').textContent=`${say('动作','Action')} ${String(i).padStart(2,'0')} / 32`;$('#query-time').textContent=`${time}s`;query.setAttribute('aria-valuetext',say(`动作 ${i}，结束时刻 ${time} 秒`,`Action ${i}, endpoint ${time} seconds`));$('#query-dot').setAttribute('cx',x);$('#query-dot-label').setAttribute('x',x);$('#query-dot-label').textContent=`q${i}`;centers.forEach((cx,k)=>$('#query-path-'+k).setAttribute('d',`M${cx} 214C${cx} 250 ${x} 253 ${x} 291`));$$('[data-slot]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.slot)===i));const viewport=qsvg.parentElement;if(viewport.scrollWidth>viewport.clientWidth)viewport.scrollLeft=clamp(x*qsvg.getBoundingClientRect().width/1100-viewport.clientWidth/2,0,viewport.scrollWidth-viewport.clientWidth);};
     query.addEventListener('input',updateQuery);query.addEventListener('pointerdown',()=>stopScan());
     $('#query-auto').addEventListener('click',()=>{if(scanTimer)stopScan();else{scanTimer=setInterval(()=>{if(!document.hidden && queryVisible){query.value=String(Number(query.value)%32+1);updateQuery();}},135);$('#query-auto').setAttribute('aria-pressed','true');$('#query-auto').textContent=say('停止扫描','Stop scan');}});
-    if('IntersectionObserver' in window)new IntersectionObserver(entries=>{queryVisible=entries[0].isIntersecting;},{threshold:.1}).observe(qsvg);updateQuery();
+    if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{queryVisible=entry.isIntersecting;}).observe(qsvg.closest('.query-lab'));
+    updateQuery();
   }
   function stopScan(){clearInterval(scanTimer);scanTimer=null;if($('#query-auto')){$('#query-auto').setAttribute('aria-pressed','false');$('#query-auto').textContent=say('自动扫描','Auto scan');}}
 

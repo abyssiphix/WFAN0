@@ -4,7 +4,7 @@
 <title>WFAN0 Technical Report · Multi-horizon visual forecasting for long-horizon manipulation</title>
 <meta name="description" content="Watch two SO-101 arms stack five bowls on a plate. WFAN0 uses three visual horizons to guide 32 actions. Explore results on 14 RoboSPA families, including 10 L3 leads over published π₀.₅ results.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=reading-1214"><link rel="stylesheet" href="assets/technical.css?v=feature-map-1214">
-<script src="assets/report-data.js?v=reading-1214" defer></script><script src="assets/app.js?v=feature-map-1214" defer></script><link rel="stylesheet" href="assets/step12000.css?v=z5-v2">
+<script src="assets/report-data.js?v=reading-1214" defer></script><script src="assets/app.js?v=shared-memory-1214" defer></script><link rel="stylesheet" href="assets/step12000.css?v=z5-v2">
 <link rel="stylesheet" href="assets/field-report.css?v=motion-1214">
 <script src="assets/field-report.js?v=motion-1214" defer></script>
 </head><body class="field-report">
@@ -268,16 +268,33 @@
 <section id="time-lab" class="dark chapter time-lab">
 <div class="shell-prose chapter-intro reveal">
   <span class="eyebrow">03 / FROM FORECASTS TO ACTIONS</span>
-  <h2>Command 8 can still look as far as command 32</h2>
-  <p class="lead">At 20 Hz each command ends 50 ms after the previous one. We combine that end time with the task and state history to form a query over all 384 tokens. Commands 8 and 32 can read different goals from the same memory.</p>
-  <p>Drag the action index below to inspect which inputs each query can access. The links show possible reads. Measuring the weight each horizon actually receives requires attention analysis or a targeted intervention.</p>
+  <h2>Every action can read all three forecasts</h2>
+  <p class="lead">From a single observation, WFAN0 forecasts visual features 0.4, 0.8 and 1.6 seconds ahead. It encodes the forecasts, current features and their differences into 384 dynamic tokens. <strong>All 32 action positions share this memory. Each position queries it using its own target time.</strong></p>
+  <p>Drag the slider to move the query point qᵢ along the action timeline. The three lines stay connected because all three forecasts remain available. Their appearance carries no information about attention weights.</p>
 </div>
-<div class="shell-stage query-lab reveal"><div class="lab-toolbar"><span class="eyebrow">FUTURE GOAL POOL</span><div class="query-readout"><span id="query-index"></span><strong id="query-time"></strong></div><button type="button" class="quiet-button" id="query-auto" aria-pressed="false">Auto scan</button></div><div class="query-scroll" tabindex="0" aria-label="Action query diagram; horizontally scrollable"><svg id="query-svg" viewBox="0 0 1100 430" role="img" aria-label="32 action queries and three future feature grids"></svg></div><p class="query-scroll-hint">Scroll horizontally to inspect all three horizons and the full action window.</p><label class="query-slider-label" for="action-query">Select an action index<span>i ∈ [1, 32] · tᵢ = 0.05i s</span></label><input type="range" id="action-query" min="1" max="32" value="8" step="1"><div class="query-formula-row"><div class="formula">qᵢ = Q(RMSNorm(S̄<sub>task</sub> + H̄ + PE(tᵢ)))</div><div class="formula">c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · gᵢ</div></div><p class="technical-caption">128-wide / 4-head pooling → 1024-wide goals; every layer gate starts at zero. Queries read all 384 tokens jointly, without hand-coded interpolation between forecast times.</p></div>
+<div class="shell-stage query-lab reveal">
+  <div class="lab-toolbar">
+    <span class="eyebrow">FUTURE GOAL POOL</span>
+    <div class="query-readout"><span id="query-index"></span><strong id="query-time"></strong></div>
+    <button type="button" class="quiet-button" id="query-auto" aria-pressed="false">Auto scan</button>
+  </div>
+  <div class="query-scroll" tabindex="0" aria-label="Horizontally scrollable action query diagram">
+    <svg id="query-svg" viewBox="0 0 1100 430" role="img" aria-label="Each of the 32 action positions can query forecasts at 0.4, 0.8 and 1.6 seconds"></svg>
+  </div>
+  <p class="query-scroll-hint">Scroll horizontally to see all three horizons and the full action window.</p>
+  <label class="query-slider-label" for="action-query">Select an action position<span>i ∈ [1, 32] · tᵢ = 0.05i s</span></label>
+  <input type="range" id="action-query" min="1" max="32" value="1" step="1">
+  <div class="query-formula-row">
+    <div class="formula">qᵢ = Q(RMSNorm(S̄<sub>task</sub> + H̄ + PE(tᵢ)))</div>
+    <div class="formula">c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · gᵢ</div>
+  </div>
+  <p class="technical-caption">The three grids contribute 64 + 64 + 256 = 384 tokens. Each query pools over all tokens using four attention heads with a combined width of 128. A projection produces a 1024-dimensional goal vector. Each layer’s gate parameter starts at zero.</p>
+</div>
 
 <article class="shell-prose essay reveal">
-  <h3>One memory, 32 queries</h3>
-  <p>The expert receives information through two paths. Joint attention provides context from semantics, dynamics and state history. FutureGoalPool also creates one query per waypoint and reads from all three horizons to produce a goal vector for that waypoint.</p>
-  <p>Waypoints 8 and 32 share an instruction and a state history, yet their intended end times differ by 1.2 seconds. The expert can give the two waypoints distinct goals while consulting the same distant landing area for both. This allows the approach to account for the space needed for release.</p>
+  <h3>How can one memory guide different actions?</h3>
+  <p>At 20 Hz, the 32 target times run from 0.05 to 1.60 seconds in 50 ms increments. Task semantics and state history stay fixed within a plan. FutureGoalPool adds their summary vectors to the encoding of each target time, then normalizes and projects the sums to form 32 queries.</p>
+  <p>Each query qᵢ can assign different attention weights to the same tokens to read out a goal vector gᵢ for its position. The action expert uses joint attention to access task semantics, dynamic features and state history. A gate at each layer adds gᵢ to the denoising condition for the corresponding position.</p>
 </article>
 <article class="shell-prose essay reveal">
   <h3>Two clocks inside one policy</h3>

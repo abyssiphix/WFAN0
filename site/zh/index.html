@@ -4,7 +4,7 @@
 <title>WFAN0 技术报告 · 多时域视觉预测与长程操作</title>
 <meta name="description" content="看双臂 SO-101 如何把五只碗叠到同一只盘子上。WFAN0 用三个时刻的视觉预测引导 32 步动作。在 RoboSPA 已测的 14 个任务族里，10 项在 L3 超过公开 π₀.₅ 成绩，其中 8 项双档领先。">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=reading-1214"><link rel="stylesheet" href="../assets/technical.css?v=feature-map-1214">
-<script src="../assets/report-data.js?v=reading-1214" defer></script><script src="../assets/app.js?v=feature-map-1214" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
+<script src="../assets/report-data.js?v=reading-1214" defer></script><script src="../assets/app.js?v=shared-memory-1214" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
 <link rel="stylesheet" href="../assets/field-report.css?v=motion-1214">
 <script src="../assets/field-report.js?v=motion-1214" defer></script>
 </head><body class="field-report">
@@ -268,16 +268,33 @@
 <section id="time-lab" class="dark chapter time-lab">
 <div class="shell-prose chapter-intro reveal">
   <span class="eyebrow">03 / 从未来视觉到连续动作</span>
-  <h2>第 8 步也能读取 1.6 秒后的预测</h2>
-  <p class="lead">20 Hz 的动作时间轴上，每隔 50 毫秒就有一个新的结束时刻。把任务语义、历史状态和这个时刻合在一起，就得到一个查询。它可以跨越三个时距读取全部 384 个 token。第 8 步与第 32 步共享记忆，却可以取出不同的目标向量。</p>
-  <p>拖动下图的动作序号，观察哪些条件可被访问。连线表示模型允许的读取路径。要知道训练后每一步实际偏重哪个时距，还需要分析注意力或做逐时距干预。</p>
+  <h2>每一步都能读取三个时距的预测</h2>
+  <p class="lead">从同一次观测出发，WFAN0 预测 0.4、0.8 和 1.6 秒后的视觉特征。它把这三组预测、当前特征和对应的差分编码成 384 个动态 token。<strong>32&nbsp;个动作位置共享这份记忆，每个位置按自己的目标时刻发起查询。</strong></p>
+  <p>拖动滑块，查询点 qᵢ 沿动作时间轴移动，三条连线始终保留。连线表示每个位置都能访问三个时距的预测。图中未显示实际的注意力权重。</p>
 </div>
-<div class="shell-stage query-lab reveal"><div class="lab-toolbar"><span class="eyebrow">FUTURE GOAL POOL</span><div class="query-readout"><span id="query-index"></span><strong id="query-time"></strong></div><button type="button" class="quiet-button" id="query-auto" aria-pressed="false">自动扫描</button></div><div class="query-scroll" tabindex="0" aria-label="动作查询图，可横向滚动"><svg id="query-svg" viewBox="0 0 1100 430" role="img" aria-label="32 步动作查询与三个未来特征网格"></svg></div><p class="query-scroll-hint">左右滑动查看三个时间尺度与完整动作窗口。</p><label class="query-slider-label" for="action-query">选择动作序号<span>i ∈ [1, 32] · tᵢ = 0.05i s</span></label><input type="range" id="action-query" min="1" max="32" value="8" step="1"><div class="query-formula-row"><div class="formula">qᵢ = Q(RMSNorm(S̄<sub>task</sub> + H̄ + PE(tᵢ)))</div><div class="formula">c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · gᵢ</div></div><p class="technical-caption">128 维 / 4 头池化 → 1024 维目标；每层门控从零初始化。查询同时读取全部 384 个 token，不按预测时刻做硬编码分段插值。</p></div>
+<div class="shell-stage query-lab reveal">
+  <div class="lab-toolbar">
+    <span class="eyebrow">FUTURE GOAL POOL</span>
+    <div class="query-readout"><span id="query-index"></span><strong id="query-time"></strong></div>
+    <button type="button" class="quiet-button" id="query-auto" aria-pressed="false">自动扫描</button>
+  </div>
+  <div class="query-scroll" tabindex="0" aria-label="动作查询图，可横向滚动">
+    <svg id="query-svg" viewBox="0 0 1100 430" role="img" aria-label="32 个动作位置各自查询同一组 0.4、0.8 和 1.6 秒的预测特征"></svg>
+  </div>
+  <p class="query-scroll-hint">左右滑动查看三个预测时距和完整动作窗口。</p>
+  <label class="query-slider-label" for="action-query">选择动作位置<span>i ∈ [1, 32] · tᵢ = 0.05i s</span></label>
+  <input type="range" id="action-query" min="1" max="32" value="1" step="1">
+  <div class="query-formula-row">
+    <div class="formula">qᵢ = Q(RMSNorm(S̄<sub>task</sub> + H̄ + PE(tᵢ)))</div>
+    <div class="formula">c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · gᵢ</div>
+  </div>
+  <p class="technical-caption">三个网格共 64 + 64 + 256 = 384 个 token。每个查询都通过 128 维、4 头注意力对全部 token 做加权汇聚，经投影得到 1024 维目标向量。各层门控参数从零初始化。</p>
+</div>
 
 <article class="shell-prose essay reveal">
-  <h3>同一份记忆，32 个不同的查询</h3>
-  <p>WFAN0 把三路信息分两次交给动作专家。首先，任务语义、动态特征和状态历史在联合注意力中提供上下文。其次，FutureGoalPool 为每个动作位置生成一个查询，读取三个时距的动态记忆，得到该步独有的目标向量。</p>
-  <p>例如，在第 8 步和第 32 步，指令与历史状态完全相同，动作时刻却相差 1.2 秒。模型可以给这两步生成不同的目标，又允许它们都参考远端的落点。这样，早期的接近动作也能考虑完成放置所需的空间。</p>
+  <h3>同一份记忆，怎样给出不同的动作目标？</h3>
+  <p>在 20 Hz 的动作时间轴上，32 个目标时刻从 0.05 秒排到 1.60 秒，间隔 50 毫秒。同一轮规划中，任务语义和状态历史保持不变。FutureGoalPool 将这两路信息的汇总向量与各个目标时刻的编码相加，再经归一化和投影，得到 32 个查询。</p>
+  <p>每个查询 qᵢ 都可以对同一组 token 分配不同的注意力权重，读出该位置的目标向量 gᵢ。动作专家通过联合注意力获取任务语义、动态特征和状态历史。各层的门控把 gᵢ 加入对应位置的去噪条件。</p>
 </article>
 <article class="shell-prose essay reveal">
   <h3>物理时间与去噪时间各自负责什么？</h3>
