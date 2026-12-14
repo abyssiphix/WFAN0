@@ -1,0 +1,64 @@
+/* Appendix A uses the technical-notes typography and a full-width comparison. */
+.method-appendix{border-top:1px solid #c5d1be;margin-top:68px;padding-top:56px}
+.method-appendix .eyebrow{color:#49692f}
+.method-appendix .notes-article h2{margin:18px 0 20px}
+.method-appendix .appendix-body h3{margin:34px 0 14px}
+.method-appendix .appendix-body p+p{margin-top:18px}
+.method-appendix .appendix-links{display:flex;flex-wrap:wrap;gap:7px 22px;padding-top:20px;border-top:1px solid #bbc9b7;font-size:.96rem}
+.method-appendix .lineage{width:min(1120px,100% - 76px);margin:32px auto 48px}
+.lineage .issue,.lineage .track-title span{font:500 .74rem/1.6 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.lineage .issue{color:var(--accent)}
+.switches{display:flex;gap:4px;font:500 .82rem/1.38 var(--sans);flex-wrap:wrap}
+.switches button{
+  color:#becbbe;border:1px solid #ffffff29;background:transparent;border-radius:5px;
+  padding:9px 14px;transition:background .25s,color .25s,border-color .25s;
+}
+.switches button:hover{color:white;border-color:#abbd98}
+.switches [aria-pressed=true],.switches [aria-pressed=true]:hover{
+  background:var(--accent);border-color:var(--accent);color:#16250f
+}
+.lineage{
+  --inset:clamp(26px,3.4vw,52px);padding:var(--inset);border-radius:10px;
+}
+.lineage{background:#0e1612;color:#eff5eb;color-scheme:dark}
+.lineage figcaption{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+.lineage h3{font-size:clamp(1.55rem,2.4vw,2.3rem);margin-top:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #304034}
+.track{padding:28px var(--inset) 30px 0;min-width:0}
+.track-1{border-left:1px solid #304034;padding:28px 0 30px var(--inset)}
+.track-title{display:flex;align-items:center;justify-content:space-between;color:#bbcad8}
+.track-title span,.figure-note{font-size:.775rem;color:#aab9ac}
+.track-1 .track-title{color:var(--accent)}
+.track-graphic{padding:18px 0 16px}
+.track-graphic svg{font:500 12px var(--mono);animation:diagram-in .4s ease both;width:100%}
+@keyframes diagram-in{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.track h4{font-size:1.26rem;font-weight:550;line-height:1.5;margin:10px 0}
+.track p{font-size:.97rem;line-height:1.86;color:#b9c7bf}
+.figure-note{padding-top:21px;font-size:.85rem}
+.figure-note a{margin-left:9px}
+.figure-note{line-height:1.8}
+.figure-note a{display:inline-block;border-bottom:1px solid currentColor}
+.lineage button:focus-visible,.lineage a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media(max-width:760px){
+  .method-appendix{padding-top:34px;margin-top:48px}
+  .method-appendix .lineage{--inset:20px;width:calc(100% - 32px);margin-block:26px}
+  .method-appendix .notes-article h2{font-size:1.65rem}
+ .pair{display:block}
+ .track,.track-1{padding:20px 0 24px;border:0}
+ .track-1{border-top:1px solid #314035}
+ .track-graphic{padding:8px 0}
+ .track-graphic svg{max-width:420px;margin:auto;font-size:13px}
+ .track-title span{font-size:.64rem}
+ .track h4{font-size:1.1rem}
+ .track p{font-size:.91rem}
+ .lineage figcaption{gap:16px;margin-bottom:20px}
+  .lineage .switches button{padding:9px;font-size:.76rem}
+  .figure-note a{margin-left:0}
+}
+@media(max-width:440px){
+  :lang(en) .site-header nav{font-size:.74rem;gap:7px}
+  .method-appendix .lineage{--inset:14px}
+  .lineage .switches{gap:4px}
+  .lineage .switches button{padding:8px 7px;font-size:.73rem}
+}
+@media(prefers-reduced-motion:reduce){.track-graphic svg{animation:none}}

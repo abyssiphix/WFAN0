@@ -3,12 +3,12 @@
 <body><a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="index.html#approach">概览</a><a href="index.html#architecture">系统</a><a href="index.html#time-lab">时间接口</a><a href="index.html#results">结果</a><a href="experiments.html#experiment-matrix">实验</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../experiments.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="experiments.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header>
 <main id="main" class="notes-main"><article class="notes-article shell-prose"><a class="back-link" href="index.html">← 项目主页</a><div class="eyebrow notes-kicker">研究协议 / 核验记录</div><h1>多时距预见如何影响控制？</h1>
-<p class="lead">LaWAM 提供结构参照，真机评测计划用独立训练的 π₀.₅ 作为对照。要把控制增益归因到多时距设计，还需要保持其他条件一致的重训。</p>
+<p class="lead">WFAN0 的对照实验分别考察视觉预测、逐动作时间条件与真实控制表现。目前已完成固定权重下的输入干预。闭环收益还需通过独立重训与配对执行验证。</p>
 <div class="campaign-note" data-campaign-note></div>
 <section class="experiment" id="comparison-plan">
 <h2>从架构差异到可检验的优势</h2><p>两份检查点的首次对照见<a href="index.html#pilot">真机运行日志汇总</a>。已有记录可用于比较跨轮目标变化与推理耗时。以下方案用于按同一布局测量自主完成率。</p>
 <p>第一项实验用 2 × 2 设计分离两个变量。视觉记忆取单终点或三个时距，动作条件取共享目标或逐动作查询。四组共用相同的视觉骨干、初始化、训练数据顺序、预算、动作长度和执行前缀。单终点组保留相同的 token 预算，用终点信息构造各分组，同时记录重复与池化方式。</p>
-<p>这四组都是 WFAN0 的内部变体。完整 LaWAM 对照需要按原论文复现策略，核准动作与传感器接口，另列适配改动。报告端到端成功率、实际前缀误差、延迟与显存，并保留与论文原始设置的差异。</p>
+<p>四组实验均使用 WFAN0 的内部变体。比较时记录任务成功率、实际执行前缀的动作误差、延迟与显存。不同策略的接口与训练差异见<a href="technical-notes.html#lawam">附录 A</a>。</p>
 <h3>双模型 12k 对照</h3>
 <p>两者最终划分均为 120 条训练、8 条留出。WFAN0 前 2k 步只用 80 条训练示范。后续离线对照固定同一组 116 个完整窗口、归一化、掩码、积分器和噪声样本，按示范配对汇总前缀、分时段、关节与夹爪误差。</p>
 <p>真机按初始布局配对，固定相机、道具、执行前缀与时间上限，交替模型顺序。预先定义每个阶段的完成条件，统计至少完成 k 个阶段的回合比例与整回合成功率。人工干预单列，失败回合保留。相同布局的重复试验按布局成组计算区间。</p>

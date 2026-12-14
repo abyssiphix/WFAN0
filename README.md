@@ -10,9 +10,10 @@
 
 ## 展示主页与学术子页
 
-主页从双臂 SO-101 的五碗叠放实拍讲起，接着对照 LaWAM 的单终点子目标和 WFAN0 的多时距视觉记忆，展示逐动作查询、预测核验、与 π₀.₅ 的真机运行对比、去噪曲折度及仿真结果。正文最大宽度 760px，图表最大宽度 1190px。
+主页以双臂 SO-101 五碗叠放实拍开篇。八个章节依次介绍任务、WFAN0 架构、多时域预见、动作生成、输入干预、真机运行、仿真评测与结论。正文最大宽度 760px，图表最大宽度 1190px。
 
-- 论文机制对比参考 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 第 3 节与附录 E.3–E.6。LaWAM 已使用物理时间编码。WFAN0 进一步让每步动作查询多时距记忆。没有同条件 LaWAM 成绩。
+- [附录 A](https://abyssiphix.github.io/WFAN0/zh/technical-notes.html#lawam) 对照 WFAN0 和 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 的预测目标、动作读取和训练路径。旧首页的 `#lawam` 链接会跳转到附录。两套完整策略尚未在同一预算下重训对比。
+- [单终点与三时域干预](https://abyssiphix.github.io/WFAN0/zh/#forecast-study) 从 `report_study.libero_intervention.mse` 读取同一份 WFAN0 权重的测量值。109 条 LIBERO 示范共 128 个窗口，在流匹配时刻 u = 0.5 测得六轴速度场 MSE 为 0.1410 和 0.1171，相对下降 17.0%。该结果仅描述固定权重的输入干预。
 - 开场的 `site/assets/media/so101-five-bowls.mp4` 是五碗留出示范的顶视录像。章节按钮可定位左臂取碗、右臂接手和最后落位。预测核验中的三层图与滑动对照取自同一段录像的四列审阅图，位于 `site/assets/media/z5_step12000/tabletop-v2/`。裁切和透视校正只影响展示，模型评测沿用全幅数据。
 - 换用新示范时，同步更新 `step12000.visualization`、`videos` 中的 `step12000_heldout` 和两个首页的媒体路径。核对帧率、时间戳、色阶、章节与文件校验值。图集尺寸和取景偏移见 `comparison` 与 `review_panel`，`source_quad_xy` 按左上、右上、左下、右下记录原画面内的四角。
 
@@ -36,7 +37,7 @@ HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或
 
 共享样式位于 `site/assets/styles.css`、`technical.css`、`step12000.css`；交互位于 `app.js`。主页的精度图、机制卡和子页表格均读取同一份已核验数据，不单独硬编码展示数字。
 
-长文首页新增样式与交互分别在 site/assets/field-report.css 和 field-report.js。覆盖性修改后需检查窄屏数值区间表、同帧滑块、快捷步数及视频定位。
+主页样式与交互位于 `site/assets/field-report.css` 和 `field-report.js`。技术附录单独加载 `method-appendix.css` 和 `method-appendix.js`。修改后检查中英文手机导航、五碗关键帧定位、单终点切换、三个对照视图及旧链接跳转。
 
 ## 数据维护
 
