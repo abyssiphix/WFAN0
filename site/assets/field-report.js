@@ -163,8 +163,8 @@
       ],
       '04-temporal-memory': [
         t('32 个动作位置查询三个时距的视觉记忆','Thirty-two action positions query memory at three forecast horizons.'),
-        t('32 个动作位置按执行时刻查询同一组视觉记忆。0.4、0.8 和 1.6 秒分别使用 64、64 和 256 个 token，共 384 个，较三个完整网格减少 50%。连线示意查询关系，实际推理耗时仍需单独测量。',
-          'The 32 action positions query shared memory by execution time. The 0.4, 0.8 and 1.6 s grids contain 64, 64 and 256 tokens. Their total of 384 halves the token count versus three full grids. Lines illustrate access. Latency requires separate measurement.')
+        t('32 个动作位置按执行时刻查询同一组视觉记忆。0.4、0.8 和 1.6 秒分别使用 64、64 和 256 个 token，共 384 个，较三个完整网格减少 50%。连线示意查询关系。',
+          'The 32 action positions query shared memory by execution time. The 0.4, 0.8 and 1.6 s grids contain 64, 64 and 256 tokens. Their total of 384 halves the token count versus three full grids. Lines illustrate access.')
       ],
     };
     group('plate','01-spatial-gain',key=>{

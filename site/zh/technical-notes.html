@@ -24,7 +24,7 @@
 <div class="formula">z<sub>τ</sub> = Bridge(S, τ)<br>P<sub>τ</sub> = Dec<sub>frozen</sub>(C, z<sub>τ</sub>)<br>D<sub>τ</sub> = SiLU(W · LN([C, P<sub>τ</sub>, P<sub>τ</sub> − C])) + PE<sub>xy</sub> + PE<sub>τ</sub></div>
 <h3>压缩发生在哪里？</h3>
 <p>一幅 RGB 图像有 256&nbsp;×&nbsp;256 × 3 = 196,608 个标量，完整的图像块特征矩阵也有 256&nbsp;×&nbsp;768 = 196,608 个标量。两者的数据类型可能不同，标量个数相同并不意味着占用相同的字节数。特征预测省去了合成未来 RGB 画面的步骤。</p>
-<p>进入动作专家前，WFAN0 在 0.4 秒和 0.8 秒将当前与预测特征分别池化至 8&nbsp;×&nbsp;8，1.6 秒保留 16&nbsp;×&nbsp;16。每个位置的当前、预测和差分向量拼接后投影到 1,024 维，得到 <strong>384&nbsp;×&nbsp;1,024</strong> 的动态记忆。相对三张完整网格，动态 token 数从 768 降至 384。这个 50% 只描述序列长度，显存和延迟需要另外测量。</p>
+<p>进入动作专家前，WFAN0 在 0.4 秒和 0.8 秒将当前与预测特征分别池化至 8&nbsp;×&nbsp;8，1.6 秒保留 16&nbsp;×&nbsp;16。每个位置的当前、预测和差分向量拼接后投影到 1,024 维，得到 <strong>384&nbsp;×&nbsp;1,024</strong> 的动态记忆。与三个完整的 16&nbsp;×&nbsp;16 网格相比，动态 token 数从 768 降至 384，减少了 50%。</p>
 <p><a href="index.html#allocation">对照两种空间分配方案 →</a></p>
 <h3>三路条件的张量形状</h3>
 <div class="technical-table-wrap"><table><thead><tr><th scope="col">条件流</th><th scope="col">构建方式</th><th scope="col">形状 / 约定</th></tr></thead><tbody><tr><th scope="row">S</th><td>归一化并投影 VLM 第 4、10、17 层（从 0 编号），学习 softmax 混合权重，保留类型与位置信息。</td><td>2,048 → 1,024 维；指令、当前图像与离散状态。</td></tr><tr><th scope="row">D</th><td>拼接当前、未来和差分特征，2,304 → 1,024 维投影。在 0.4/0.8 秒将 C 和 P 池化到 8 × 8；1.6 秒保留 16 × 16。</td><td>64 + 64 + 256 = 384 个 token；仅主相机。</td></tr><tr><th scope="row">H</th><td>用一层 Transformer（4 头，前馈层 2,048 维）编码 8 个因果观测状态，名义时间范围为 −0.7 至 0 秒。</td><td>32 槽状态容器 → 1,024 维；使用有效性掩码，回合切换时重置。</td></tr></tbody></table></div><p>P − C 是当前与预测特征的确定性函数。它可能让变化更容易被模型学习，但在给定 C 与 P 后，不增加独立信息。E3 将单独检验这种表示选择。</p><p>这些特征预测是任务条件下的未来状态表示，不是自回归 RGB 视频展开，也不是保证物理可达的计划；它们并未分别针对采样出的每个低层候选动作进行预测。</p>
