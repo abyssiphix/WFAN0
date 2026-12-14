@@ -5,8 +5,8 @@
 <meta name="description" content="Watch two SO-101 arms stack five bowls on a plate. WFAN0 uses three visual horizons to guide 32 actions. Explore results on 14 RoboSPA families, including 10 L3 leads over published π₀.₅ results.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=reading-1214"><link rel="stylesheet" href="assets/technical.css?v=feature-map-1214">
 <script src="assets/report-data.js?v=reading-1214" defer></script><script src="assets/app.js?v=feature-map-1214" defer></script><link rel="stylesheet" href="assets/step12000.css?v=z5-v2">
-<link rel="stylesheet" href="assets/field-report.css?v=feature-map-1214">
-<script src="assets/field-report.js?v=spatial-budget-1214" defer></script>
+<link rel="stylesheet" href="assets/field-report.css?v=motion-1214">
+<script src="assets/field-report.js?v=motion-1214" defer></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="Sections"><a href="#approach">Overview</a><a href="#architecture">Model</a><a href="#foresight">Forecasts</a><a href="#time-lab">Actions</a><a href="#forecast-study">Tests</a><a href="#comparison">Robot</a><a href="#results">Sim</a><a href="technical-notes.html#lawam">Appendix</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -236,28 +236,29 @@
 <details class="shell-stage research-drawer reveal">
   <summary>
     <span class="drawer-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span><small>RESEARCH GALLERY &nbsp; / &nbsp; SO-101</small><strong>4K research plates and highlight film</strong></span>
+    <span><small>RESEARCH GALLERY &nbsp; / &nbsp; SO-101</small><strong>4K animated research figures</strong></span>
     <span class="drawer-action"><span>Explore</span><span>Close</span></span>
   </summary>
 <figure id="showcase" aria-label="WFAN0 forecast results">
-  <div class="switches" role="group" aria-label="Select a figure">
-    <button type="button" data-plate="01-spatial-gain" aria-pressed="true">01　Spatial gain</button>
-    <button type="button" data-plate="02-validation-windows">02　Windows</button>
-    <button type="button" data-plate="03-posterior-reference">03　Posterior</button>
-    <button type="button" data-plate="04-temporal-memory">04　Memory</button>
-    <button type="button" data-plate="film" aria-pressed="false"><span aria-hidden="true">▶</span>Film</button>
-  </div>
-  <div class="showcase-media">
-    <a href="assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener"><img src="assets/media/showcase/01-spatial-gain.jpg" width="1200" height="675" loading="lazy" alt="Patch error differences for one frame. Cyan marks lower error and orange marks higher error."></a>
-    <video id="showcase-film" src="assets/media/showcase/WFAN0-showcase.mp4" width="1920" height="1080" playsinline controls muted hidden preload="none" aria-label="Film combining all four research plates, in Chinese"></video>
-  </div>
-  <figcaption>
-    <p aria-live="polite">For offline scoring we select 64 of 256 patches per window by measured change. With equal weight per demonstration, feature MSE falls from 0.79644 to 0.47058. The map shows one window from a held-out five-bowl demonstration. Cyan marks lower error and orange marks higher error.</p>
-    <div class="showcase-links">
-      <a class="showcase-open" href="assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener">Open 4K figure ↗</a>
-      <a href="assets/media/showcase/summary.csv" download>Summary CSV</a>
-      <a href="assets/media/showcase/window-evidence.csv" download>Window CSV</a>
+  <div class="plate-toolbar">
+    <div class="switches" role="group" aria-label="Select a figure">
+      <button type="button" data-plate="01-spatial-gain" aria-pressed="true">01　Spatial gain</button>
+      <button type="button" data-plate="02-validation-windows">02　Windows</button>
+      <button type="button" data-plate="03-posterior-reference">03　Posterior</button>
+      <button type="button" data-plate="04-temporal-memory">04　Memory</button>
     </div>
+    <div class="plate-controls">
+      <button type="button" id="plate-play" aria-controls="plate-video" aria-label="Play animation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+      </button>
+      <button type="button" id="plate-expand" aria-controls="plate-video" aria-label="View fullscreen" title="View fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </div>
+  <video id="plate-video" width="3840" height="2160" playsinline muted loop preload="none" aria-label="Patch error differences for one frame. Cyan marks lower error and orange marks higher error."></video>
+  <figcaption>
+    <p aria-live="polite">For each window, we select the 64 of 256 patches with the largest observed changes at 1.6 s. Averaged equally across eight held-out demonstrations, feature MSE falls from 0.79644 with fixed features to 0.47058 with WFAN0. The mesh shows one window from the five-bowl task. Cyan marks lower error and orange marks higher error.</p>
   </figcaption>
 </figure>
 </details>

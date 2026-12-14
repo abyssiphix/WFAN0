@@ -135,22 +135,15 @@
 
   const showcase = $('#showcase');
   if (showcase) {
-    const link = showcase.querySelector('.showcase-media a');
-    const film = $('#showcase-film');
     const drawer = showcase.closest('details');
-    drawer.addEventListener('toggle',()=>{ if(!drawer.open)film.pause(); });
-    document.addEventListener('visibilitychange',()=>{ if(document.hidden)film.pause(); });
-    document.addEventListener('play',e=>{
-      if(e.target===film)$('#heat-video')?.pause();
-      else if(e.target instanceof HTMLVideoElement)film.pause();
-    },true);
-    const img = link.querySelector('img');
+    const video = $('#plate-video');
+    const play = $('#plate-play');
+    const expand = $('#plate-expand');
     const caption = showcase.querySelector('figcaption p');
-    const open = showcase.querySelector('.showcase-open');
-    const imageLabel = open.textContent;
-    const gallery = new URL('./',link.href);
+    const gallery = new URL('assets/media/showcase/',base);
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const descriptions = {
-      '01-spatial-gain': [img.alt,caption.textContent],
+      '01-spatial-gain': [video.getAttribute('aria-label'),caption.textContent],
       '02-validation-windows': [
         t('8 条示范的逐窗结果，114 个窗口改善，2 个变差','Window results across eight demonstrations. Error fell in 114 windows and rose in two.'),
         t('提前 1.6 秒时，128 个窗口中有 12 个缺少对应的未来帧。在其余 116 个窗口中，高变化区域有 114 个误差降低，2 个升高。全图有 109 个改善。多个窗口来自同一条示范，不能把这个比例解读为真机任务成功率。',
@@ -163,30 +156,76 @@
       ],
       '04-temporal-memory': [
         t('32 个动作位置查询三个时距的视觉记忆','Thirty-two action positions query memory at three forecast horizons.'),
-        t('32 个动作位置按执行时刻查询同一组视觉记忆。0.4、0.8 和 1.6 秒分别使用 64、64 和 256 个 token，共 384 个，较三个完整网格减少 50%。连线示意查询关系。',
+        t('图中连线表示 32 个动作位置按执行时刻查询共享的视觉记忆。0.4、0.8 和 1.6 秒分别使用 64、64 和 256 个 token，共 384 个，比三个完整网格少 50%。',
           'The 32 action positions query shared memory by execution time. The 0.4, 0.8 and 1.6 s grids contain 64, 64 and 256 tokens. Their total of 384 halves the token count versus three full grids. Lines illustrate access.')
       ],
     };
-    group('plate','01-spatial-gain',key=>{
-      const isFilm=key==='film';
-      link.hidden=isFilm;
-      film.hidden=!isFilm;
-      if(isFilm){
-        if(!film.poster)film.poster=new URL('01-spatial-gain.jpg',gallery);
-        caption.textContent=t('短片依次展示空间误差、逐窗核验、后验参照和分时记忆。选择上方图板可查看各项的统计口径和高清原图。',
-          'The film combines the four plates with Chinese captions. Select a plate for its English interpretation and full-resolution figure.');
-        open.href=film.src;
-        open.textContent=t('打开合成短片 ↗','Open film ↗');
+
+    // Keep a single decoder. A closed drawer never requests a poster or clip.
+    let selected, loaded;
+    let inView = !('IntersectionObserver' in window);
+    let animate = !motion.matches;
+    const refresh = () => {
+      play.classList.toggle('playing',!video.paused);
+      play.title = video.paused ? t('播放动画','Play animation') : t('暂停动画','Pause animation');
+      play.setAttribute('aria-label',play.title);
+    };
+    const sync = () => {
+      if (!drawer.open || document.hidden || !inView) {
+        video.pause();
         return;
       }
-      film.pause();
+      if (selected !== loaded) {
+        const hd = matchMedia('(max-width: 760px)').matches || navigator.connection?.saveData;
+        video.poster = selected + '.webp';
+        video.src = selected + (hd ? '-1080.mp4' : '.mp4');
+        loaded = selected;
+      }
+      if (animate) video.play().catch(refresh);
+      else video.pause();
+      refresh();
+    };
+    group('plate','01-spatial-gain',key=>{
       const [alt,description] = descriptions[key];
+      video.setAttribute('aria-label',alt);
       caption.textContent = description;
-      img.src = new URL(key+'.jpg',gallery);
-      img.alt = alt;
-      link.href = open.href = new URL(key+'.png',gallery);
-      open.textContent = imageLabel;
+      selected = new URL(key + t('-zh','-en'),gallery).href;
+      sync();
     });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry])=>{
+        inView = entry.isIntersecting;
+        sync();
+      }).observe(video);
+    }
+    drawer.addEventListener('toggle',sync);
+    document.addEventListener('visibilitychange',sync);
+    motion.addEventListener('change',()=>{ animate=!motion.matches; sync(); });
+    const toggle = () => { animate=video.paused; sync(); };
+    play.addEventListener('click',toggle);
+    video.addEventListener('click',()=>{ if (!video.controls) toggle(); });
+    // Only the neighboring heatmap can share the viewport with this gallery.
+    // A delayed play event from the cover must not stop a direct #showcase visit.
+    const heatmap = $('#heat-video');
+    heatmap?.addEventListener('play',()=>video.pause());
+    video.addEventListener('play',()=>{ heatmap?.pause(); refresh(); });
+    video.addEventListener('pause',refresh);
+    video.addEventListener('error',()=>{
+      if (video.src === loaded + '.mp4') {
+        video.src = loaded + '-1080.mp4';
+        sync();
+      }
+    });
+    if (!video.requestFullscreen && !video.webkitEnterFullscreen) expand.hidden=true;
+    expand.addEventListener('click',async()=>{
+      video.controls=true;
+      try {
+        if (video.requestFullscreen) await video.requestFullscreen();
+        else video.webkitEnterFullscreen();
+      } catch { video.controls=false; }
+    });
+    document.addEventListener('fullscreenchange',()=>{ video.controls=document.fullscreenElement===video; });
+    video.addEventListener('webkitendfullscreen',()=>{ video.controls=false; });
   }
 
   // The two simulated views share a frame clock. Keep the timestamp across a source change.

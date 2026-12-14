@@ -5,8 +5,8 @@
 <meta name="description" content="看双臂 SO-101 如何把五只碗叠到同一只盘子上。WFAN0 用三个时刻的视觉预测引导 32 步动作。在 RoboSPA 已测的 14 个任务族里，10 项在 L3 超过公开 π₀.₅ 成绩，其中 8 项双档领先。">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=reading-1214"><link rel="stylesheet" href="../assets/technical.css?v=feature-map-1214">
 <script src="../assets/report-data.js?v=reading-1214" defer></script><script src="../assets/app.js?v=feature-map-1214" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
-<link rel="stylesheet" href="../assets/field-report.css?v=feature-map-1214">
-<script src="../assets/field-report.js?v=spatial-budget-1214" defer></script>
+<link rel="stylesheet" href="../assets/field-report.css?v=motion-1214">
+<script src="../assets/field-report.js?v=motion-1214" defer></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="#approach">概览</a><a href="#architecture">架构</a><a href="#foresight">预见</a><a href="#time-lab">动作</a><a href="#forecast-study">验证</a><a href="#comparison">真机</a><a href="#results">仿真</a><a href="technical-notes.html#lawam">附录</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -236,28 +236,29 @@
 <details class="shell-stage research-drawer reveal">
   <summary>
     <span class="drawer-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span><small>研究图集 &nbsp; / &nbsp; SO-101</small><strong>4K 研究图板与合成短片</strong></span>
+    <span><small>研究图集 &nbsp; / &nbsp; SO-101</small><strong>4K 动态研究图板</strong></span>
     <span class="drawer-action"><span>展开查看</span><span>收起图集</span></span>
   </summary>
 <figure id="showcase" aria-label="WFAN0 预测验证图集">
-  <div class="switches" role="group" aria-label="切换图表">
-    <button type="button" data-plate="01-spatial-gain" aria-pressed="true">01　空间增益</button>
-    <button type="button" data-plate="02-validation-windows">02　逐窗验证</button>
-    <button type="button" data-plate="03-posterior-reference">03　后验对照</button>
-    <button type="button" data-plate="04-temporal-memory">04　多时距记忆</button>
-    <button type="button" data-plate="film" aria-pressed="false"><span aria-hidden="true">▶</span>合成短片</button>
-  </div>
-  <div class="showcase-media">
-    <a href="../assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener"><img src="../assets/media/showcase/01-spatial-gain.jpg" width="1200" height="675" loading="lazy" alt="单帧特征误差差值图，青色表示误差降低，橙色表示升高"></a>
-    <video id="showcase-film" src="../assets/media/showcase/WFAN0-showcase.mp4" width="1920" height="1080" playsinline controls muted hidden preload="none" aria-label="四张研究图板合成短片"></video>
-  </div>
-  <figcaption>
-    <p aria-live="polite">评测时，我们按实测变化幅度，从每个窗口的 256 个图像块中选出前 64 个。8 条示范等权汇总后，特征均方误差从 0.79644 降至 0.47058。右图展示留出评测中的一个五碗窗口，青色表示误差降低，橙色表示升高。</p>
-    <div class="showcase-links">
-      <a class="showcase-open" href="../assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener">查看 4K 原图 ↗</a>
-      <a href="../assets/media/showcase/summary.csv" download>汇总 CSV</a>
-      <a href="../assets/media/showcase/window-evidence.csv" download>逐窗 CSV</a>
+  <div class="plate-toolbar">
+    <div class="switches" role="group" aria-label="切换图表">
+      <button type="button" data-plate="01-spatial-gain" aria-pressed="true">01　空间增益</button>
+      <button type="button" data-plate="02-validation-windows">02　逐窗验证</button>
+      <button type="button" data-plate="03-posterior-reference">03　后验对照</button>
+      <button type="button" data-plate="04-temporal-memory">04　多时距记忆</button>
     </div>
+    <div class="plate-controls">
+      <button type="button" id="plate-play" aria-controls="plate-video" aria-label="播放动画">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+      </button>
+      <button type="button" id="plate-expand" aria-controls="plate-video" aria-label="全屏查看" title="全屏查看">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </div>
+  <video id="plate-video" width="3840" height="2160" playsinline muted loop preload="none" aria-label="单帧特征误差差值图，青色表示误差降低，橙色表示升高"></video>
+  <figcaption>
+    <p aria-live="polite">在 1.6 秒时距上，我们从每个窗口的 256 个图像块中选出实测变化最大的 64 个。对 8 条留出示范等权汇总，WFAN0 将特征均方误差从沿用当前特征时的 0.79644 降至 0.47058。图中的网格展示一个五碗叠放窗口，青色表示误差降低，橙色表示升高。</p>
   </figcaption>
 </figure>
 </details>

@@ -247,31 +247,29 @@
 .viewer .text-link{margin-top:18px}
 .viewer .text-link:hover{color:var(--accent)}
 
-/* The four study plates share a 16:9 viewport with the short film. */
+/* Each research figure plays inline in the same 16:9 viewport. */
 #showcase{margin:0;background:#071119;color:#e6eff4;border-radius:10px;overflow:hidden;color-scheme:dark}
-#showcase .switches{padding:16px 20px;gap:8px;border-bottom:1px solid #20343f;align-items:center}
-#showcase [data-plate=film]{margin-left:auto}
-#showcase [data-plate=film] span{font-size:.8em;margin-right:4px}
-#showcase .showcase-media{aspect-ratio:16/9;background:#060e15}
-#showcase .showcase-media :is(a,img,video){width:100%;height:100%;display:block;object-fit:contain}
-.showcase-media [hidden]{display:none}
-.showcase-media a{cursor:zoom-in}
+#showcase .plate-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #20343f}
+#showcase .switches,.plate-controls{display:flex;gap:8px}
+#showcase button{min-height:40px}
+#showcase button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.plate-controls button{width:40px;border:1px solid #ffffff29;border-radius:5px;background:transparent;color:#c9dce5}
+.plate-controls button:hover{color:var(--accent);border-color:currentColor}
+.plate-controls svg{display:block;margin:auto;fill:currentColor;width:18px;height:18px}
+#plate-play:not(.playing) path:last-child,#plate-play.playing path:first-child{display:none}
+#plate-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#060e15;cursor:pointer}
+#plate-video:fullscreen{height:100%}
 #showcase figcaption{padding:20px clamp(20px,3.2vw,48px) 24px;border-top:1px solid #20343f}
 #showcase figcaption p{font-size:.97rem;line-height:1.8;color:#d0dfe7;margin:0}
-.showcase-links{display:flex;gap:10px 25px;flex-wrap:wrap;margin-top:16px;font:500 .86rem/1.6 var(--sans)}
-#showcase .showcase-links a{color:#90e8ea;border-bottom:1px solid #90e8ea50}
-#showcase .showcase-links a:last-child{margin-left:auto;color:var(--accent);border-color:#dfff7650}
-#showcase .showcase-links a:hover{border-color:currentColor}
-#showcase a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @media(max-width:900px){
-  #showcase .switches{display:grid;grid-template-columns:1fr 1fr;padding:12px;gap:6px}
+  #showcase .plate-toolbar{gap:6px;padding:10px}
+  #showcase .switches{display:grid;flex:1;grid-template-columns:1fr 1fr;gap:6px}
   #showcase .switches button{padding:10px 3px;font-size:.8rem}
-  #showcase [data-plate=film]{grid-column:1/-1;margin:0}
-  .showcase-links{gap:12px 16px;font-size:.8rem}
-  #showcase .showcase-links a:last-child{margin:0}
+  .plate-controls{flex-direction:column;gap:6px}
   #showcase figcaption{padding:16px}
   #showcase figcaption p{font-size:.91rem}
 }
+@media print{#showcase .plate-toolbar{display:none}}
 
 #tail-plot{color:var(--line-color);font:12px var(--mono);min-width:0}
 .probe figcaption{color:var(--line-color);font:.9rem/1.85 var(--sans)}
