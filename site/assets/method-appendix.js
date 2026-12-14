@@ -1,9 +1,35 @@
-// Method comparison in Appendix A. This script is only loaded by the technical notes.
+// Interactive figures in the technical notes.
 (() => {
   'use strict';
+  const t=document.documentElement.lang.startsWith('zh') ? (zh,en)=>zh : (zh,en)=>en;
+  const patchIndex=document.getElementById('patch-index');
+  if(patchIndex){
+    const grid=document.querySelector('.patch-grid');
+    const position=document.getElementById('patch-position');
+    const label=document.getElementById('patch-row-label');
+    const side=Math.sqrt(Number(patchIndex.max));
+    function readPatch(){
+      const n=patchIndex.valueAsNumber;
+      const row=Math.floor((n-1)/side), col=(n-1)%side;
+      grid.style.setProperty('--row',row);
+      grid.style.setProperty('--col',col);
+      position.textContent=t(`第 ${row+1} 行，第 ${col+1} 列`,`Row ${row+1}, column ${col+1}`);
+      label.textContent=t(`第 ${n} 个向量`,`Vector ${n}`);
+      patchIndex.setAttribute('aria-valuetext',position.textContent+' · '+label.textContent);
+    }
+    grid.addEventListener('click',event=>{
+      const rect=grid.getBoundingClientRect();
+      const cell=ratio=>Math.max(0,Math.min(side-1,Math.floor(ratio*side)));
+      const row=cell((event.clientY-rect.top)/rect.height);
+      const col=cell((event.clientX-rect.left)/rect.width);
+      patchIndex.value=row*side+col+1;
+      readPatch();
+    });
+    patchIndex.addEventListener('input',readPatch);
+    readPatch();
+  }
   const root=document.getElementById('lawam');
   if(!root) return;
-  const t=document.documentElement.lang.startsWith('zh') ? (zh,en)=>zh : (zh,en)=>en;
   const all=s=>[...root.querySelectorAll(s)];
   // Each comparison is structural. The length of the drawing does not specify LaWAM's horizon.
   const lenses=[

@@ -95,7 +95,16 @@
 
   const metricStrip=$('#core-metrics');
   $$('[data-real-status]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)} <span class="technical-caption">SO-101 · ${esc(D.research_status.hardware)}</span>`;});
-  if(metricStrip){const rows=[[M.horizons.length,say('预测时间尺度','Prediction horizons'),M.horizons.join(' · ')+' s'],[M.tokens.reduce((a,b)=>a+b,0),say('时空动态条件 Token','Spatiotemporal D tokens'),M.tokens.join(' + ')],[M.chunk,say('动作时间对齐目标','Time-indexed action goals'),say(`${1/M.command_dt} Hz 网格 · 覆盖 ${M.chunk*M.command_dt}s`,`${1/M.command_dt} Hz grid · ${M.chunk*M.command_dt}s window`)],[`${M.container_dim}-D`,say('统一多本体控制容器','Unified control container'),say(`${M.embodiments} 本体 → ALOHA / SO-101`,`${M.embodiments} contracts → ALOHA / SO-101`)]];metricStrip.innerHTML=rows.map(r=>`<div><strong>${esc(r[0])}</strong><p>${esc(r[1])}</p><small>${esc(r[2])}</small></div>`).join('');}
+  if(metricStrip){
+    // Latent size is a Bridge property, independent of the control container width.
+    const rows=[
+      ['32-D',say('每个时距的潜动作','Latent action per horizon'),say('由时间桥预测','Predicted by the Bridge')],
+      [M.horizons.length,say('未来特征图','Future feature maps'),M.horizons.join(' · ')+' s'],
+      [M.tokens.reduce((a,b)=>a+b,0),say('动态记忆 token','Dynamic memory tokens'),M.tokens.join(' + ')],
+      [0,say('生成的未来 RGB 帧','Future RGB frames rendered'),say('直接预测视觉特征','Direct feature prediction')]
+    ];
+    metricStrip.innerHTML=rows.map(([value,label,detail])=>`<div><strong>${esc(value)}</strong><p>${esc(label)}</p><small>${esc(detail)}</small></div>`).join('');
+  }
 
   // Preserve all tasks in the research plan. Only playable views belong in the player.
   const realTasks=D.realRobot?.tasks || [];
