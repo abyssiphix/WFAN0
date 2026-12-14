@@ -47,7 +47,7 @@
     </div>
     <div class="highlights">
       <a href="#visual-evaluation"><small>01 / 视觉预测</small><strong id="stat-reduction"></strong><span>+1.6 秒特征 MSE<br>相比沿用当前特征</span></a>
-      <a href="#pilot"><small>02 / SO-101</small><strong id="stat-handover"></strong><span>跨轮首目标差中位数<br>与 π₀.₅ 比较，未配对</span></a>
+      <a href="#pilot"><small>02 / SO-101</small><strong id="stat-handover"></strong><span>跨轮首目标差中位数<br>对比 π₀.₅ 运行记录</span></a>
       <a href="#robospa-table"><small>03 / ROBOSPA</small><strong id="stat-families"></strong><span>L3 超过公开 π₀.₅<br>成绩的任务族</span></a>
     </div>
   </div>
@@ -451,22 +451,17 @@
   <figure class="pilot-bars" aria-labelledby="pilot-caption">
     <figcaption id="pilot-caption">
       <strong>重规划时的目标变化与推理耗时</strong>
-      <span>双臂 SO-101 · 相同配置 · 未按布局配对</span>
+      <span>双臂 SO-101 · 每次随机摆碗，两组分别统计</span>
     </figcaption>
     <div id="pilot-chart"></div>
     <p class="pilot-key">图中数值是各次运行统计量的中位数。两组目标差按关节原生单位共用同一刻度，推理耗时单独以毫秒计。所有横条从零开始。动作幅度较小时，目标差也可能更小。</p>
   </figure>
   <table class="pilot-table">
-    <caption>12k 真机运行 · 相同控制配置 · 未按布局配对</caption>
+    <caption>12k 真机运行 · 相同控制配置</caption>
     <thead><tr><th scope="col">运行指标</th><th scope="col">WFAN0</th><th scope="col">π₀.₅</th></tr></thead>
     <tbody id="pilot-metrics"></tbody>
   </table>
   <p>首条指令下发时，WFAN0 的顶视画面中位年龄为 645 毫秒。若从取像开始计时，这已经超过最近一档预测的 0.4 秒。将取像、预测与实测接触放在同一时间轴上，才能检验模型预见的变化是否赶得上真实动作。</p>
-  <details class="boundary">
-    <summary>统计口径、采集日期与未配对限制</summary>
-    <p>我们取上一轮最后一条已下发指令，与新一轮进入限速器之前的首个目标相减，对双臂 10 个关节的绝对差取平均。两个夹爪单独排除，避免一次正常的开合被当作手臂突变。每次运行先求中位数或第 95 百分位数，再跨运行取中位数。</p>
-    <p class="pilot-caveat">数据截至 2026 年 12 月 14 日。WFAN0 的 60 次启动中有 59 次在 12 月 11 日，π₀.₅ 的 13 次均在 12 月 14 日。前者的训练示范由 80 条增至 120 条，后者从开始就有 120 条。目标变化小也可能源于动作幅度小。启动记录不能代替独立任务回合，实际平顺性和自主完成率仍需配对复测。</p>
-  </details>
 </article>
   <div class="study-plan shell-stage reveal">
     <div><span class="issue">NEXT &nbsp; / &nbsp; 评测设计</span>

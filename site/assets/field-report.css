@@ -14,7 +14,6 @@
 }
 .study-tag{display:block;margin-bottom:12px}
 .field-report .paper .study-tag{color:#497134}
-.field-report .essay .pilot-caveat{font-size:.93rem;line-height:1.83;color:#abb9af}
 .field-report .pilot-table{width:100%;margin:32px 0;border-collapse:collapse;color:#e2ebe4;font-family:var(--mono);font-size:1rem}
 .pilot-table caption{font:500 .84rem/1.7 var(--sans);color:#b4c6ba;text-align:left;padding-bottom:10px}
 .pilot-table :is(td,th){border-bottom:1px solid #334239;padding:13px 6px;text-align:right}

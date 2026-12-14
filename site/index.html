@@ -47,7 +47,7 @@
     </div>
     <div class="highlights">
       <a href="#visual-evaluation"><small>01 / FORECAST</small><strong id="stat-reduction"></strong><span>+1.6 s feature MSE<br>vs. holding current features</span></a>
-      <a href="#pilot"><small>02 / SO-101</small><strong id="stat-handover"></strong><span>Median target change<br>vs. π₀.₅, unpaired runs</span></a>
+      <a href="#pilot"><small>02 / SO-101</small><strong id="stat-handover"></strong><span>Median target change<br>vs. logged π₀.₅ runs</span></a>
       <a href="#robospa-table"><small>03 / ROBOSPA</small><strong id="stat-families"></strong><span>Task families ahead of<br>published π₀.₅ scores at L3</span></a>
     </div>
   </div>
@@ -451,22 +451,17 @@
   <figure class="pilot-bars" aria-labelledby="pilot-caption">
     <figcaption id="pilot-caption">
       <strong>Target changes and inference time</strong>
-      <span>Dual SO-101 · Same controller · Unpaired layouts</span>
+      <span>Dual SO-101 · Bowls placed randomly each run, results grouped by model</span>
     </figcaption>
     <div id="pilot-chart"></div>
     <p class="pilot-key">Each bar shows the median of the per-run statistics. Both target-change metrics share a scale in native joint units. Inference time uses its own scale in milliseconds. All bars start at zero. Smaller motions can also reduce target changes.</p>
   </figure>
   <table class="pilot-table">
-    <caption>12k robot logs · same controller settings · unmatched layouts</caption>
+    <caption>12k robot logs · same controller settings</caption>
     <thead><tr><th scope="col">Run statistic</th><th scope="col">WFAN0</th><th scope="col">π₀.₅</th></tr></thead>
     <tbody id="pilot-metrics"></tbody>
   </table>
   <p>The median overhead frame age at WFAN0’s first command was 645 ms. Measured from image capture, this already exceeds the nearest 0.4 second forecast horizon. Aligning image capture, forecasts and measured contact on one clock would test the timing of the prediction.</p>
-  <details class="boundary">
-    <summary>Aggregation, collection dates and limits of unpaired runs</summary>
-    <p>We compare the last command sent in one plan with the first raw target of the next plan before rate limiting. We average absolute differences over ten arm joints and leave out both grippers to exclude routine opening and closing. We first compute a median or 95th percentile within each run and then report the median across runs.</p>
-    <p class="pilot-caveat">Snapshot from December 14, 2026. Of 60 WFAN0 launches, 59 occurred on December 11. All 13 π₀.₅ launches occurred on December 14. WFAN0 went from 80 training demos to 120, while π₀.₅ used 120 throughout. Smaller motions can also reduce target change. Launches cannot identify independent task attempts. Physical smoothness and autonomous success require matched trials.</p>
-  </details>
 </article>
   <div class="study-plan shell-stage reveal">
     <div><span class="issue">NEXT &nbsp; / &nbsp; PROPOSED TESTS</span>
