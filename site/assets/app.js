@@ -209,7 +209,7 @@
     d:{shape:'64 + 64 + 256 = 384 tokens × 1024',title:say('当前、未来与显式变化。','The present, the future, and the change.'),copy:say('同位置拼接 C、Pτ、Pτ−C：2304 维输入经 LayerNorm、投影和 SiLU，加入二维空间与时间编码。0.4/0.8 秒在读取前池化到 8×8，1.6 秒保留 16×16。','Concatenate C, Pτ, and Pτ−C at corresponding locations. LayerNorm, projection, and SiLU map 2304 channels to 1024, followed by space/time encodings. The first two horizons pool to 8×8; 1.6s retains 16×16.'),formula:'Dτ = SiLU(W · LN([C, stopgrad(Pτ), stopgrad(Pτ) − C])) + PE',note:say('P−C 是确定性差分；收益应按表示归纳偏置验证。','P−C is deterministic; its benefit must be tested as a representational inductive bias.')},
     h:{shape:'8 × 32 → 8 × 1024 · 1 layer / 4 heads',title:say('保留因果历史的控制上下文。','Control context from causal history.'),copy:say('最多 8 条观测状态覆盖名义 −0.7 秒至当前；状态打包至 32 维容器，并保留有效性掩码与回合重置。历史与动作流共享运动侧投影和前馈参数。','Up to eight observation-state entries span nominal −0.7s to the present, packed into a 32-D container with validity masks and episode resets. History and action streams share motor-side projections and feed-forward parameters.'),formula:'H = Transformer₁(Proj(state history) + PEtime, valid mask)',note:say('RoboSPA 此接口读取驱动目标，不能等同于已核验的物理 qpos。','The supplied RoboSPA interface reads drive targets, not verified physical qpos.')},
     bridge:{shape:'3 × 32 latent codes → 384 D tokens → 32 goals',title:say('从时间条件潜变量到逐动作目标。','From temporal latents to per-command goals.'),copy:say('Bridge 结合任务语义与预测时距 τ ∈ {0.4, 0.8, 1.6}s，预测 32 维潜变量；冻结解码器从同一当前特征 C 得到三个未来表示。FutureGoalPool 再以语义均值、历史均值和动作结束时刻查询全部 D。','The bridge combines task semantics and forecast horizon τ ∈ {0.4, 0.8, 1.6}s to predict 32-D latent codes. A frozen decoder generates three futures from the same current C. FutureGoalPool then queries all of D using semantic/history means and command endpoint times.'),formula:'Pτ = Dec(C, Bridge(S, τ))   ·   gᵢ = O(Attn(qᵢ, K(D), V(D)))',note:say('目标池化为 128 维、4 头；输出 1024 维目标，通过零初始化逐层门控注入专家。','The pool is 128-wide with 4 heads; 1024-wide goals modulate the expert through zero-initialized layer gates.')},
-    act:{shape:'18 blocks · width 1024 · 8 heads · FFN 4096',title:say('结构化条件，流匹配动作。','Structured conditions, flow-matched actions.'),copy:say('S/D/H 可互读，条件屏蔽含噪动作 A；动作可读取全部流。条件 KV 与时间目标仅构建一次，10 次 Euler 积分更新 A，输出 H32 动作块；默认执行 10 步后重新观察。','S/D/H read one another but never noisy actions A; actions read every stream. Condition KV and time goals are built once. Ten Euler steps update A to produce an H32 chunk; the default controller executes ten actions before observing again.'),formula:'vθ(Aᵤ, u | S, D, H, g₁:₃₂)   →   A₁:₃₂',note:say('缓存每次观测重建。实际延迟与吞吐需用同硬件数值一致性/计时实验验证。','The cache is rebuilt for each observation. Latency and throughput require matched numerical-equivalence and timing tests.')}
+    act:{shape:'18 blocks · width 1024 · 8 heads · FFN 4096',title:say('结构化条件，流匹配动作。','Structured conditions, flow-matched actions.'),copy:say('S/D/H 可以互读，且不读取含噪动作 A。动作分支读取全部流，复用条件 KV 与时间目标，经过 10 次 Euler 积分生成 32 步动作。SO-101 真机每 16 个控制周期重新观测，推进的目标数随动作幅度变化。','S/D/H read each other and exclude noisy actions A. Actions read all streams. Ten Euler updates reuse cached conditions and time goals to generate 32 waypoints. The SO-101 replans after 16 control ticks. The number of waypoints reached varies with the motion.'),formula:'vθ(Aᵤ, u | S, D, H, g₁:₃₂)   →   A₁:₃₂',note:say('缓存每次观测重建。实际延迟与吞吐需用同硬件数值一致性/计时实验验证。','The cache is rebuilt for each observation. Latency and throughput require matched numerical-equivalence and timing tests.')}
   };
   function inspectNode(key){const item=ARCH[key];if(!item)return;$$('[data-node]').forEach(el=>el.classList.toggle('is-active',el.dataset.node===key));$$('[data-route]').forEach(el=>el.classList.toggle('route-active',el.dataset.route.split(' ').includes(key)));$$('[data-inspect]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.inspect===key)));$('#inspector-shape').textContent=item.shape;$('#inspector-title').textContent=item.title;$('#inspector-description').innerHTML=math(item.copy);$('#inspector-formula').innerHTML=math(item.formula);$('#inspector-note').textContent=item.note;}
   if($('#architecture-svg')){
@@ -235,19 +235,141 @@
   }
   function stopScan(){clearInterval(scanTimer);scanTimer=null;if($('#query-auto')){$('#query-auto').setAttribute('aria-pressed','false');$('#query-auto').textContent=say('自动扫描','Auto scan');}}
 
-  let cyclePhase=0,cycleNumber=0,cycleTimer=null,cycleVisible=true;
-  const cycleLabels=[say('观测','Observe'),say('构建缓存','Cache'),say('流积分 ×10','Flow ×10'),say('执行前缀','Execute'),say('窗口右移','Replan')];
-  function renderCycle(){if(!$('#cycle-stages'))return;let active=cyclePhase===0?0:cyclePhase===1?1:cyclePhase<=12?2:cyclePhase<=22?3:4;const flow=cyclePhase>=2?Math.min(cyclePhase-1,10):0,executed=cyclePhase>=13?Math.min(cyclePhase-12,10):0;
-    $$('#cycle-stages > div').forEach((el,i)=>el.classList.toggle('active',i===active));$$('#flow-ticks > span').forEach((el,i)=>el.classList.toggle('done',i<flow));
-    $('#cache-status').textContent=cyclePhase===0?say('等待当前观测','Awaiting observation'):say('S / D / H KV 与时间目标已缓存','S / D / H KV and time goals cached');$('#cache-status').classList.toggle('built',cyclePhase>0);
-    $('#flow-count').textContent=`FLOW ${flow} / 10`;$('#cache-count').textContent=`${say('构建','BUILDS')} ${cyclePhase>0?1:0} · ${say('复用','USES')} ${flow}`;
-    $('#cycle-time').textContent=`t = ${(cycleNumber*.5).toFixed(2)}s · ${say('动作窗口','WINDOW')} ${cycleNumber*10+1}–${cycleNumber*10+32}`;
-    $('#command-slots').classList.toggle('unbuilt',cyclePhase<12);$$('#command-slots span').forEach((el,i)=>{el.classList.toggle('prefix',i<10);el.classList.toggle('done',i<executed);el.title=say(`全局动作 ${cycleNumber*10+i+1}`,`Global action ${cycleNumber*10+i+1}`);});
-    const descriptions=[say('读取当前图像、指令与因果状态历史。','Read the current views, instruction, and causal state history.'),say('预测三个未来时刻，构建逐层 KV 与 32 个时间目标。','Predict three horizons; prepare per-layer KV and 32 time goals.'),say(`第 ${flow} / 10 次流积分。条件保持不变，只更新含噪动作。`,`Flow step ${flow} / 10. Reuse conditions and update only the noisy actions.`),say(`执行本轮前缀 ${executed} / 10 步；其余 22 步留待新观测后重规划。`,`Execute ${executed} / 10 prefix actions; the remaining 22 will be replanned from a new observation.`),say('新的名义 0.5 秒观测窗口到来，旧缓存丢弃，动作窗口右移 10 步。','A new nominal 0.5-second observation arrives. Discard the cache and shift the action window by ten.')];$('#cycle-description').textContent=descriptions[active];
+  // One recorded command sequence. Flow updates refine the whole chunk before commands start.
+  let stopCycle = ()=>{};
+  const cycle = $('#control-cycle');
+  if (cycle) {
+    const {control_hz:hz,ticks_per_plan:ticks,first_plan,run_summary:run} = D.so101_control;
+    const ends = first_plan.command_ticks_at_waypoint; // One-based command indices, not encoder readings.
+    const flow = M.flow_steps;
+    const generated = 1 + flow, sentAll = generated + ticks, replan = sentAll + 1;
+    const stages = [
+      [say('观测','Observe'),0],
+      [say('构建缓存','Cache'),1],
+      [say('积分','Flow')+' ×'+flow,generated],
+      [say('下发','Send')+' ×'+ticks,sentAll],
+      [say('重规划','Replan'),replan]
+    ];
+    const play = $('#cycle-play'), description = $('#cycle-description');
+    const show = (key,value)=>{ $(key).textContent=value; };
+    const secs = n=>n.toFixed(3)+' s';
+    show('#cycle-rounds',run.complete_plans+say(' 轮',' ROUNDS'));
+    show('#cycle-sample',say(
+      '每轮下发 '+ticks+' 条指令，推进 '+run.waypoint_range.join('–')+' 个目标。控制段结束后，再采集观测并同步请求下一轮推理。',
+      'Each round sent '+ticks+' commands and advanced through '+run.waypoint_range.join('–')+' waypoints. The robot then captured new observations and waited for the next prediction.'));
+    show('#cycle-median-waypoints',run.median_waypoints);
+    show('#cycle-median-execution',secs(run.median_execution_s));
+    show('#cycle-median-period',secs(run.median_request_interval_s));
+    const buttons = stages.map(([label,at],i)=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b> '+label;
+      b.addEventListener('click',()=>seek(at));
+      $('#cycle-stages').append(b);
+      return b;
+    });
+    const bars = (container,n)=>Array.from({length:n},()=>$(container).appendChild(document.createElement('span')));
+    const flows=bars('#flow-ticks',flow), waypoints=bars('#command-slots',M.chunk);
+    const commands=[];
+    for (let i=0;i<ends.length;i++) {
+      const start=ends[i-1]||0, count=ends[i]-start;
+      const group=document.createElement('div');
+      group.className='tick-group';
+      group.style.setProperty('--group-size',count);
+      const cells=document.createElement('div');
+      for (let n=start+1;n<=ends[i];n++) {
+        const b=document.createElement('button');
+        b.type='button';
+        b.textContent=n;
+        b.setAttribute('aria-label',say('第 '+n+' 条指令','Command '+n)+' · A'+(i+1));
+        b.addEventListener('click',()=>seek(generated+n));
+        cells.append(b);
+        commands.push(b);
+      }
+      group.append(cells);
+      const label=group.appendChild(document.createElement('span'));
+      label.textContent='A'+(i+1)+' ×'+count;
+      $('#tick-groups').append(group);
+    }
+
+    // Rest on the complete example so the mapping is readable without playback.
+    let phase=replan, timer=null;
+    function renderCycle(){
+      const progress=Math.max(0,Math.min(flow,phase-1));
+      const sent=Math.max(0,Math.min(ticks,phase-generated));
+      const reached=ends.filter(t=>t<=sent).length;
+      const active=stages.findIndex(([,at])=>phase<=at);
+      const pending=sent>0 && sent!==ends[reached-1];
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+      show('#flow-count',progress+' / '+flow);
+      flows.forEach((b,i)=>b.classList.toggle('done',i<progress));
+      show('#cache-status',phase===0
+        ? say('读取三路图像、任务指令和状态历史。','Read three camera views, the instruction and state history.')
+        : phase===replan
+          ? say('用新观测重建缓存，预测下一段动作。','The next observation starts a new cache and a fresh action chunk.')
+          : say('缓存条件 KV 和时间目标，每次积分更新整个动作块。','Cache condition keys, values and time goals. Each flow update refines the entire chunk.'));
+      show('#cache-count',say('构建 ','Builds ')+(phase?1:0)+say(' 次  ·  复用 ','  ·  Uses ')+progress+say(' 次',''));
+      show('#waypoint-count',reached+' / '+M.chunk);
+      show('#tick-count',sent+' / '+ticks);
+      $('#command-slots').classList.toggle('unbuilt',phase<generated);
+      waypoints.forEach((b,i)=>{
+        b.classList.toggle('done',i<reached);
+        b.classList.toggle('moving',pending && i===reached);
+      });
+      commands.forEach((b,i)=>{
+        b.classList.toggle('done',i<sent);
+        b.setAttribute('aria-pressed',String(i===sent-1 && phase!==replan));
+      });
+      let note;
+      if(phase===replan){
+        note=say(
+          '首轮 '+ticks+' 条指令依次达到 '+reached+' 个目标值。新一轮预测将替换剩余的 '+(M.chunk-reached)+' 个目标。点击指令编号可逐条查看。',
+          'The first '+ticks+' commands reached '+reached+' waypoint values. The remaining '+(M.chunk-reached)+' are replanned from new observations. Select a command number to inspect it.');
+      }else if(sent){
+        const i=ends.findIndex(t=>sent<=t), start=ends[i-1]||0;
+        const index='A'+(i+1);
+        note=say('第 '+sent+' 条指令'+(pending?'正在接近':'已达到')+'目标 '+index+'。这是用于 '+index+' 的第 '+(sent-start)+' 条指令，共 '+(ends[i]-start)+' 条。',
+          'Command '+sent+(pending?' moves toward ':' reaches ')+index+'. Tick '+(sent-start)+' of '+(ends[i]-start)+' for this waypoint.');
+      }else if(phase===generated){
+        note=say('去噪完成，模型输出 '+M.chunk+' 个双臂目标，每个目标有 '+D.so101_control.native_action_dim+' 个有效维度。控制器以 '+hz+' Hz 依次下发指令。',
+          'Denoising produced '+M.chunk+' dual-arm waypoints with '+D.so101_control.native_action_dim+' active dimensions each. The controller now sends commands at '+hz+' Hz.');
+      }else{
+        note=say('一次推理预见未来 '+(M.chunk*M.command_dt).toFixed(1)+' 秒。控制器会把较大的动作拆成多条指令，逐步接近目标。',
+          'One prediction covers '+(M.chunk*M.command_dt).toFixed(1)+' seconds. The controller can split a large change across several commands to approach a waypoint.');
+      }
+      description.textContent=note;
+    }
+    stopCycle=()=>{
+      clearInterval(timer);
+      timer=null;
+      play.textContent=say('播放循环','Play loop');
+      play.setAttribute('aria-pressed','false');
+      description.setAttribute('aria-live','polite');
+    };
+    function seek(at){
+      stopCycle();
+      phase=at;
+      renderCycle();
+    }
+    function advance(){
+      phase=(phase+1)%(replan+1);
+      renderCycle();
+    }
+    play.addEventListener('click',()=>{
+      if(timer!==null){stopCycle();return;}
+      description.setAttribute('aria-live','off');
+      play.textContent=say('暂停循环','Pause loop');
+      play.setAttribute('aria-pressed','true');
+      if(phase===replan) advance();
+      timer=setInterval(advance,400);
+    });
+    $('#cycle-step').addEventListener('click',()=>{stopCycle();advance();});
+    $('#cycle-reset').addEventListener('click',()=>seek(0));
+    if('IntersectionObserver' in window) new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting) stopCycle();
+    }).observe(cycle);
+    renderCycle();
   }
-  function advanceCycle(){cyclePhase++;if(cyclePhase>23){cyclePhase=0;cycleNumber++;}renderCycle();}
-  function stopCycle(){clearInterval(cycleTimer);cycleTimer=null;if($('#cycle-play')){$('#cycle-play').textContent=say('播放循环','Play loop');$('#cycle-play').setAttribute('aria-pressed','false');}}
-  if($('#cycle-stages')){$('#cycle-stages').innerHTML=cycleLabels.map((label,i)=>`<div><b>${String(i+1).padStart(2,'0')}</b><span>${label}</span></div>`).join('');$('#flow-ticks').innerHTML='<span></span>'.repeat(10);$('#command-slots').innerHTML='<span aria-hidden="true"></span>'.repeat(32);$('#cycle-play').addEventListener('click',()=>{if(cycleTimer)stopCycle();else{cycleTimer=setInterval(()=>{if(!document.hidden && cycleVisible)advanceCycle();},380);$('#cycle-play').textContent=say('暂停循环','Pause loop');$('#cycle-play').setAttribute('aria-pressed','true');}});$('#cycle-step').addEventListener('click',()=>{stopCycle();advanceCycle();});$('#cycle-reset').addEventListener('click',()=>{stopCycle();cyclePhase=0;cycleNumber=0;renderCycle();});if('IntersectionObserver' in window)new IntersectionObserver(entries=>{cycleVisible=entries[0].isIntersecting;},{threshold:.1}).observe($('#cycle-stages'));renderCycle();}
   document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseDemo();$('#foresight-video')?.pause();stopScan();stopCycle();}});motion.addEventListener('change',()=>{if(motion.matches){pauseDemo();stopScan();stopCycle();$$('.reveal').forEach(el=>el.classList.add('visible'));}});
 
   // Reviewed held-out evidence uses its own player and never inherits the simulation source.

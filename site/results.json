@@ -289,7 +289,6 @@
       256
     ],
     "chunk": 32,
-    "execute": 10,
     "flow_steps": 10,
     "command_dt": 0.05,
     "container_dim": 32,
@@ -297,6 +296,35 @@
     "expert_layers": 18,
     "expert_width": 1024,
     "expert_heads": 8
+  },
+  "so101_control": {
+    "checkpoint_step": 12000,
+    "native_action_dim": 12,
+    "control_hz": 20,
+    "ticks_per_plan": 16,
+    "replanning": "synchronous",
+    "first_plan": {
+      "command_ticks_at_waypoint": [
+        8,
+        10,
+        13,
+        16
+      ]
+    },
+    "run_summary": {
+      "complete_plans": 80,
+      "commands_sent": 1280,
+      "waypoints_reached_by_command": 719,
+      "waypoint_range": [
+        2,
+        16
+      ],
+      "median_waypoints": 8,
+      "median_execution_s": 0.800224,
+      "median_inference_s": 0.529626,
+      "median_request_interval_s": 1.423576,
+      "request_intervals": 79
+    }
   },
   "videos": [
     {
@@ -330,7 +358,7 @@
       },
       "autonomous": null,
       "chunk": 32,
-      "execute": 10,
+      "execute": null,
       "protocol_verified": false,
       "source_speed": null,
       "chapters": [],
@@ -418,8 +446,8 @@
         "en": "Manually inspected review points, not exact first-completion timestamps."
       },
       "protocol_note": {
-        "zh": "所示仿真视频由负责人确认为自主执行。视频文件未裁剪或重编码；播放器可选择 1× / 2× / 4×。原始素材倍速、检查点与回合标识尚待补齐。H32 / EXEC10 是策略默认配置，尚未与该视频的准确权重绑定。章节为人工复查点，不代表阶段精确首次完成时刻。",
-        "en": "The owner identifies the simulation clip as autonomous execution. The video file is neither cropped nor re-encoded; the player offers 1× / 2× / 4× speed. Original source speed, checkpoint, and episode identity remain unrecorded. H32 / EXEC10 is the policy default, not an exact checkpoint binding. Chapters are inspected review points, not exact first-completion times."
+        "zh": "所示仿真视频由负责人确认为自主执行。视频文件未裁剪或重编码；播放器可选择 1× / 2× / 4×。原始素材倍速、检查点与回合标识尚待补齐。这项仿真的默认配置为 H32 / EXEC10，尚未与该视频的准确权重绑定。章节为人工复查点，不代表阶段精确首次完成时刻。",
+        "en": "The owner identifies the simulation clip as autonomous execution. The video file is neither cropped nor re-encoded; the player offers 1× / 2× / 4× speed. Original source speed, checkpoint, and episode identity remain unrecorded. H32 / EXEC10 is the default for this simulation. The exact checkpoint for this video remains unverified. Chapters are inspected review points, not exact first-completion times."
       }
     },
     {

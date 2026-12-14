@@ -3,8 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0a">
 <title>WFAN0 技术报告 · 从视觉子目标到逐动作预见</title>
 <meta name="description" content="WFAN0 让 32 步动作分别读取三个时距的视觉预测。交互查看真机留出示范、去噪轨迹与仿真结果。">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="../assets/technical.css">
-<script src="../assets/report-data.js?v=z5-v2" defer></script><script src="../assets/app.js?v=z5-v2" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="../assets/technical.css?v=so101-control-1">
+<script src="../assets/report-data.js?v=so101-control-1" defer></script><script src="../assets/app.js?v=so101-control-1" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
 <link rel="stylesheet" href="../assets/field-report.css?v=protocol-1">
 <script src="../assets/field-report.js?v=protocol-1" defer></script>
 </head><body class="field-report">
@@ -79,7 +79,7 @@
   <p>WFAN0 进一步把时间放在<strong>预测和读取两端</strong>。预测时，用同一幅当前特征图分别推演 0.4、0.8、1.6 秒后的场景。读取时，第 8 个动作在 0.4 秒结束，但它仍然可以访问 1.6 秒后的特征。这让近期控制有机会参考远期目标，同时保留中途变化的空间信息。</p><p>这种设计也让两个变量可以分开检验。我们可以保留 32 个动作和相同的记忆长度，只替换某一个时距的预测，观察哪些动作受影响。也可以保留全部预测，只改变动作读取目标的方式。由此能分别检验“预测哪些时刻”和“怎样使用预测”这两个设计。</p>
  <p class="source-note">上图对照的是论文架构与本项目实现。尚未在相同数据和硬件上重训、评测 LaWAM。 <a href="technical-notes.html#positioning">方法与来源 ↗</a></p>
 </article>
-<div class="shell-stage editorial-features reveal"><article><span class="feature-symbol">P<sub>τ</sub></span><h3>共享当前，预测三个未来</h3><p>从同一份 DINO 特征出发，时间条件 Bridge 生成潜动作，再由冻结的 LAM 解码器得到 0.4、0.8、1.6 秒的预测表示。</p></article><article><span class="feature-symbol">g<sub>i</sub></span><h3>每步动作，都有时间目标</h3><p>32 个查询联合读取全部 384 个动态 token；语义、历史和动作结束时刻决定如何读取，再经逐层门控进入动作专家。</p></article><article><span class="feature-symbol">KV</span><h3>一次构建，十轮复用</h3><p>条件不依赖含噪动作。逐层条件 KV 与时间目标在一次规划内复用，10 次流积分后执行动作前缀，再观察、再规划。</p></article></div>
+<div class="shell-stage editorial-features reveal"><article><span class="feature-symbol">P<sub>τ</sub></span><h3>共享当前，预测三个未来</h3><p>从同一份 DINO 特征出发，时间条件 Bridge 生成潜动作，再由冻结的 LAM 解码器得到 0.4、0.8、1.6 秒的预测表示。</p></article><article><span class="feature-symbol">g<sub>i</sub></span><h3>每步动作，都有时间目标</h3><p>32 个查询联合读取全部 384 个动态 token；语义、历史和动作结束时刻决定如何读取，再经逐层门控进入动作专家。</p></article><article><span class="feature-symbol">KV</span><h3>一次构建，十轮复用</h3><p>10 次流积分复用同一组条件 KV 和时间目标，生成整段动作。SO-101 每下发 16 条控制指令，就用新观测重新规划。</p></article></div>
 <div class="shell-prose embodiment-route reveal"><span class="eyebrow">统一控制接口</span><div class="route-chain"><div><strong>9</strong><span>本体中训练</span></div><span class="route-line" aria-hidden="true"></span><div><strong>32-D</strong><span>有效轴掩码</span></div><span class="route-line" aria-hidden="true"></span><div><strong>14 / 12</strong><span>ALOHA / SO-101</span></div></div><span data-real-status></span><details class="boundary"><summary>方法来源与贡献边界</summary><p>VLM 由 π0.5 初始化；视觉子目标借鉴 LaWAM。本项目在当前配方下冻结 LAM 解码器。这里重点验证的是多时间尺度读取与逐动作时间条件化。32-D 接口支持本体对齐，不自动证明留出本体泛化；SO-101 自主执行成绩仍待评测。 <a href="technical-notes.html#positioning">阅读技术定位</a></p></details></div>
 </section>
 
@@ -114,7 +114,7 @@
 <g class="arch-node node-h " data-node="h" role="button" tabindex="0" aria-label="历史 Transformer"><rect x="290" y="484" width="215" height="83" rx="8"/><text class="node-title" x="307" y="513">历史 Transformer</text><text class="node-sub" x="307" y="537">1 layer · 4 heads</text></g>
 <g class="arch-node node-h " data-node="h" role="button" tabindex="0" aria-label="H · 历史"><rect x="540" y="484" width="150" height="83" rx="8"/><text class="node-title" x="557" y="513">H · 历史</text><text class="node-sub" x="557" y="537">8 × 1024</text></g>
 <g class="arch-node node-bridge " data-node="bridge" role="button" tabindex="0" aria-label="FutureGoalPool"><rect x="762" y="492" width="190" height="92" rx="8"/><text class="node-title" x="779" y="521">FutureGoalPool</text><text class="node-sub" x="779" y="545">tᵢ = 0.05i · i = 1…32</text><text class="node-meta" x="779" y="567">128-wide · 4 heads</text></g>
-<g class="arch-node node-act" data-node="act" role="button" tabindex="0" aria-label="Flow 动作专家"><rect x="1020" y="70" width="276" height="514" rx="8"/><text class="node-title" x="1040" y="101">三流动作专家</text><text class="node-sub" x="1040" y="126">18 blocks · 1024 · 8 heads</text><rect class="expert-chip" x="1040" y="145" width="236" height="43" rx="4"/><text class="expert-label" x="1158" y="172">S ↔ D ↔ H</text><text class="node-meta" x="1040" y="214">条件不读取含噪动作 A</text><text class="node-sub" x="1040" y="242">S / D / H → Aᵤ</text><path class="internal-path" d="M1158 255V286"/><rect class="expert-chip" x="1040" y="286" width="236" height="62" rx="4"/><text class="expert-label" x="1158" y="311">每次规划缓存一次</text><text class="expert-label small" x="1158" y="333">KV + time-indexed goals</text><path class="internal-path" d="M1158 353V378"/><text class="node-title" x="1040" y="403">Euler Flow Matching</text><text class="node-sub" x="1040" y="430">10 次积分 · 更新含噪动作</text><text class="node-meta" x="1040" y="462">cℓ,i = c + tanh(γℓ) · gᵢ</text><rect class="output-chip" x="1040" y="487" width="236" height="73" rx="4"/><text class="output-label" x="1158" y="517">生成 32 步动作</text><text class="output-label small" x="1158" y="543">默认执行 10 步 → 新观测</text></g>
+<g class="arch-node node-act" data-node="act" role="button" tabindex="0" aria-label="Flow 动作专家"><rect x="1020" y="70" width="276" height="514" rx="8"/><text class="node-title" x="1040" y="101">三流动作专家</text><text class="node-sub" x="1040" y="126">18 blocks · 1024 · 8 heads</text><rect class="expert-chip" x="1040" y="145" width="236" height="43" rx="4"/><text class="expert-label" x="1158" y="172">S ↔ D ↔ H</text><text class="node-meta" x="1040" y="214">条件不读取含噪动作 A</text><text class="node-sub" x="1040" y="242">S / D / H → Aᵤ</text><path class="internal-path" d="M1158 255V286"/><rect class="expert-chip" x="1040" y="286" width="236" height="62" rx="4"/><text class="expert-label" x="1158" y="311">每次规划缓存一次</text><text class="expert-label small" x="1158" y="333">KV + time-indexed goals</text><path class="internal-path" d="M1158 353V378"/><text class="node-title" x="1040" y="403">Euler Flow Matching</text><text class="node-sub" x="1040" y="430">10 次积分 · 更新含噪动作</text><text class="node-meta" x="1040" y="462">cℓ,i = c + tanh(γℓ) · gᵢ</text><rect class="output-chip" x="1040" y="487" width="236" height="73" rx="4"/><text class="output-label" x="1158" y="517">生成 32 步动作</text><text class="output-label small" x="1158" y="543">SO-101 · 16 周期后重规划</text></g>
 <g class="train-only" hidden><rect class="training-region" x="12" y="630" width="1296" height="196" rx="10"/><text class="training-heading" x="30" y="659">仅训练阶段可见的监督信号</text>
 <path class="teacher-path" d="M250 726H288M505 726H535M725 726H758" marker-end="url(#arrow-purple)"/>
 <g class="teacher-node"><rect x="28" y="684" width="222" height="102" rx="6"/><text class="node-title" x="44" y="713">真实未来帧</text><text class="node-sub" x="44" y="740">o<tspan baseline-shift="sub" font-size="70%">t+τ</tspan> · τ = 0.4 / 0.8 / 1.6</text><text class="node-meta" x="44" y="766">只用于训练监督</text></g>
@@ -150,10 +150,51 @@
 <div class="shell-stage query-lab reveal"><div class="lab-toolbar"><span class="eyebrow">FUTURE GOAL POOL</span><div class="query-readout"><span id="query-index"></span><strong id="query-time"></strong></div><button type="button" class="quiet-button" id="query-auto" aria-pressed="false">自动扫描</button></div><div class="query-scroll" tabindex="0" aria-label="动作查询图，可横向滚动"><svg id="query-svg" viewBox="0 0 1100 430" role="img" aria-label="32 步动作查询与三个未来特征网格"></svg></div><p class="query-scroll-hint">左右滑动查看三个时间尺度与完整动作窗口。</p><label class="query-slider-label" for="action-query">选择动作序号<span>i ∈ [1, 32] · tᵢ = 0.05i s</span></label><input type="range" id="action-query" min="1" max="32" value="8" step="1"><div class="query-formula-row"><div class="formula">qᵢ = Q(RMSNorm(S̄<sub>task</sub> + H̄ + PE(tᵢ)))</div><div class="formula">c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · gᵢ</div></div><p class="technical-caption">128 维 / 4 头池化 → 1024 维目标；每层门控从零初始化。查询同时读取全部 384 个 token，不按预测时刻做硬编码分段插值。</p></div>
 <article class="shell-prose essay reveal">
   <h3>物理时间与去噪时间各自负责什么？</h3>
-  <p>物理时间决定指令在未来什么时候执行。Flow Matching 还有一条独立的时间轴，描述动作块如何从随机噪声逐渐变成关节指令。一次去噪更新会同时调整 32 个动作位置。在 18 层动作专家中，每一层都有自己的可学习门控，用于调节时间目标对更新的影响。</p>
-  <p>同一次规划里，观测没有变化，32 个目标也不依赖正在变化的噪声。条件分支可以提前完成计算，把键、值和动作目标留给后续积分步骤复用。重新观测后再刷新这份缓存。下图用执行前 10 步的控制配置演示这个循环。</p>
+  <p>物理时间标记每个动作在预测序列中的目标时刻。Flow Matching 还有一条独立的时间轴，描述动作块如何从随机噪声逐渐变成关节指令。一次去噪更新会同时调整 32 个动作位置。在 18 层动作专家中，每一层都有自己的可学习门控，用于调节时间目标对更新的影响。</p>
+  <p>同一次规划里，观测没有变化，32 个目标也不依赖正在变化的噪声。条件分支可以提前完成计算，把键、值和动作目标留给后续积分步骤复用。重新观测后再刷新这份缓存。下面用 SO-101 的首轮真机记录展示这个过程。</p>
+  <p>双臂 SO-101 每轮预测 32 个目标，名义上覆盖未来 1.6 秒。控制器以 20 Hz 发送指令，16 个控制周期名义上用时 0.8 秒，然后重新观测。较大的关节变化需要分多次下发。首轮中，前 8 条指令都用于接近第一个目标，接下来的三个目标分别用了 2、3、3 条指令。</p>
 </article>
-<div class="shell-stage cycle-lab reveal"><div class="lab-toolbar"><div><span class="eyebrow">RECEDING-HORIZON CONTROL</span><h3>32 步生成，10 步执行，10 次积分。</h3></div><div class="button-group"><button type="button" class="quiet-button" id="cycle-play" aria-pressed="false">播放循环</button><button type="button" class="quiet-button" id="cycle-step">单步</button><button type="button" class="quiet-button" id="cycle-reset">重置</button></div></div><div class="cycle-stages" id="cycle-stages"></div><div class="cycle-workbench"><div class="cache-panel"><span class="eyebrow">CONDITION CACHE</span><div id="cache-status" class="cache-status"></div><div class="flow-ticks" id="flow-ticks"></div><div class="cycle-numbers"><span id="flow-count"></span><span id="cache-count"></span></div></div><div class="command-panel"><div class="command-heading"><span id="cycle-time" class="mono"></span><span class="badge">H32 / EXEC10</span></div><div class="command-slots" id="command-slots"></div><div class="slot-legend"><span><i class="executed-dot"></i>本轮执行前缀</span><span><i></i>待重规划部分</span></div><p id="cycle-description" aria-live="polite"></p></div></div><p class="technical-caption">动画节奏仅作机制示意。0.05 秒为配置的动作间隔；10 步名义覆盖 0.5 秒，不代表实测规划延迟或实际控制频率。</p></div>
+<section class="shell-stage cycle-lab reveal" id="control-cycle" aria-labelledby="cycle-title">
+  <div class="lab-toolbar">
+    <div>
+      <span class="eyebrow">SO-101 · 12K &nbsp; / &nbsp; 真机滚动控制</span>
+      <h3 id="cycle-title">32 步动作预见，10 次流匹配积分，16 个控制周期后重规划</h3>
+    </div>
+    <div class="button-group">
+      <button type="button" class="quiet-button" id="cycle-play" aria-pressed="false">播放循环</button>
+      <button type="button" class="quiet-button" id="cycle-step">单步</button>
+      <button type="button" class="quiet-button" id="cycle-reset">重置</button>
+    </div>
+  </div>
+  <div class="cycle-stages" id="cycle-stages" role="group" aria-label="跳转到控制阶段"></div>
+  <div class="cycle-workbench">
+    <div class="cache-panel">
+      <div class="cycle-row"><span>整段动作去噪</span><b id="flow-count"></b></div>
+      <div class="flow-ticks" id="flow-ticks" aria-hidden="true"></div>
+      <p id="cache-status"></p>
+      <span id="cache-count"></span>
+    </div>
+    <div class="command-panel">
+      <div class="cycle-row"><span>指令已达到的预测目标</span><b id="waypoint-count"></b></div>
+      <div class="command-slots" id="command-slots" aria-hidden="true"></div>
+      <div class="cycle-row"><span>第 1 轮下发的控制指令</span><b id="tick-count"></b></div>
+      <div class="tick-groups" id="tick-groups" role="group" aria-label="选择一条指令查看目标进度"></div>
+    </div>
+  </div>
+  <p id="cycle-description" aria-live="polite" aria-atomic="true"></p>
+  <div class="cycle-observations">
+    <div class="cycle-summary">
+      <span class="eyebrow">一次真机运行 &nbsp; / &nbsp; <span id="cycle-rounds"></span></span>
+      <p id="cycle-sample"></p>
+    </div>
+    <dl>
+      <div><dt>每轮推进的目标数</dt><dd id="cycle-median-waypoints"></dd></div>
+      <div><dt>控制段耗时</dt><dd id="cycle-median-execution"></dd></div>
+      <div><dt>相邻推理请求间隔</dt><dd id="cycle-median-period"></dd></div>
+    </dl>
+  </div>
+  <p class="technical-caption">动画为慢速示意，指令顺序取自首轮日志。进度按下发的指令值计算，机械臂是否到位需另看传感器反馈。三项读数均为中位数。 <a href="technical-notes.html#deployment">查看控制与计时口径 ↗</a></p>
+</section>
 <div id="mechanism-evidence" class="shell-stage mechanism-evidence reveal" data-mechanism-evidence></div>
 </section>
 
