@@ -30,8 +30,10 @@
   const tokens=model.tokens.reduce((a,b)=>a+b,0);
   const grid=Math.max(...model.grids), full=grid*grid*horizons.length;
   const gain=fmt(dense.at(-1).reduction.estimate,2)+'%';
-  put('#stat-readout',horizons.length+' → '+model.chunk);
-  put('#stat-memory','−'+fmt(100*(1-tokens/full),0)+'%');
+  put('#stat-horizons',horizons.join(' / ')+' s');
+  put('#stat-memory',tokens+' tokens');
+  put('#stat-saving','−'+fmt(100*(1-tokens/full),0)+'% '+t('相比','vs.')+' '+horizons.length+' × '+grid+'²');
+  put('#stat-readout',model.chunk+t(' 步',' steps'));
   put('#stat-reduction','−'+gain);
   put('[data-far-gain]',gain);
   put('#stat-libero',data.libero.success_percent+'%');
@@ -49,6 +51,11 @@
   put('[data-study="quiet-copy"]',quiet(far.current_mse.estimate,hot.copy_mse));
   put('[data-study="quiet-prediction"]',quiet(far.causal_mse.estimate,hot.prediction_mse));
 
+  const pilot=study.so101_pilot;
+  const handoverDrop=fmt(100*(1-pilot.wfan.handover_p50/pilot.pi05.handover_p50),1)+'%';
+  put('#stat-handover','−'+handoverDrop);
+  put('[data-handover-gap]',handoverDrop);
+  put('[data-inference-gap]',fmt(pilot.wfan.inference_ms-pilot.pi05.inference_ms,0));
   const measures=[
     ['handover_p50',t('跨轮首目标差 P50','Target change, P50'),4,''],
     ['handover_p95',t('跨轮首目标差 P95','Target change, P95'),4,''],
@@ -56,9 +63,20 @@
     ['frame_age_ms',t('取像至首次下发 P50','Frame to first command, P50'),0,' ms'],
     ['request_interval_s',t('相邻请求间隔 P50','Request interval, P50'),3,' s']
   ];
-  $('#pilot-metrics').innerHTML=measures.map(([key,label,k,unit])=>{
-    const val=model=>fmt(study.so101_pilot[model][key],k)+unit;
-    return `<tr><th scope="row">${label}</th><td>${val('wfan')}</td><td>${val('pi05')}</td></tr>`;
+  const pilotSeries=[['wfan','WFAN0'],['pi05','π₀.₅']];
+  const targetMax=Math.max(...pilotSeries.flatMap(([key])=>[pilot[key].handover_p50,pilot[key].handover_p95]));
+  const inferenceMax=Math.max(...pilotSeries.map(([key])=>pilot[key].inference_ms));
+  const pilotValue=([key,,k,unit],name)=>fmt(pilot[name][key],k)+unit;
+  $('#pilot-metrics').innerHTML=measures.map(row=>
+    `<tr><th scope="row">${row[1]}</th>${pilotSeries.map(([name])=>`<td>${pilotValue(row,name)}</td>`).join('')}</tr>`
+  ).join('');
+  $('#pilot-chart').innerHTML=measures.slice(0,3).map(row=>{
+    const [key,label]=row;
+    const max=key==='inference_ms'?inferenceMax:targetMax;
+    return `<div class="pilot-measure" data-metric="${key}"><div class="pilot-name">${label}</div>
+      ${pilotSeries.map(([name,title])=>`<div class="pilot-value ${name}"><span>${title}</span>
+        <i aria-hidden="true"><b style="width:${100*pilot[name][key]/max}%"></b></i>
+        <strong>${pilotValue(row,name)}</strong></div>`).join('')}</div>`;
   }).join('');
 
   const mse=study.libero_intervention.mse;
@@ -92,6 +110,8 @@
 
   const families=study.robospa.rows;
   const diff=(row,i)=>row.wfan[i]-row.pi05[i];
+  const l3=study.robospa.level_order.indexOf('L3');
+  put('#stat-families',families.filter(row=>diff(row,l3)>0).length+' / '+families.length);
   const signed=(n,k=0)=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),k);
   const levelCell=(row,i)=>{
     const level=study.robospa.level_order[i], delta=diff(row,i);
@@ -116,6 +136,14 @@
   const showcase = $('#showcase');
   if (showcase) {
     const link = showcase.querySelector('.showcase-media a');
+    const film = $('#showcase-film');
+    const drawer = showcase.closest('details');
+    drawer.addEventListener('toggle',()=>{ if(!drawer.open)film.pause(); });
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden)film.pause(); });
+    document.addEventListener('play',e=>{
+      if(e.target===film)$('#heat-video')?.pause();
+      else if(e.target instanceof HTMLVideoElement)film.pause();
+    },true);
     const img = link.querySelector('img');
     const caption = showcase.querySelector('figcaption p');
     const open = showcase.querySelector('.showcase-open');
@@ -140,6 +168,18 @@
       ],
     };
     group('plate','01-spatial-gain',key=>{
+      const isFilm=key==='film';
+      link.hidden=isFilm;
+      film.hidden=!isFilm;
+      if(isFilm){
+        if(!film.poster)film.poster=new URL('01-spatial-gain.jpg',gallery);
+        caption.textContent=t('短片依次展示空间误差、逐窗核验、后验参照和分时记忆。选择上方图板可查看各项的统计口径和高清原图。',
+          'The film combines the four plates with Chinese captions. Select a plate for its English interpretation and full-resolution figure.');
+        open.href=film.src;
+        open.textContent=t('打开合成短片 ↗','Open film ↗');
+        return;
+      }
+      film.pause();
       const [alt,description] = descriptions[key];
       caption.textContent = description;
       img.src = new URL(key+'.jpg',gallery);

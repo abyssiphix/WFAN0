@@ -30,18 +30,56 @@
   languageLinks();window.addEventListener('hashchange',languageLinks);
   let progressFrame=0;
   const header=$('.site-header');
+  const chaptersInNav=$$('.site-header nav a').map(link=>({link,section:document.getElementById(link.hash.slice(1))}));
   const updateHeader=()=>{
     if(!header?.getBoundingClientRect)return;
     const edge=header.getBoundingClientRect().bottom;
-    const paper=$$('.paper').some(el=>{const r=el.getBoundingClientRect();return r.top<=edge && r.bottom>edge;});
+    const paper=$$('.paper, .notes-article, .method-appendix').some(el=>{const r=el.getBoundingClientRect();return r.top<=edge && r.bottom>edge;});
     header.classList.toggle('is-on-paper',paper);
+    const readingLine=Math.max(edge+60,innerHeight*.23);
+    chaptersInNav.forEach(({link,section})=>{
+      const box=section?.getBoundingClientRect();
+      link.classList.toggle('active',!!box&&box.top<=readingLine&&box.bottom>readingLine);
+    });
   };
   const progress=()=>{progressFrame=0;updateHeader();const el=$('#reading-progress');if(!el)return;const full=document.documentElement.scrollHeight-innerHeight;el.style.width=`${full>0?clamp(scrollY/full*100,0,100):0}%`;};
   window.addEventListener('scroll',()=>{if(!progressFrame)progressFrame=requestAnimationFrame(progress);},{passive:true});window.addEventListener('resize',progress);progress();
-  if ('IntersectionObserver' in window) {
-    const nav=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)$$('.site-header nav a').forEach(link=>link.classList.toggle('active',link.hash==='#'+entry.target.id));}),{rootMargin:'-15% 0px -65% 0px'});
-    $$('main > section[id]').forEach(el=>nav.observe(el));
-    if(!motion.matches){document.documentElement.classList.add('reveal-ready');const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');reveal.unobserve(entry.target);}}),{threshold:.04});$$('.reveal').forEach(el=>reveal.observe(el));}
+  const sectionsToReveal=$$('.reveal');
+  let reveal;
+  function showAnchor(event){
+    const target=document.getElementById(location.hash.slice(1));
+    for(let parent=target?.parentElement;parent;parent=parent.parentElement){
+      if(parent.matches('details'))parent.open=true;
+    }
+    // The hash can change before a smooth scroll reaches the destination.
+    // Reveal the route and both viewports in one pass, including tall siblings.
+    const top=target?.getBoundingClientRect().top||0;
+    const limit=innerHeight+Math.max(0,top);
+    const ready=sectionsToReveal.filter(el=>el===target||el.contains(target)||el.getBoundingClientRect().top<=limit);
+    ready.forEach(el=>{
+      el.classList.add('visible','reveal-now');
+      reveal?.unobserve(el);
+    });
+    // Avoid scrolling past entire chapters when following a distant reference.
+    if(event?.type==='hashchange' && Math.abs(top)>2*innerHeight){
+      target.scrollIntoView({behavior:'instant',block:'start'});
+    }
+  }
+  showAnchor();
+  window.addEventListener('hashchange',showAnchor);
+  window.addEventListener('pageshow',()=>{
+    showAnchor();
+    document.documentElement.classList.add('anchors-ready');
+  });
+  if ('IntersectionObserver' in window && !motion.matches) {
+    reveal=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        reveal.unobserve(entry.target);
+      }
+    },{threshold:0,rootMargin:'0px 0px -24px 0px'});
+    sectionsToReveal.forEach(el=>{if(!el.classList.contains('visible'))reveal.observe(el);});
+    document.documentElement.classList.add('reveal-ready');
   }
   document.addEventListener('keydown',event=>{
     const list=event.target.closest('[role="tablist"]');if(!list || !['ArrowRight','ArrowLeft','Home','End'].includes(event.key))return;
@@ -59,9 +97,13 @@
   $$('[data-real-status]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)} <span class="technical-caption">SO-101 · ${esc(D.research_status.hardware)}</span>`;});
   if(metricStrip){const rows=[[M.horizons.length,say('预测时间尺度','Prediction horizons'),M.horizons.join(' · ')+' s'],[M.tokens.reduce((a,b)=>a+b,0),say('时空动态条件 Token','Spatiotemporal D tokens'),M.tokens.join(' + ')],[M.chunk,say('动作时间对齐目标','Time-indexed action goals'),say(`${1/M.command_dt} Hz 网格 · 覆盖 ${M.chunk*M.command_dt}s`,`${1/M.command_dt} Hz grid · ${M.chunk*M.command_dt}s window`)],[`${M.container_dim}-D`,say('统一多本体控制容器','Unified control container'),say(`${M.embodiments} 本体 → ALOHA / SO-101`,`${M.embodiments} contracts → ALOHA / SO-101`)]];metricStrip.innerHTML=rows.map(r=>`<div><strong>${esc(r[0])}</strong><p>${esc(r[1])}</p><small>${esc(r[2])}</small></div>`).join('');}
 
-  // Real-robot media and metrics share one task registry. Missing media stays in its own lane.
+  // Preserve all tasks in the research plan. Only playable views belong in the player.
   const realTasks=D.realRobot?.tasks || [];
-  const fallbackVideo=D.videos.find(v=>v.id==='latent_five_bowls' && v.src);
+  const hasSource=src=>typeof src==='string' && src.trim().length>0;
+  const taskViews=task=>['wfan','pi05'].filter(key=>hasSource(task[key]?.videoSrc));
+  const replayTasks=realTasks.filter(task=>taskViews(task).length);
+  const replayVideos=D.videos.filter(v=>v.enabled && v.placement!=='cover' && hasSource(v.src));
+  const fallbackVideo=replayVideos.find(v=>v.id==='latent_five_bowls') || replayVideos[0];
   const stage=$('#video-stage');
   let activeTask=null,activeVideo=null,viewMode='compare',speed=1,muted=true,playing=false,playEpoch=0,videoVisible=true,timeline=0;
   const clock=t=>`${String(Math.floor((Number.isFinite(t)?t:0)/60)).padStart(2,'0')}:${String(Math.floor((Number.isFinite(t)?t:0)%60)).padStart(2,'0')}`;
@@ -112,13 +154,9 @@
     let index=-1;chapters().forEach((c,i)=>{if(time>=c.time-.06)index=i;});
     $$('[data-chapter]').forEach(b=>{b.disabled=!available;b.setAttribute('aria-pressed',String(Number(b.dataset.chapter)===index));});
   }
-  function placeholder(task,key,failed=false){
-    const model=key==='wfan'?'WFAN0 (Ours)':'π₀.₅';
-    return `<div class="model-placeholder"><span class="eyebrow">${esc(model)}</span><h3>${esc(task.title)}</h3><p>${failed?say('视频暂不可用','Video unavailable'):say('实测视频待导出','Video pending')}</p><small>${say('SO-101 · 自主执行','SO-101 · Autonomous execution')}</small>${fallbackVideo?`<button type="button" class="quiet-button" data-fallback>${say('观看已就绪的仿真预见 ↗','Watch available simulation ↗')}</button>`:''}</div>`;
-  }
   function pane(task,key){
     const model=task[key],ours=key==='wfan',name=ours?'WFAN0 (Ours)':'π₀.₅';
-    return `<article class="model-panel ${ours?'ours':'baseline'}" data-model-panel="${key}"><div class="model-panel-heading"><div><strong>${name}</strong><small>${esc(model.config || (ours?'SO-101 · 32-D · H32':say('匹配数据与训练预算','Matched Data & Budget')))}</small></div><span class="model-summary">${esc(model.summary)}</span></div><div class="model-media">${model.videoSrc?`<video data-model="${key}" ${ours?'id="demo-video"':''} muted playsinline preload="metadata" aria-label="${esc(task.title)} · ${name}"${model.poster?` poster="${esc(asset(model.poster))}"`:''} src="${esc(asset(model.videoSrc))}"></video>`:placeholder(task,key)}</div></article>`;
+    return `<article class="model-panel ${ours?'ours':'baseline'}" data-model-panel="${key}"><div class="model-panel-heading"><div><strong>${name}</strong><small>${esc(model.config || (ours?'SO-101 · 32-D · H32':say('匹配数据与训练预算','Matched Data & Budget')))}</small></div><span class="model-summary">${esc(model.summary)}</span></div><div class="model-media"><video data-model="${key}" ${ours?'id="demo-video"':''} muted playsinline preload="metadata" aria-label="${esc(task.title)} · ${name}"${model.poster?` poster="${esc(asset(model.poster))}"`:''} src="${esc(asset(model.videoSrc))}"></video></div></article>`;
   }
   function bindMedia(){
     allPlayers().forEach(v=>{
@@ -132,10 +170,15 @@
       });
       v.addEventListener('ended',()=>{if(readyPlayers().every(p=>p.ended))pauseDemo();});
       v.addEventListener('error',()=>{
+        if(!stage.contains(v))return;
         pauseDemo();v.dataset.failed='true';v.hidden=true;
-        if(activeTask)v.insertAdjacentHTML('afterend',placeholder(activeTask,v.dataset.model,true));
-        else v.insertAdjacentHTML('afterend',`<div class="model-placeholder"><h3>${say('视频暂不可用','Video unavailable')}</h3><p>${say('请检查视频文件路径。','Check the configured media path.')}</p></div>`);
-        updateTransport();
+        $('#video-view').hidden=true;
+        const remaining=allPlayers().find(item=>!item.dataset.failed);
+        if(remaining)return applyView(remaining.dataset.model);
+        $('#video-tabs [aria-selected="true"]')?.remove();
+        const next=$('#video-tabs [data-video]');
+        if(next)showTask(next.dataset.video);
+        else hideReplay();
       },{once:true});
     });
   }
@@ -143,22 +186,23 @@
     const time=now();pauseDemo();viewMode=mode;
     const grid=$('.comparison-grid',stage);if(grid)grid.dataset.view=mode;
     $$('[data-model-panel]',stage).forEach(p=>{p.hidden=mode!=='compare'&&p.dataset.modelPanel!==mode;});
-    $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
+    $$('#video-view [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
     seekDemo(time);updateTransport();
   }
   function showTask(id,{autoplay=false}={}){
     if(!stage)return;
-    const task=realTasks.find(t=>t.id===id),sim=!task?D.videos.find(v=>v.id===id&&v.enabled&&v.src):null;
+    const task=replayTasks.find(t=>t.id===id),sim=!task?replayVideos.find(v=>v.id===id):null;
     if(!task&&!sim)return;
     pauseDemo();allPlayers().forEach(v=>{v.removeAttribute('src');v.load();});
     activeTask=task||null;activeVideo=sim;viewMode='compare';timeline=0;if(sim?.lockSpeed)speed=1;
     stage.classList.toggle('is-comparison',Boolean(task));stage.classList.toggle('is-heldout',sim?.id==='step12000_heldout');
     stage.setAttribute('aria-labelledby','video-tab-'+id);
     $$('[data-video]').forEach(b=>{const selected=b.dataset.video===id;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;});
-    $('#video-view').hidden=!task;
+    const views=task?taskViews(task):[];
+    $('#video-view').hidden=views.length!==2;
     if(task){
-      stage.innerHTML=`<div class="comparison-grid" data-view="compare">${pane(task,'wfan')}${pane(task,'pi05')}</div>`;
-      $('#video-hud').innerHTML=`<span>SO-101 / ${say('匹配对照协议','MATCHED COMPARISON')}</span>${badge(task.status)}`;
+      stage.innerHTML=`<div class="comparison-grid">${views.map(key=>pane(task,key)).join('')}</div>`;
+      $('#video-hud').innerHTML=`<span>SO-101 / ${say('真机回放','ROBOT REPLAY')}</span>${badge(task.status)}`;
       $('#video-caption-title').textContent=text(task.title);$('#video-caption').textContent=text(task.challenge||task.challengeTag);
       $('#video-protocol').textContent=text(task.protocolNote);
       $('#video-chapter-note').textContent=say('自主执行评测 · 按任务核验','Autonomous evaluation · verified per task');
@@ -170,15 +214,18 @@
     }
     $('#video-chapters').innerHTML=chapters().map((c,i)=>`<button type="button" data-chapter="${i}" aria-pressed="false">${esc(c.label)} <span class="mono">${clock(c.time)}</span></button>`).join('');
     $$('[data-chapter]').forEach(b=>b.addEventListener('click',()=>seekDemo(chapters()[Number(b.dataset.chapter)].time)));
-    bindMedia();applyView('compare');
+    bindMedia();applyView(views.length===1?views[0]:'compare');
     if(autoplay&&!motion.matches){const start=()=>{if(videoVisible&&readyPlayers().length===players().length)playDemo();};allPlayers().forEach(v=>v.addEventListener('loadedmetadata',start,{once:true}));}
   }
+  function hideReplay(){
+    $('#demonstration').hidden=true;
+    $$('a[href="#demonstration"]').forEach(link=>{link.hidden=true;});
+  }
   if(stage){
-    const tabs=[...realTasks.filter(t=>t.wfan.videoSrc || t.pi05.videoSrc).map(t=>({id:t.id,label:t.short||t.title,status:t.status})),...D.videos.filter(v=>v.enabled&&v.src&&v.placement!=='cover').map(v=>({id:v.id,label:v.short||v.title,status:v.status}))];
+    const tabs=[...replayTasks,...replayVideos].map(t=>({id:t.id,label:t.short||t.title,status:t.status}));
     $('#video-tabs').innerHTML=tabs.map(t=>`<button type="button" role="tab" id="video-tab-${esc(t.id)}" data-video="${esc(t.id)}" aria-controls="video-stage" aria-selected="false"><span>${esc(t.label)}</span>${badge(t.status)}</button>`).join('');
     $$('[data-video]').forEach(b=>b.addEventListener('click',()=>showTask(b.dataset.video)));
-    stage.addEventListener('click',event=>{if(event.target.closest('[data-fallback]'))showTask(fallbackVideo.id,{autoplay:true});});
-    $$('[data-view]').forEach(b=>b.addEventListener('click',()=>applyView(b.dataset.view)));
+    $$('#video-view [data-view]').forEach(b=>b.addEventListener('click',()=>applyView(b.dataset.view)));
     $('#video-play').addEventListener('click',()=>playing?pauseDemo():playDemo());
     $('#video-replay').addEventListener('click',()=>{pauseDemo();seekDemo(0);playDemo();});
     $('#video-mute').addEventListener('click',()=>{muted=!muted;allPlayers().forEach(v=>v.muted=muted);updateTransport();});
@@ -187,7 +234,8 @@
     const frame=direction=>{const fps=activeTask?activeTask[leader()?.dataset.model]?.fps:activeVideo?.fps;if(!Number.isFinite(fps)||fps<=0)return;pauseDemo();seekDemo(now()+direction/fps);};
     $('#video-prev-frame').addEventListener('click',()=>frame(-1));$('#video-next-frame').addEventListener('click',()=>frame(1));
     if('IntersectionObserver' in window)new IntersectionObserver(entries=>{videoVisible=entries[0].isIntersecting;if(!videoVisible)pauseDemo();},{threshold:.1}).observe(stage);
-    showTask(fallbackVideo?.id||realTasks[0]?.id,{autoplay:true});
+    if(tabs.length)showTask(fallbackVideo?.id||tabs[0].id,{autoplay:true});
+    else hideReplay();
   }
   const realBoard=$('#real-robot-board');
   if(realBoard){
@@ -215,7 +263,7 @@
   if($('#architecture-svg')){
     $$('[data-node]').forEach(el=>{el.addEventListener('click',()=>inspectNode(el.dataset.node));el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectNode(el.dataset.node);}});});
     $$('[data-inspect]').forEach(el=>el.addEventListener('click',()=>inspectNode(el.dataset.inspect)));
-    $$('[data-arch-mode]').forEach(button=>button.addEventListener('click',()=>{const training=button.dataset.archMode==='training';$$('[data-arch-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));$$('.train-only').forEach(el=>{if(training)el.removeAttribute('hidden');else el.setAttribute('hidden','');});$('#architecture-svg').setAttribute('viewBox',training?'0 0 1320 842':'0 0 1320 625');$('#architecture-mode-note').textContent=training?say('真实未来仅作监督 · P → D 梯度阻断','Actual futures supervise training · P → D detached'):say('当前观测可用 · 未来帧不可见','Current observation available · future frames unseen');}));inspectNode('bridge');
+    $$('[data-arch-mode]').forEach(button=>button.addEventListener('click',()=>{const training=button.dataset.archMode==='training';$$('[data-arch-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));$$('.train-only').forEach(el=>{if(training)el.removeAttribute('hidden');else el.setAttribute('hidden','');});$('#architecture-svg').setAttribute('viewBox',training?'0 0 1320 868':'0 0 1320 625');$('#architecture-mode-note').textContent=training?say('真实未来仅作监督 · P → D 梯度阻断','Actual futures supervise training · P → D detached'):say('当前观测可用 · 未来帧不可见','Current observation available · future frames unseen');}));inspectNode('bridge');
   }
 
   // 384 geometric cells are memory-shape illustrations, never invented activations.
@@ -373,18 +421,42 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseDemo();$('#foresight-video')?.pause();stopScan();stopCycle();}});motion.addEventListener('change',()=>{if(motion.matches){pauseDemo();stopScan();stopCycle();$$('.reveal').forEach(el=>el.classList.add('visible'));}});
 
   // Keep playback controls outside the image so the bottom two panels remain visible.
-  function bindRecording(video,id,chapters=[],autoStart=false){
+  function bindRecording(video,id,chapters=[],autoStart=false,sourceSpeed=null){
     const toggle=$('#'+id+'-play'), range=$('#'+id+'-progress'), expand=$('#'+id+'-expand');
-    const timeLabel=t=>clock(t).slice(1);
+    const time=$('#'+id+'-time');
+    const timeLabel=t=>clock(t).replace(/^0/,'');
+    const recordingLabel=seconds=>{
+      const tenths=Math.round(seconds*sourceSpeed*10);
+      return say('实机 ','Robot ')+timeLabel(tenths/10)+'.'+tenths%10;
+    };
     const points=$('#'+id+'-points');
     if(points)points.innerHTML=chapters.map(c=>`<button type="button" data-replay-time="${c.time}" aria-controls="${video.id}"><span>${timeLabel(Math.round(c.time))}</span>${esc(c.label)}</button>`).join('');
     const marks=points?$$('button',points):[];
+    const showTime=seconds=>{
+      const label=timeLabel(seconds)+' / '+timeLabel(id==='pot'? Math.ceil(+range.max) : +range.max)
+        +(sourceSpeed?' · '+recordingLabel(seconds):'');
+      range.setAttribute('aria-valuetext',label);
+      time.textContent=label;
+    };
+    // At 2.5×, timeupdate alone can skip several source tenths between updates.
+    let clockFrame=null;
+    if(sourceSpeed && video.requestVideoFrameCallback){
+      const tick=(_,frame)=>{
+        clockFrame=null;
+        if(video.paused || video.ended)return;
+        showTime(frame.mediaTime);
+        clockFrame=video.requestVideoFrameCallback(tick);
+      };
+      video.addEventListener('play',()=>{if(clockFrame===null)clockFrame=video.requestVideoFrameCallback(tick);});
+      video.addEventListener('pause',()=>{
+        if(clockFrame!==null)video.cancelVideoFrameCallback(clockFrame);
+        clockFrame=null;
+      });
+    }
     const refresh=()=>{
       const seconds=video.currentTime;
       range.value=seconds;
-      const label=timeLabel(seconds)+' / '+timeLabel(id==='pot'? Math.ceil(+range.max) : +range.max);
-      range.setAttribute('aria-valuetext',label);
-      $('#'+id+'-time').textContent=label;
+      if(clockFrame===null||video.paused)showTime(seconds);
       toggle.textContent=video.paused?say('播放','Play'):say('暂停','Pause');
       marks.forEach((b,i)=>{
         const next=chapters[i+1]?.time??Infinity;
@@ -405,6 +477,7 @@
       refresh();
     };
     if(points)$$('[data-replay-time]').forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.replayTime)));
+    if(sourceSpeed)$$('[data-source-time]').forEach(a=>a.addEventListener('click',()=>jump(+a.dataset.sourceTime/sourceSpeed)));
     range.addEventListener('input',()=>jump(+range.value));
     toggle.addEventListener('click',flip);
     video.addEventListener('click',()=>{if(!video.controls)flip();});
@@ -438,7 +511,7 @@
   }
   const take=$('#foresight-video'), pot=$('#pot-video'), heat=$('#heat-video');
   const clip=D.videos.find(v=>v.placement==='cover');
-  const seekTake=take && clip && bindRecording(take,'take',clip.chapters,true);
+  const seekTake=take && clip && bindRecording(take,'take',clip.chapters,true,clip.source_speed);
   const seekHeat=heat && bindRecording(heat,'heat');
   if(seekTake && seekHeat){
     // Both edits use one frame clock, including the three wrist-camera inserts.
@@ -472,7 +545,11 @@
         $('#z5-frame-viewer').open=true;
       }
     };
-    $('#z5-keyframes').innerHTML=z5.reviewed_frames.map((f,i)=>`<button type="button" data-z5-frame="${i}" aria-pressed="${i===0}" aria-controls="z5-reviewed-image"><img src="${esc(asset(f.src))}" alt="" loading="lazy"><span><strong>${esc(f.label)}</strong><small>${f.time.toFixed(1)}s · Frame ${f.frame}</small></span><span class="z5-seek-label">${say('查看对照图','View still')}</span></button>`).join('');
+    $('#z5-keyframes').innerHTML=z5.reviewed_frames.map((f,i)=>`
+      <button type="button" data-z5-frame="${i}" aria-pressed="${i===0}" aria-controls="heat-video z5-frame-viewer">
+        <img src="${esc(asset(f.src))}" alt="" loading="lazy">
+        <span><strong>${esc(f.label)}</strong><small>${f.time.toFixed(1)}s <span>· ${say('帧','Frame')} ${f.frame}</span></small></span>
+      </button>`).join('');
     $$('[data-z5-frame]').forEach(b=>b.addEventListener('click',()=>selectFrame(Number(b.dataset.z5Frame))));
     selectFrame(Math.max(0,z5.reviewed_frames.findIndex(f=>f.src===z5.comparison.poster)),false);
   }
@@ -558,10 +635,22 @@
     return '<div class="measured-chart">'+badge('verified')+'<h4>'+say('已核验实测指标','Verified measurements')+'</h4><p class="metric-direction">'+(metrics.higher_better===false?say('数值越低，误差越小。颜色只表示点估计方向。','Lower values mean lower error. Colors indicate point-estimate direction only.'):say('数值越高，指标越好。','Higher values are better.'))+'</p>'+body+(extra?'<div class="measured-extras">'+extra+'</div>':'')+'<p class="metric-source">'+say('来源','Source')+': '+esc(metrics.source)+(metrics.notes?' · '+esc(metrics.notes):'')+'</p></div>';
   }
 
-  let selectedStudy=D.ablations[0]?.id,selectedLine=null;
+  function verifiedLine(study){
+    return study.lines.find(line=>line.status==='verified' && validMetrics(line.metrics,line.variant_override||study.variants));
+  }
+  let selectedStudy=(D.ablations.find(verifiedLine)||D.ablations[0])?.id,selectedLine=null;
   function renderAblation(){
-    const panel=$('#ablation-panel');if(!panel)return;const study=D.ablations.find(s=>s.id===selectedStudy),line=study.lines.find(l=>l.id===selectedLine)||study.lines.find(l=>l.status==='verified')||study.lines.find(l=>l.status==='running')||study.lines[0];selectedLine=line.id;const variants=line.variant_override||study.variants,hasMetrics=line.status==='verified'&&validMetrics(line.metrics,variants),state=line.status==='verified'&&!hasMetrics?'planned':line.status;
-    $$('[data-study]').forEach(el=>el.setAttribute('aria-selected',String(el.dataset.study===study.id)));panel.setAttribute('aria-labelledby','study-tab-'+study.id);
+    const panel=$('#ablation-panel');if(!panel)return;
+    const study=D.ablations.find(s=>s.id===selectedStudy);
+    const line=study.lines.find(l=>l.id===selectedLine)||verifiedLine(study)||study.lines.find(l=>l.status==='running')||study.lines[0];
+    selectedLine=line.id;
+    const variants=line.variant_override||study.variants,hasMetrics=line.status==='verified'&&validMetrics(line.metrics,variants),state=line.status==='verified'&&!hasMetrics?'planned':line.status;
+    $$('#ablation-tabs [data-study]').forEach(el=>{
+      const active=el.dataset.study===study.id;
+      el.setAttribute('aria-selected',String(active));
+      el.tabIndex=active?0:-1;
+    });
+    panel.setAttribute('aria-labelledby','study-tab-'+study.id);
     const table=variants.map(v=>`<tr><td>${esc(v.label)}</td><td><code>${math(v.tensor)}</code></td><td>${v.tokens===null?say('不适用','N/A'):fmt(v.tokens)}</td><td>${v.world_supervision===null?'—':v.world_supervision?say('保留','Retained'):say('关闭 / 无','Off / absent')}</td><td>${esc(v.control)}</td></tr>`).join('');
     const pending=`<div class="awaiting-card"><div>${badge(state)}<h4>${state==='running'?say('实验进行中，等待核验指标。','Experiment running. Metrics await verification.'):say('对照设计已定义。','Controlled comparison specified.')}</h4><p>${state==='running'?say('本研究线已启动，正在按列明的输入、预算与控制变量开展评测。实测指标待核验。','This study is underway under the specified inputs, budgets, and controls. Measurements await verification.'):say('输入、容量与训练预算已列明，待按匹配协议执行。','Inputs, capacity, and training budgets are specified. Execution under the matched protocol is pending.')}</p></div><div class="empty-metric"><span class="mono">${line.hardware?esc(line.hardware):say('匹配协议','MATCHED PROTOCOL')}</span><div class="metric-bracket">[ — ]</div><small>${state==='running'?'AWAITING VERIFIED DATA':'METRICS PENDING'}${line.x_values?'<br>'+esc(line.x_values.join(' / ')):''}</small></div></div>`;
     panel.innerHTML=`<div class="ablation-panel-heading"><div><span class="eyebrow">${esc(study.priority)}</span><h3>${esc(study.title)}</h3><p>${esc(study.description)}</p></div>${badge(study.status)}</div><div class="ablation-line-tabs" role="group" aria-label="${say('评测研究线','Evaluation study line')}">${study.lines.map(l=>`<button type="button" data-line="${esc(l.id)}" aria-pressed="${l.id===line.id}">${esc(l.label)} ${badge(l.status)}</button>`).join('')}</div>${hasMetrics?renderMetricChart(line.metrics,variants):pending}${line.pending_note?`<p class="pending-note">${esc(line.pending_note)}</p>`:""}${line.evidence_kind==='z1'?renderZ1Evidence():line.evidence_kind==='z2'?renderZ2Evidence():line.evidence_kind==='systems'?renderSystemsEvidence():''}<div class="spec-title"><span>CONTROLLED VARIABLES</span><span>EXACT TENSOR INPUT / TOKEN BUDGET</span></div><div class="control-matrix-wrap"><table class="control-matrix"><thead><tr><th>${say('变体','Variant')}</th><th>${say('输入 / 操作','Input / operation')}</th><th>D tokens</th><th>${say('世界监督','World loss')}</th><th>${say('对照说明','Control')}</th></tr></thead><tbody>${table}</tbody></table></div><div class="matrix-controls"><p><strong>${say('固定变量','Held fixed')}</strong>${esc(study.controlled)}</p><p><strong>${say('解释边界','Interpretation')}</strong>${esc(study.caution)}</p></div>`;

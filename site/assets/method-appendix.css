@@ -56,7 +56,6 @@
   .figure-note a{margin-left:0}
 }
 @media(max-width:440px){
-  :lang(en) .site-header nav{font-size:.74rem;gap:7px}
   .method-appendix .lineage{--inset:14px}
   .lineage .switches{gap:4px}
   .lineage .switches button{padding:8px 7px;font-size:.73rem}
