@@ -774,51 +774,51 @@ window.WFAN_REPORT_DATA = {
       }
     },
     {
-      "id": "step12000_heldout",
+      "id": "step12000_execution",
       "enabled": true,
       "preferred": false,
       "status": "verified",
       "src": "assets/media/so101-five-bowls.mp4",
       "poster": "assets/media/so101-five-bowls.jpg",
-      "fps": 30,
+      "fps": 25,
       "audio": false,
       "title": {
-        "zh": "双臂五碗叠放 · 顶视实拍",
-        "en": "Two arms stacking five bowls · overhead view"
+        "zh": "双臂五碗叠放 · 真机执行",
+        "en": "Two arms stacking five bowls on hardware"
       },
       "short": {
-        "zh": "五碗叠放 · 真机示范",
-        "en": "Five-bowl robot demonstration"
+        "zh": "五碗叠放 · 真机执行",
+        "en": "Five bowls · robot run"
       },
       "setting": {
-        "zh": "双臂 SO-101 · 留出示范",
-        "en": "Dual SO-101 arms · held-out demonstration"
+        "zh": "双臂 SO-101 · 顶视与腕部实拍",
+        "en": "Dual SO-101 arms · overhead and wrist cameras"
       },
       "caption": {
         "zh": "左臂放前两只碗，右臂依次放上其余三只。",
         "en": "The left arm places two bowls. The right arm adds the remaining three."
       },
-      "autonomous": false,
-      "source_speed": 1,
+      "autonomous": true,
+      "source_speed": 2.5,
       "lockSpeed": false,
-      "protocol_verified": true,
+      "protocol_verified": false,
       "chapters": [
         {
-          "time": 5.2,
+          "time": 4,
           "label": {
             "zh": "左臂取碗",
             "en": "Left grasp"
           }
         },
         {
-          "time": 17.8,
+          "time": 15.2,
           "label": {
             "zh": "右臂接手",
             "en": "Right arm"
           }
         },
         {
-          "time": 32.6,
+          "time": 32.8,
           "label": {
             "zh": "最后落位",
             "en": "Final placement"
@@ -826,28 +826,54 @@ window.WFAN_REPORT_DATA = {
         }
       ],
       "chapter_note": {
-        "zh": "按原始录像时间定位操作片段。",
-        "en": "Chapter markers use the recording clock."
+        "zh": "按 2.5 倍速成片的播放时间跳转。",
+        "en": "Jump times refer to the 2.5× edit."
       },
       "protocol_note": {
-        "zh": "SO-101 五碗留出示范的原始顶视录像。原速、无叠层，仅裁切和校正桌面透视。与预测验证部分使用同一条示范，不计入自主任务完成率。",
-        "en": "Unannotated overhead footage of the held-out demonstration used for the forecast analysis. Original timing with a fixed crop and perspective correction. Excluded from autonomous success measurements."
+        "zh": "同一次真机执行，保留从开场到放稳第五只碗的连续 886 帧。三次切入同步腕部视角，剪去双臂回原点的片尾。仅用于演示，不计入留出评测或配对成功率。",
+        "en": "One continuous run ending just after release of the fifth bowl. Three synchronized wrist inserts, with the return to home trimmed. Excluded from held-out metrics and paired success rates."
       },
       "encoding": {
         "browser_codec": "H.264 High / yuv420p",
         "fast_start": true,
-        "frames": 1134,
-        "duration_seconds": 37.8,
-        "fps": 30,
+        "frames": 886,
+        "duration_seconds": 35.44,
+        "fps": 25,
         "width": 768,
         "height": 432,
         "cropped": true,
-        "speed_changed": false,
-        "source_sha256": "cd54843c6539e39b802247f75014434ac3b072028c7dd4fd8764f5ddf3399153",
-        "browser_sha256": "e420653577a69812ba9938aa74bcb504f20fd1e9f92439cb60e2a0458abe1e47",
+        "speed_changed": true,
+        "source_sha256": "33b81926331b07f5c774cfad0f8f7885b269e37502bd44e37374483510562e0b",
+        "browser_sha256": "bb19ab01c8159c456e0ff40a2d1ddb51bf8f8c0dd78602e0c8d5bf86b7770ace",
         "perspective_corrected": true,
-        "source_width": 640,
-        "source_height": 480
+        "source_width": 1920,
+        "source_height": 480,
+        "source_fps": 10,
+        "source_speed": 2.5,
+        "view_width": 640,
+        "view_height": 480,
+        "source_frames": 1030,
+        "frame_interval": [
+          0,
+          885
+        ],
+        "wrist_inserts_inclusive": [
+          [
+            "left",
+            116,
+            165
+          ],
+          [
+            "left",
+            272,
+            313
+          ],
+          [
+            "right",
+            770,
+            818
+          ]
+        ]
       },
       "placement": "cover"
     }
@@ -2517,15 +2543,17 @@ window.WFAN_REPORT_DATA = {
     "latency_status": "planned",
     "closed_loop_success": null,
     "visualization": {
-      "episode_id": "thor_so101:bowls:episode_82",
-      "fps": 30,
-      "frames": 1134,
-      "duration_seconds": 37.8,
-      "source_speed": 1,
-      "feature_anchors": 1133,
+      "episode_id": "so101:bowls:execute_20261214_064115",
+      "source_fps": 10,
+      "fps": 25,
+      "frames": 886,
+      "duration_seconds": 35.44,
+      "source_speed": 2.5,
+      "feature_anchors": 884,
+      "first_anchor_frame": 2,
       "color_scale": [
         0,
-        34.8476427841
+        31.8615044593811
       ],
       "colormap": "Inferno",
       "percentile": 99,
@@ -2535,69 +2563,114 @@ window.WFAN_REPORT_DATA = {
       "reviewed_frames": [
         {
           "id": "grasp",
-          "time": 5.2,
-          "frame": 156,
+          "time": 4,
+          "source_time": 10,
+          "frame": 100,
           "label": {
-            "zh": "抓碗前",
-            "en": "Before grasp"
+            "zh": "左臂接近",
+            "en": "Left approach"
           },
-          "src": "assets/media/z5_step12000/tabletop-v2/grasp_reviewed_frame_000156.png"
+          "src": "assets/media/z5_step12000/so101-064115/grasp.png",
+          "sha256": "71e20da2c6aa805576abefac8c6f5eed9a08e9775c0d28a587eeeb36cbbb333d"
         },
         {
           "id": "transfer",
-          "time": 5.8,
-          "frame": 174,
+          "time": 7,
+          "source_time": 17.5,
+          "frame": 175,
           "label": {
-            "zh": "抬碗转移",
-            "en": "Lift and transfer"
+            "zh": "移向盘子",
+            "en": "Over the plate"
           },
-          "src": "assets/media/z5_step12000/tabletop-v2/transfer_reviewed_frame_000174.png"
+          "src": "assets/media/z5_step12000/so101-064115/transfer.png",
+          "sha256": "a497187496b22d32ffe65bf7f86ab6e36780a5e271b0b03c88567fba90a06324"
         },
         {
-          "id": "alignment",
-          "time": 7,
-          "frame": 210,
+          "id": "handover",
+          "time": 18.6,
+          "source_time": 46.5,
+          "frame": 465,
           "label": {
-            "zh": "中心对齐",
-            "en": "Center alignment"
+            "zh": "右臂转移",
+            "en": "Right transfer"
           },
-          "src": "assets/media/z5_step12000/tabletop-v2/alignment_reviewed_frame_000210.png"
+          "src": "assets/media/z5_step12000/so101-064115/handover.png",
+          "sha256": "36bc1b2112215b8c7219db19b3942784ada1d14cf10916bcec07b71181772314"
         }
       ],
       "width": 768,
       "height": 432,
-      "video_type": "held-out demonstration, clean overhead camera",
+      "video_type": "SO-101 robot execution, overhead and synchronized wrist cameras",
       "comparison": {
-        "poster": "assets/media/z5_step12000/tabletop-v2/alignment_reviewed_frame_000210.png",
-        "width": 1920,
-        "height": 972,
-        "poster_sha256": "c5a3fcdd0c50d9806a79765526e3eea644027afc685c91c457a1b9ab9e1fecad"
+        "poster": "assets/media/z5_step12000/so101-064115/transfer.png",
+        "width": 2096,
+        "height": 912,
+        "poster_sha256": "a497187496b22d32ffe65bf7f86ab6e36780a5e271b0b03c88567fba90a06324"
       },
       "review_panel": {
         "x": 128,
         "y": 64,
-        "width": 438,
-        "height": 292,
+        "width": 480,
+        "height": 270,
         "gap": 8
       },
       "source_quad_xy": [
         [
-          22,
-          13.4
+          20,
+          19
         ],
         [
-          319,
-          28.8
+          637,
+          29
         ],
         [
-          18,
-          224.7
+          3,
+          350
         ],
         [
-          315,
-          252.65
+          620,
+          391
         ]
-      ]
+      ],
+      "heatmap": {
+        "src": "assets/media/z5_step12000/so101-064115/three-horizons.mp4",
+        "poster": "assets/media/z5_step12000/so101-064115/three-horizons.jpg",
+        "poster_frame": 175,
+        "source_fps": 10,
+        "fps": 25,
+        "frames": 886,
+        "duration_seconds": 35.44,
+        "source_speed": 2.5,
+        "width": 1600,
+        "height": 632,
+        "browser_sha256": "2929c30b8febebba4728f35594b849ac8a9b326db6cf8699fe07005d127d4a42",
+        "poster_sha256": "27bf6388c571b11ca18a1e6f387ad2b80978538ea60a7111c3b9a6428b13de9c",
+        "input_sha256": "33b81926331b07f5c774cfad0f8f7885b269e37502bd44e37374483510562e0b",
+        "features_sha256": "50ce59eaa1d965641375e7933e5d550dbecf657b7e1f8e8c5bbe265cb2df8010",
+        "checkpoint_sha256": "b83e25abcaa8cde22d59795171e2f6320890c349a74ef4518eb67fa66087793a",
+        "offline_reconstruction": true,
+        "visual_inputs": "uncropped RGB top, left and right wrist from the same recorded sample",
+        "state_history": "causally resampled from recorded joint measurements, capped at latest available timestamp; no predictions until first history available",
+        "display_view": "top",
+        "feature_grid": [
+          16,
+          16
+        ],
+        "predicted": "L2(P_tau - C) per patch",
+        "observed": "L2(C[t + offset] - C[t]) per patch",
+        "horizon_frames": [
+          4,
+          8,
+          16
+        ],
+        "valid_pairs_by_horizon": [
+          880,
+          876,
+          868
+        ],
+        "missing": "Dash before a measured history is available or beyond the cut for the observed target.",
+        "included_in_heldout_statistics": false
+      }
     }
   },
   "comparison12k": {

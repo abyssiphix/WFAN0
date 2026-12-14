@@ -382,7 +382,7 @@
     const refresh=()=>{
       const seconds=video.currentTime;
       range.value=seconds;
-      const label=timeLabel(seconds)+' / '+timeLabel(Math.ceil(+range.max));
+      const label=timeLabel(seconds)+' / '+timeLabel(id==='pot'? Math.ceil(+range.max) : +range.max);
       range.setAttribute('aria-valuetext',label);
       $('#'+id+'-time').textContent=label;
       toggle.textContent=video.paused?say('播放','Play'):say('暂停','Pause');
@@ -423,7 +423,7 @@
     video.controls=false;
     toggle.parentElement.hidden=false;
     refresh();
-    if(!autoStart)return;
+    if(!autoStart)return jump;
     const inView=visible=>{
       if(!visible){video.pause();return;}
       if(autoStart && !document.hidden && !motion.matches){
@@ -434,10 +434,29 @@
     if('IntersectionObserver' in window)new IntersectionObserver(([e])=>inView(e.intersectionRatio>=.2),{threshold:.2}).observe(video);
     else inView(true);
     motion.addEventListener('change',()=>{if(motion.matches)video.pause();});
+    return jump;
   }
-  const take=$('#foresight-video'), pot=$('#pot-video');
+  const take=$('#foresight-video'), pot=$('#pot-video'), heat=$('#heat-video');
   const clip=D.videos.find(v=>v.placement==='cover');
-  if(take && clip)bindRecording(take,'take',clip.chapters,true);
+  const seekTake=take && clip && bindRecording(take,'take',clip.chapters,true);
+  const seekHeat=heat && bindRecording(heat,'heat');
+  if(seekTake && seekHeat){
+    // Both edits use one frame clock, including the three wrist-camera inserts.
+    const sync=(from,seek)=>{
+      from.pause();
+      seek(Math.min((clip.encoding.frames-1)/clip.fps,Math.floor(from.currentTime*clip.fps+1e-5)/clip.fps));
+    };
+    $('#to-heat').addEventListener('click',()=>sync(take,seekHeat));
+    $('#to-take').addEventListener('click',()=>{
+      // Before loading, the preview shows the middle still rather than frame zero.
+      if(!heat.readyState && heat.preload==='none'){
+        seekTake(D.step12000.visualization.heatmap.poster_frame/clip.fps);
+      }else sync(heat,seekTake);
+    });
+    heat.addEventListener('play',()=>{take.pause();pot?.pause();});
+    for(const video of [take,pot])video?.addEventListener('play',()=>heat.pause());
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)heat.pause();});
+  }
   if(pot)bindRecording(pot,'pot');
 
   const z5=D.step12000?.visualization;
@@ -445,10 +464,13 @@
     const selectFrame=(index,seek=true)=>{
       const frame=z5.reviewed_frames[index];if(!frame)return;
       $$('[data-z5-frame]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.z5Frame)===index)));
-      const caption=`${text(frame.label)} · ${frame.time.toFixed(1)}s · Frame ${frame.frame}`;
+      const caption=`${text(frame.label)} · ${say('播放','Edit')} ${frame.time.toFixed(1)} s · ${say('原片','Source')} ${frame.source_time.toFixed(1)} s`;
       const img=$('#z5-reviewed-image');img.src=asset(frame.src);img.alt=caption+' · '+say('三时点因果预测与真实未来特征变化对比','three-horizon causal versus actual future feature changes');
       $('#z5-frame-caption').textContent=caption;$('#z5-image-link').href=asset(frame.src);
-      if(seek)$('#z5-frame-viewer').open=true;
+      if(seek){
+        seekHeat?.(frame.time);
+        $('#z5-frame-viewer').open=true;
+      }
     };
     $('#z5-keyframes').innerHTML=z5.reviewed_frames.map((f,i)=>`<button type="button" data-z5-frame="${i}" aria-pressed="${i===0}" aria-controls="z5-reviewed-image"><img src="${esc(asset(f.src))}" alt="" loading="lazy"><span><strong>${esc(f.label)}</strong><small>${f.time.toFixed(1)}s · Frame ${f.frame}</small></span><span class="z5-seek-label">${say('查看对照图','View still')}</span></button>`).join('');
     $$('[data-z5-frame]').forEach(b=>b.addEventListener('click',()=>selectFrame(Number(b.dataset.z5Frame))));

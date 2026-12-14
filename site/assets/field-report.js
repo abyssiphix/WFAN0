@@ -207,6 +207,17 @@
   // Measure each panel within the rectified four-column sheet, excluding its gutters.
   const {comparison:sheet,review_panel:panel}=z.visualization;
   const coverScene=Math.max(0,frames.findIndex(f=>f.src===sheet.poster));
+  const lens=$('.heat-lens'), crop=$('.heat-crop');
+  if(lens && crop){
+    const heat=z.visualization.heatmap;
+    group('lens','all',key=>{
+      crop.dataset.column=key;
+      const left=key==='all'?0:panel.x+Number(key)*(panel.width+panel.gap);
+      crop.style.setProperty('--offset',(-100*left/heat.width)+'%');
+      crop.style.setProperty('--zoom',(100*heat.width/panel.width)+'%');
+    });
+    lens.hidden=false;
+  }
   const tile=(el,scene,row,col)=>{
     const link=new URL(frames[scene].src,base);
     el.style.backgroundImage=`url("${link.href}")`;
@@ -221,7 +232,7 @@
     el.querySelector('small').textContent=model.grids[i]+' × '+model.grids[i]+' '+t('记忆网格','GRID');
     el.setAttribute('aria-label',t('对照预测与实测，时距 ','Compare predicted and observed changes at ')+horizons[i]+' s');
   });
-  put('#scene-clock',frames[coverScene].time.toFixed(1)+' s');
+  put('#scene-clock',frames[coverScene].source_time.toFixed(1)+' s');
   group('mode',1,mode=>{
     cap.dataset.layer=mode;
     all('[data-plane]').forEach(el=>tile(el.querySelector('.tile'),coverScene,+el.dataset.plane,+mode));
@@ -233,11 +244,13 @@
   const drawReview=()=>{
     tile($('#predicted-tile'),scene,delay,1);
     tile($('#observed-tile'),scene,delay,2);
-    put('#frame-time',`${frames[scene].time.toFixed(1)} s  →  ${(frames[scene].time+horizons[delay]).toFixed(1)} s`);
+    const {time,source_time}=frames[scene];
+    $('#scene-replay').dataset.replayTime=time;
+    put('#frame-time',`${t('播放','Edit')} ${time.toFixed(1)} s · ${t('原片','Source')} ${source_time.toFixed(1)} → ${(source_time+horizons[delay]).toFixed(1)} s`);
     put('#frame-copy',[
-      t('先观察接近目标时，腕部与周围静止区域的变化强度有何差异。','Compare changes near the approaching wrist with those in stationary areas.'),
-      t('沿机械臂移动的方向比较亮区的形状。拉长时距，看看哪些位置的变化被低估了。','Follow the arm and compare the extent of the bright areas. At longer horizons, look for changes the model underestimated.'),
-      t('比较中心区域和机械臂附近的亮度。热力图编码的是特征变化幅度，无法据此判断接触是否成功。','Compare the center to the regions near the arms. Feature-change magnitude alone cannot establish contact success.')
+      t('左臂靠近第一只碗。比较左腕附近的亮区与右侧静止的碗。','The left arm approaches the first bowl. Compare the wrist region with the stationary bowls on the right.'),
+      t('第一只碗移向盘子。拖动分界线，比较两侧亮区在左臂和盘沿附近的范围。','The first bowl moves over the plate. Drag the divider to compare the bright areas near the left arm and the rim of the plate.'),
+      t('右臂从下方提起第三只碗。注意夹爪后面露出的桌面，以及碗与中央堆叠区域之间的变化。','The right arm lifts the third bowl. Look at the newly exposed table and the space between the bowl and the stack.')
     ][scene]);
   };
   group('scene',scene,v=>{scene=+v;drawReview();});
