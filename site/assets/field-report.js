@@ -111,7 +111,6 @@
   if (showcase) {
     const link = showcase.querySelector('.showcase-media a');
     const img = link.querySelector('img');
-    const film = showcase.querySelector('video');
     const caption = showcase.querySelector('figcaption p');
     const open = showcase.querySelector('.showcase-open');
     const imageLabel = open.textContent;
@@ -133,37 +132,70 @@
         t('32 个动作位置按执行时刻查询同一组视觉记忆。0.4、0.8 和 1.6 秒分别使用 64、64 和 256 个 token，共 384 个，较三个完整网格减少 50%。连线示意查询关系，实际推理耗时仍需单独测量。',
           'The 32 action positions query shared memory by execution time. The 0.4, 0.8 and 1.6 s grids contain 64, 64 and 256 tokens. Their total of 384 halves the token count versus three full grids. Lines illustrate access. Latency requires separate measurement.')
       ],
-      film: [null,
-        t('短片依次展示误差在画面中的分布、8 条示范的逐窗结果、后验重建对照和 32 步动作查询。前三幅图取自离线评测，最后一幅是模型结构示意。',
-          'This silent film shows spatial error differences, validation windows, the posterior reference and 32 action queries. The first three figures report offline evaluation. The fourth illustrates the architecture. Select each figure above for an English explanation.')
-      ]
     };
     group('plate','01-spatial-gain',key=>{
-      const isFilm = key === 'film';
       const [alt,description] = descriptions[key];
-      film.hidden = !isFilm;
-      link.hidden = isFilm;
       caption.textContent = description;
-      if (isFilm) {
-        open.href = film.src;
-        open.textContent = t('打开短片 ↗','Open film ↗');
-        film.play().catch(()=>{}); // Native controls remain available if playback needs another gesture.
-      } else {
-        film.pause();
-        img.src = new URL(key+'.jpg',gallery);
-        img.alt = alt;
-        link.href = open.href = new URL(key+'.png',gallery);
-        open.textContent = imageLabel;
-      }
+      img.src = new URL(key+'.jpg',gallery);
+      img.alt = alt;
+      link.href = open.href = new URL(key+'.png',gallery);
+      open.textContent = imageLabel;
     });
-    film.addEventListener('play',()=>$('#foresight-video')?.pause());
+  }
+
+  // The two simulated views share a frame clock. Keep the timestamp across a source change.
+  const pot=$('#pot-video');
+  if (pot && data.pot_replay) {
+    const reading=$('#pot-reading');
+    const byTime=reading.textContent;
+    const byPart=t(
+      '右上是提前 0.8 秒的预测。左下只看锅和把手，右下只看两条机械臂。分区来自仿真器，仅用于展示，颜色表示区域内的预测变化幅度。',
+      'Top right shows the 0.8 s forecast. The lower panels isolate the pot and handles on the left and both arms on the right. Simulator masks are used for display only. Color indicates the magnitude of predicted change.'
+    );
+    let restore=null;
+    pot.addEventListener('loadedmetadata',()=>{
+      if (!restore || pot.readyState<1) return;
+      const {time,playing}=restore;
+      restore=null;
+      pot.currentTime=Math.min(time,pot.duration);
+      if (playing && !document.hidden) pot.play().catch(()=>{});
+    });
+    group('pot','horizons',key=>{
+      reading.textContent=key==='arms'?byPart:byTime;
+      const next=new URL(data.pot_replay[key].src,base).href;
+      if (pot.src===next) return;
+      restore??={time:pot.currentTime,playing:!pot.paused};
+      pot.pause();
+      pot.removeAttribute('poster');
+      pot.preload='metadata';
+      pot.src=next;
+      pot.load();
+    });
+    const stopPot=()=>{
+      if (restore) restore.playing=false;
+      pot.pause();
+    };
+    pot.addEventListener('play',()=>$('#foresight-video')?.pause());
     document.addEventListener('play',e=>{
-      if (e.target instanceof HTMLVideoElement && e.target!==film) film.pause();
+      if (e.target instanceof HTMLVideoElement && e.target!==pot) stopPot();
     },true);
-    if ('IntersectionObserver' in window) new IntersectionObserver(([view])=>{
-      if (!view.isIntersecting) film.pause();
-    }).observe(showcase);
-    document.addEventListener('visibilitychange',()=>{if (document.hidden) film.pause();});
+    document.addEventListener('visibilitychange',()=>{if (document.hidden) stopPot();});
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry])=>{
+      if (!entry.isIntersecting) stopPot();
+    }).observe(pot);
+  }
+
+  // Sort each row by outcome. The source provides counts, not individual scene identities.
+  const series=$('#moka-series');
+  if (series) {
+    const m=data.report_study.libero_moka;
+    const total=m.both_lifted_two_pots;
+    const rows=[['WFAN0',m.wfan_both_placed],['π₀.₅',m.pi05_both_placed]];
+    series.innerHTML=rows.map(([label,count])=>{
+      const squares=Array.from({length:total},(_,i)=>i<count?'<i class="hit"></i>':'<i></i>').join('');
+      return `<div class="moka-row"><div><b>${label}</b><strong>${count} / ${total}</strong><span>${(count/total*100).toFixed(1)}%</span></div>
+        <div class="moka-dots" aria-hidden="true">${squares}</div></div>`;
+    }).join('');
   }
 
   // Measure each panel within the rectified four-column sheet, excluding its gutters.

@@ -4,20 +4,22 @@
 
 在线访问：[中文版](https://abyssiphix.github.io/WFAN0/zh/) · [English](https://abyssiphix.github.io/WFAN0/)。网页公开可读，访客无需 GitHub 账号。
 
-[四张 4K 图与 23.2 秒短片](https://abyssiphix.github.io/WFAN0/zh/#showcase) · [English guide](https://abyssiphix.github.io/WFAN0/#showcase) · [下载完整合集（18 MB）](https://abyssiphix.github.io/WFAN0/assets/media/showcase/WFAN0-showcase.zip)
+[五碗真机示范](https://abyssiphix.github.io/WFAN0/zh/#five-bowls) · [双臂抬锅回放](https://abyssiphix.github.io/WFAN0/zh/#pot-replay) · [双摩卡壶落位](https://abyssiphix.github.io/WFAN0/zh/#placement) · [四张 4K 图](https://abyssiphix.github.io/WFAN0/zh/#showcase) · [下载图集与短片（18 MB）](https://abyssiphix.github.io/WFAN0/assets/media/showcase/WFAN0-showcase.zip)
 
 图集展示 SO-101 五碗任务的空间预测增益、逐窗口结果、后验重建对照与多时距记忆。合集含原图、短片、中文讲稿和两份 CSV。前两图中高变化区域由真实未来特征离线选定，预测误差相对沿用当前特征的基线计算。
 
 ## 展示主页与学术子页
 
-主页从 LaWAM 的单终点子目标讲起，依次展示 WFAN0 的多时距视觉记忆、逐动作查询、SO-101 预测核验、与 π₀.₅ 的真机评测设计、去噪曲折度及归档仿真。正文最大宽度 760px，图表最大宽度 1190px。
+主页从双臂 SO-101 的五碗叠放实拍讲起，接着对照 LaWAM 的单终点子目标和 WFAN0 的多时距视觉记忆，展示逐动作查询、预测核验、与 π₀.₅ 的真机运行对比、去噪曲折度及仿真结果。正文最大宽度 760px，图表最大宽度 1190px。
 
 - 论文机制对比参考 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 第 3 节与附录 E.3–E.6。LaWAM 已使用物理时间编码。WFAN0 进一步让每步动作查询多时距记忆。没有同条件 LaWAM 成绩。
-- 真机三时距热力图默认播放六格版，切换到四列版时保留播放时间。首页三层图和滑动对照取自同一组校正后的四列审阅图。视频和审阅图位于 `site/assets/media/z5_step12000/tabletop-v2/`。裁切只影响展示，模型评测沿用全幅数据。
-- 换用新示范时，同步更新 `step12000.visualization` 和 `videos` 中的 `step12000_heldout`。检查两版帧率、时间戳与色阶，核对审阅帧、章节及文件校验值。图集尺寸和取景偏移见 `comparison` 与 `review_panel`，`source_quad_xy` 按左上、右上、左下、右下记录原画面内的四角。
+- 开场的 `site/assets/media/so101-five-bowls.mp4` 是五碗留出示范的顶视录像。章节按钮可定位左臂取碗、右臂接手和最后落位。预测核验中的三层图与滑动对照取自同一段录像的四列审阅图，位于 `site/assets/media/z5_step12000/tabletop-v2/`。裁切和透视校正只影响展示，模型评测沿用全幅数据。
+- 换用新示范时，同步更新 `step12000.visualization`、`videos` 中的 `step12000_heldout` 和两个首页的媒体路径。核对帧率、时间戳、色阶、章节与文件校验值。图集尺寸和取景偏移见 `comparison` 与 `review_panel`，`source_quad_xy` 按左上、右上、左下、右下记录原画面内的四角。
 
 - [真机滚动控制](https://abyssiphix.github.io/WFAN0/zh/#control-cycle)展示双臂 SO-101 的 32 个预测目标、10 次流匹配积分与 16 个控制周期。首轮的指令序号来自一次 12k 真机运行，完整 80 轮汇总见 `so101_control`。目标计数按下发指令值计算。仿真执行前缀在各自协议中保留。
-- **潜空间预见：** 留出 SO-101 五碗轨迹的三时点预测/真实未来对比视频，37.8 秒、30 FPS；三个审阅阶段支持跳转与高清图展开。视频下方直接展示 Z1 误差下降及 95% 轨迹簇 Bootstrap 区间，并将因果 Cosine 与非部署 LAM 后验参考分开标注。
+- SO-101 五碗示范提供三张三时距预测与实测对照图。Z1 报告特征误差降幅和 95% 轨迹簇 Bootstrap 区间，因果 Cosine 与使用真实未来的后验参考分开标注。
+- `pot_replay` 记录 RoboSPA L5 双臂抬锅的同一回合。`pot-horizons.mp4` 展示三个时距，`pot-arms.mp4` 展示锅与机械臂的分区，两者均为 15 FPS、322 帧。切换时保留播放位置。区域掩码只用于展示。
+- `report_study.libero_moka` 记录另一项 LIBERO 双摩卡壶实验。40 组配对场景中有 22 组满足双方都抬起两只壶的条件。图中两行分别汇总终局落位数。两种策略每次重规划前执行的动作数不同。
 - **实验子页：** 完整保留 E0–E6 协议、离线诊断表与四类交互研究矩阵。未完成的消融与延迟计时放在此处，不在展示主页占用空框。
 
 | 内容 | 英文 | 中文 |
@@ -46,7 +48,7 @@ HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或
 4. **新增离线结果**。comparison12k.series 存放 8k–12k 每 100 步的两模型验证均值，列顺序由 columns 标明。bend12k.points 仅含匿名的曲折度和动作 MAE，不带训练样本或示范索引。P90/P95 的阈值由 120 个训练窗口确定。两个数组均保留 SHA-256 摘要，按 JSON.stringify 的结果计算。
 5. **同步归档：** 运行 `node tools/sync-report-data.mjs` 更新 `site/results.json`。网页“导出当前数据”下载当前对象，不能自行覆盖磁盘文件。
 
-`videos[]` 的默认项仍为已有 RoboSPA L5 自主叠碗视频，另有独立的留出真机热力图页签。闭环视频就绪后，对应任务才会出现在播放器中。SO-101 真机闭环对照仍为 `running`，已留出视频不是闭环自主执行成绩。计划中的 80/120 回合预算不表示已经完成的回合数。
+`videos[]` 包含 RoboSPA L5 仿真叠碗和 SO-101 留出示范。带 `placement: "cover"` 的视频只在开场出现。真机自主执行的任务成功率须由独立的闭环试验统计。
 
 ## 已核验结果与解释范围
 
@@ -58,7 +60,7 @@ HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或
 | Z4 Euler 收敛 | N=10 对 N=50 RMSE 0.0113；N=5 / N=10 对示范 MAE 0.0880 / 0.0882 | 归一化动作坐标；N=50 为数值参考，非真实动作 |
 | Z5 三时点热力图 | `thor_so101:bowls:episode_82`，37.8 秒、30 FPS、1134 帧 | `targets=False` 因果先验；真实未来仅用于对比；统一 P99 Inferno 色阶 [0, 34.85] |
 
-网页热力图 MP4 使用 H.264 / yuv420p 与前置 `moov`，保持全部帧、时长、帧率与画幅，无裁剪或变速。三个审阅图对应 5.2 / 5.8 / 7.0 秒。热力图来自留出示范图像，不是一次新的自主执行回合。
+网页上的真机视频使用 H.264 / yuv420p 与前置 `moov`，保留原速和全部 1134 帧，经过桌面裁切和透视校正。三个审阅图对应 5.2 / 5.8 / 7.0 秒。实拍示范与审阅图使用同一条时间轴。
 
 LIBERO 1,943/2,000 = 97.15% 与 RoboSPA 历史结果来自归档聚合；不能以交接的中期 22k 权重替代其实际评测权重。架构图、缓存动画与时间网格是机制示意，不是实测注意力或延迟。毫秒延迟与未完成的真机闭环成功率保持为空。研究边界见 `RESEARCH_REVIEW.md`。
 

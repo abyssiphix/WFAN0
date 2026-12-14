@@ -2,11 +2,11 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0a">
 <title>WFAN0 技术报告 · 多时域视觉预测与长程操作</title>
-<meta name="description" content="WFAN0 用三个时刻的视觉预测引导 32 步动作。在 RoboSPA 已测的 14 个长程任务族中，10 个在 L3 超过公开 π₀.₅，8 个在 L3 和 L5 均领先。查看分任务成绩、与 LaWAM 的结构对比和真机叠碗实验。">
+<meta name="description" content="看双臂 SO-101 如何把五只碗叠到同一只盘子上。WFAN0 用三个时刻的视觉预测引导 32 步动作。在 RoboSPA 已测的 14 个任务族里，10 项在 L3 超过公开 π₀.₅ 成绩，其中 8 项双档领先。">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="../assets/technical.css?v=so101-control-1">
-<script src="../assets/report-data.js?v=study-20261214" defer></script><script src="../assets/app.js?v=study-20261214" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
-<link rel="stylesheet" href="../assets/field-report.css?v=study-20261214">
-<script src="../assets/field-report.js?v=study-20261214" defer></script>
+<script src="../assets/report-data.js?v=bowls-82" defer></script><script src="../assets/app.js?v=bowls-82" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
+<link rel="stylesheet" href="../assets/field-report.css?v=bowls-82">
+<script src="../assets/field-report.js?v=bowls-82" defer></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="#approach">对比 LaWAM</a><a href="#architecture">模型</a><a href="#time-lab">时间</a><a href="#foresight">预测验证</a><a href="#comparison">真机对比</a><a href="#results">仿真</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -15,32 +15,26 @@
     <div class="cover-copy">
       <div class="issue"><i></i> WFAN0 &nbsp; / &nbsp; 技术报告 &nbsp; · &nbsp; 2026.12</div>
       <h1 id="hero-title">预见<em>三个</em>时刻<br>对齐<em>每步</em>动作</h1>
-      <p>WFAN0 沿用 LaWAM 的视觉预测方法，把一个未来终点扩展到 0.4、0.8 和 1.6 秒。生成一段动作时，32 个位置各自查询这三个时刻，把眼前的接触和稍后的落点联系起来。</p>
+      <p>五只碗，两个夹爪，一只空盘。左臂放好前两只碗，右臂接手，把剩下三只叠上去。每放好一只，下一次抓取的起点和松爪的高度都会改变。WFAN0 用三个时刻的视觉预测，引导接下来的 32 步动作。</p>
       <a class="cover-finding" href="#robospa-table"><span>ROBOSPA &nbsp; / &nbsp; 14 个长程任务族</span><strong>10 项在 L3 超过公开 π₀.₅ 成绩</strong>，其中 8 项在 L3、L5 均领先。 <i aria-hidden="true">↗</i></a>
-      <div class="hero-links"><a class="button primary" href="#approach">对比 LaWAM <span aria-hidden="true">↓</span></a><a class="text-link" href="#foresight">查看预测验证 &nbsp; ↗</a></div>
+      <div class="hero-links"><a class="button primary" href="#approach">从叠碗看模型 <span aria-hidden="true">↓</span></a><a class="text-link" href="#foresight">查看预测验证 &nbsp; ↗</a></div>
     </div>
-    <figure class="layers" id="layers">
-      <div class="layer-sky" aria-hidden="true"></div>
-      <div class="layer-field">
-        <div class="layer-grid" aria-hidden="true"></div>
-        <svg class="field-orbits" viewBox="0 0 600 470" aria-hidden="true" fill="none">
-          <ellipse cx="270" cy="325" rx="258" ry="121" stroke="currentColor"/>
-          <ellipse cx="270" cy="325" rx="282" ry="137" stroke="currentColor" stroke-dasharray="2 7"/>
-          <path d="M270 58V460M26 250L503 400M49 412L515 235" stroke="currentColor" stroke-dasharray="3 6"/>
-        </svg>
-        <a href="#viewer" class="plane plane-2" data-plane="2">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a><a href="#viewer" class="plane plane-1" data-plane="1">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a><a href="#viewer" class="plane plane-0" data-plane="0">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a>
+    <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
+      <figcaption>
+        <strong id="take-title">双臂五碗叠放</strong>
+        <span>SO-101 &nbsp; / &nbsp; 真机留出示范</span>
+      </figcaption>
+      <video id="foresight-video" width="768" height="432" src="../assets/media/so101-five-bowls.mp4" poster="../assets/media/so101-five-bowls.jpg" controls muted loop playsinline preload="metadata" aria-label="双臂依次将五只碗叠到中央盘子上的顶视实拍" aria-describedby="take-note">
+        <a href="../assets/media/so101-five-bowls.mp4">打开五碗实拍</a>
+      </video>
+      <div class="take-controls" hidden>
+        <button type="button" id="take-play" aria-controls="foresight-video">播放</button>
+        <input type="range" id="take-progress" min="0" max="37.8" step="0.03333333333333333" value="0" aria-label="五碗叠放播放进度">
+        <span id="take-time">0:00 / 0:38</span>
+        <button type="button" id="take-expand" aria-controls="foresight-video">全屏</button>
       </div>
-      <figcaption><span>SO-101 &nbsp; / &nbsp; 留出示范 &nbsp; · &nbsp; <span id="scene-clock"></span></span>
-      <div class="switches" role="group" aria-label="首图内容"><button type="button" data-mode="1" aria-pressed="true">预测变化</button><button type="button" data-mode="2" aria-pressed="false">实测变化</button><button type="button" data-mode="3" aria-pressed="false">实拍画面</button></div></figcaption>
+      <div class="take-points" id="take-points" role="group" aria-label="跳转到操作片段"></div>
+      <p id="take-note">顶视实拍 · 原速 37.8 秒 · 用于离线预测验证</p>
     </figure>
   </div>
   <div class="shell-stage highlights">
@@ -52,13 +46,13 @@
 
 <section id="approach" class="paper chapter">
 <div class="shell-prose chapter-intro reveal">
-  <span class="eyebrow">01 / 从 LaWAM 到 WFAN0</span>
-  <h2>同一句指令，五次不同的落点</h2>
-  <p class="lead">“蓝色积木放左边，橙色积木放右边。”在 RoboSPA 移开积木 L5 的第 514098 号回合里，机器人按这条指令把五块积木逐一分到桌面两侧。等第一块落下，指令一个字都没有变，夹爪的位置、剩下的目标和桌面的空位却都变了。</p>
-  <p>如果机械臂把蓝块稳稳放在右侧，我们会先检查它怎样理解颜色与方位的关系。如果它选对了左侧，却在越过目标区边缘时让积木滑落，问题就落在抓取保持、搬运和松爪时机上。两次尝试的终局得分相同，改进策略所需的信息却完全不同。</p>
-  <p><strong>机器人怎样在不丢失任务目标的前提下，随时调整下一段动作？</strong> 我们让视觉语言骨干保留指令和场景关系，让预测分支描述接下来哪些位置可能发生变化，再由独立训练的动作专家结合近期关节状态，生成可以连续执行的控制目标。</p>
-  <p>这一局的五次放置都通过了终局判定。把范围扩大到同一任务的 100 个 L5 回合，WFAN0 完成了 25 局，公开 π₀.₅ 的结果是 18 局。要解释这 7 个百分点的差距，需要从策略在每次抓取前拿到了什么信息讲起。</p>
-  <nav class="study-links" aria-label="报告重点"><a class="text-link" href="#expert-training">新专家如何学会控制 →</a><a class="text-link" href="#forecast-study">三时域对照 →</a><a class="text-link" href="#robospa-study">14 项逐项对比 →</a></nav>
+  <span class="eyebrow">01 / 从五碗叠放到动作预测</span>
+  <h2>第二只碗要对准第一只</h2>
+  <p class="lead">开场时，五只碗围着中央的空盘。左臂先夹起左边那只，移到盘子上方，再松开夹爪。第二次，它从左上方取碗。这次，夹爪要把第二只碗送到第一只碗的正上方，越过碗沿再下落，才能让两只碗顺利套在一起。</p>
+  <p>到第 18 秒左右，右臂伸向画面下方。它接着搬走右边和右上方的碗。五次搬运都朝向桌面中央，取碗的方向、夹爪经过的空间和放下时的高度却各不相同。即使第一只碗放得很准，也不能把同一段动作原样重放四遍。</p>
+  <p><strong>夹爪刚靠近碗沿时，怎样把稍后的落点也考虑进去？</strong> WFAN0 从同一幅画面出发，预测 0.4、0.8 和 1.6 秒后的视觉特征。动作专家在生成整段动作时，可以同时参考近期的接触变化和稍远的空间关系。执行一段后，系统再读取实际画面和关节状态，更新下一段计划。</p>
+  <p>开场实拍取自一条未参与训练的双臂示范。后文的预测实验就从这段录像取样。把画面停在夹爪刚接近第一只碗的时刻，只给模型看此前的观测，它能提前预见哪些变化？我们把预测与随后真正拍到的画面进行比较。模型自主完成任务的表现单独评测。</p>
+  <nav class="study-links" aria-label="报告重点"><a class="text-link" href="#lawam">对比 LaWAM →</a><a class="text-link" href="#expert-training">新专家如何学会控制 →</a><a class="text-link" href="#forecast-study">三时域对照 →</a><a class="text-link" href="#robospa-study">14 项逐项对比 →</a></nav>
 </div>
 <figure class="lineage shell-stage reveal" id="lawam">
   <figcaption><div><span class="issue">FIG. 01 &nbsp; / &nbsp; POLICY DESIGN</span>
@@ -227,25 +221,52 @@
   <p class="lead">机械臂抬起碗时，桌面大部分区域保持不变。我们用 8 条留出的真机示范检验 WFAN0 的 12k 检查点。与直接沿用当前特征相比，提前 1.6 秒预测时，全图特征均方误差降低了 <strong data-far-gain></strong>。只看实测变化最大的四分之一图像块，降幅达到 <strong>40.91%</strong>。</p>
 
 </div>
-<figure class="shell-stage reveal" id="showcase" aria-label="WFAN0 预测验证图集与短片">
-  <div class="switches" role="group" aria-label="切换图表或播放短片">
+<div class="shell-stage forecast-layers dark reveal">
+  <div class="forecast-context"><span class="issue">SO-101 &nbsp; / &nbsp; 同帧对照</span>
+    <h3>把开场录像停在第 7 秒</h3>
+    <p>第一只碗正在往盘子中央移动。三个图层从这一帧同时出发，分别对应 7.4、7.8 和 8.6 秒。切换预测、实测和实拍画面，可以对照碗与左侧夹爪的变化。</p>
+    <a href="#five-bowls" class="text-link" data-replay-time="7">回看第 7 秒实拍 ↑</a>
+  </div>
+    <figure class="layers" id="layers">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="layer-field">
+        <div class="layer-grid" aria-hidden="true"></div>
+        <svg class="field-orbits" viewBox="0 0 600 470" aria-hidden="true" fill="none">
+          <ellipse cx="270" cy="325" rx="258" ry="121" stroke="currentColor"/>
+          <ellipse cx="270" cy="325" rx="282" ry="137" stroke="currentColor" stroke-dasharray="2 7"/>
+          <path d="M270 58V460M26 250L503 400M49 412L515 235" stroke="currentColor" stroke-dasharray="3 6"/>
+        </svg>
+        <a href="#viewer" class="plane plane-2" data-plane="2">
+          <span class="plane-tile tile"><i></i></span>
+          <span class="plane-tag"><b></b><small></small></span>
+        </a><a href="#viewer" class="plane plane-1" data-plane="1">
+          <span class="plane-tile tile"><i></i></span>
+          <span class="plane-tag"><b></b><small></small></span>
+        </a><a href="#viewer" class="plane plane-0" data-plane="0">
+          <span class="plane-tile tile"><i></i></span>
+          <span class="plane-tag"><b></b><small></small></span>
+        </a>
+      </div>
+      <figcaption><span>SO-101 &nbsp; / &nbsp; 留出示范 &nbsp; · &nbsp; <span id="scene-clock"></span></span>
+      <div class="switches" role="group" aria-label="选择预测图层"><button type="button" data-mode="1" aria-pressed="true">预测变化</button><button type="button" data-mode="2" aria-pressed="false">实测变化</button><button type="button" data-mode="3" aria-pressed="false">实拍画面</button></div></figcaption>
+    </figure>
+</div>
+<figure class="shell-stage reveal" id="showcase" aria-label="WFAN0 预测验证图集">
+  <div class="switches" role="group" aria-label="切换图表">
     <button type="button" data-plate="01-spatial-gain" aria-pressed="true">01　空间增益</button>
     <button type="button" data-plate="02-validation-windows">02　逐窗验证</button>
     <button type="button" data-plate="03-posterior-reference">03　后验对照</button>
     <button type="button" data-plate="04-temporal-memory">04　多时距记忆</button>
-    <button type="button" data-plate="film"><span aria-hidden="true">▶</span> 短片 · 23.2 秒</button>
   </div>
   <div class="showcase-media">
     <a href="../assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener"><img src="../assets/media/showcase/01-spatial-gain.jpg" width="1200" height="675" loading="lazy" alt="单帧特征误差差值图，青色表示误差降低，橙色表示升高"></a>
-    <video hidden controls playsinline muted preload="none" poster="../assets/media/showcase/01-spatial-gain.jpg" src="../assets/media/showcase/WFAN0-showcase.mp4" aria-label="WFAN0 预测验证短片，无声"></video>
   </div>
   <figcaption>
-    <p aria-live="polite">评测时，我们按实测变化幅度，从每个窗口的 256 个图像块中选出前 64 个。8 条示范等权汇总后，特征均方误差从 0.79644 降至 0.47058。右图展示第 82 条示范的一个窗口，青色表示误差降低，橙色表示升高。</p>
+    <p aria-live="polite">评测时，我们按实测变化幅度，从每个窗口的 256 个图像块中选出前 64 个。8 条示范等权汇总后，特征均方误差从 0.79644 降至 0.47058。右图展示开场五碗示范中的一个窗口，青色表示误差降低，橙色表示升高。</p>
     <div class="showcase-links">
       <a class="showcase-open" href="../assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener">查看 4K 原图 ↗</a>
       <a href="../assets/media/showcase/summary.csv" download>汇总 CSV</a>
       <a href="../assets/media/showcase/window-evidence.csv" download>逐窗 CSV</a>
-      <a href="../assets/media/showcase/WFAN0-showcase.zip" download>下载图集、短片、讲稿与数据 · 18 MB ↓</a>
     </div>
   </figcaption>
 </figure>
@@ -266,7 +287,7 @@
     <div class="switches" id="scene-jumps" role="group" aria-label="选择示范阶段"></div>
     <div class="switches" id="time-jumps" role="group" aria-label="选择预测时距"></div>
     <div class="frame-reading" aria-live="polite"><strong id="frame-time"></strong><p id="frame-copy"></p></div>
-    <a href="#foresight-video" class="text-link">查看完整轨迹与预测误差 ↓</a>
+    <a href="#five-bowls" class="text-link">回看原始五碗示范 ↑</a>
   </figcaption>
 </figure>
 <article class="shell-prose essay reveal">
@@ -276,12 +297,11 @@
 </article>
 
 <div class="shell-stage foresight-panel z5-stage reveal">
-<div class="foresight-media"><div class="z5-heading"><span class="media-label">SO-101 · HELD-OUT EPISODE 82</span><span class="mono">30 FPS / 37.8s / 1×</span><div class="switches z5-toggle" role="group" aria-label="切换热力图布局"><button type="button" data-z5-view="heatmaps" aria-controls="foresight-video" aria-pressed="true">六格热力图</button><button type="button" data-z5-view="comparison" aria-controls="foresight-video" aria-pressed="false">四列对照</button></div></div>
-<video id="foresight-video" controls muted playsinline preload="metadata" width="1600" height="728" src="../assets/media/z5_step12000/tabletop-v2/three-horizons.mp4" poster="../assets/media/z5_step12000/tabletop-v2/three-horizons.jpg" aria-label="真机留出轨迹三时点潜空间预测与真实未来对比"></video>
-<p>六格版上排是预测，下排是实测。从左到右分别看 0.4、0.8 和 1.6 秒后的变化。切到四列对照可在同一时刻查看前后实拍画面。所有时距和帧共用 P99 Inferno 色阶 [0, 34.85]，亮度表示特征变化幅度。</p>
-<div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="审阅阶段帧：点击定位视频"></div>
+<div class="foresight-media"><div class="z5-heading"><span class="media-label">五碗叠放 · 首次抓取与放置</span><span class="mono">SO-101 &nbsp; / &nbsp; 30 FPS</span></div>
+<p>选取开头实拍中的三个时刻，逐帧对照当前画面、预测变化、实测变化和未来画面。三行分别对应 0.4、0.8 和 1.6 秒。热力图共用 P99 Inferno 色阶 [0, 34.85]。</p>
+<div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="选择对照图"></div>
 <details id="z5-frame-viewer" class="z5-frame-viewer"><summary>展开高清四列对照图</summary><figure><img id="z5-reviewed-image" width="1920" height="972" loading="lazy" alt=""><figcaption><span id="z5-frame-caption"></span> <a id="z5-image-link" target="_blank" rel="noopener">打开原尺寸PNG</a></figcaption></figure></details>
-<p class="z5-review-note">视频统一裁切并校正了桌面视角。量化结果仍使用原始全幅特征。阶段标签用于定位，横线表示该时距的预测或实测数据不可用。</p></div></div>
+<p class="z5-review-note">开头实拍和对照图使用相同的桌面取景。量化结果基于原始全幅特征。</p></div></div>
 <article class="shell-prose essay reveal">
   <h3>远端的相对降幅最大，绝对误差也最大</h3>
   <p>从 0.4 秒延长到 1.6 秒，沿用当前特征的误差从 <span data-mse="current_mse"></span>。WFAN0 的误差也从 <span data-mse="causal_mse"></span>。场景变化越大，静止假设越难成立。读这组结果时，相对降幅与绝对误差需要放在一起。</p>
@@ -369,12 +389,13 @@
   <span class="eyebrow">07 / 任务表现</span>
   <h2>10 个长程任务族在 L3 领先 π₀.₅</h2>
   <p class="lead">在 RoboSPA 已完成的 14 个任务族中，WFAN0 有 10 个在 L3 超过论文公布的 π₀.₅ 成绩，其中 8 个在 L5 也领先。全部 14 项按任务等权，L3 平均高 9.71 个百分点，L5 平均高 2.21 个百分点。</p>
-  <p>RoboSPA 每个任务族独立适配，LIBERO 则用同一份策略评测四个套件。下方录像展示单次操作。 <a class="text-link" href="#robospa-table">直接看 14 项成绩 →</a></p>
+  <p>RoboSPA 每个任务族独立适配，LIBERO 则用同一份策略评测四个套件。</p>
+  <div class="study-links"><a href="#demonstration">五碗叠放回放 →</a><a href="#pot-replay">双臂抬锅回放 →</a><a href="#robospa-table">14 项成绩 →</a><a href="#placement">双摩卡壶落位 →</a></div>
 
 </div>
 
 <div class="playback dark"><div class="shell-stage showcase reveal" id="demonstration">
-<div class="showcase-tabs" id="video-tabs" role="tablist" aria-label="真机任务与仿真演示"></div>
+<div class="showcase-tabs" id="video-tabs" role="tablist" aria-label="RoboSPA 仿真回放"></div>
 <div class="showcase-hud"><div id="video-hud"></div><div id="video-view" class="segmented" role="group" aria-label="模型视图"><button type="button" data-view="compare" aria-pressed="true">同屏对比 · WFAN0 vs π₀.₅</button><button type="button" data-view="wfan" aria-pressed="false">仅看 WFAN0</button><button type="button" data-view="pi05" aria-pressed="false">仅看 π₀.₅</button></div></div>
 <div id="video-stage" class="video-stage" role="tabpanel" tabindex="0"></div>
 <div class="video-caption"><strong id="video-caption-title"></strong><p id="video-caption"></p></div>
@@ -383,10 +404,36 @@
 </div>
 <article class="shell-prose essay reveal" id="robospa-study">
   <span class="issue study-tag">ROBOSPA / 14 TASK FAMILIES</span>
+  <h3>两只夹爪怎样连续抬起同一口锅？</h3>
+  <p>双臂各夹住一个把手，一起把锅抬离桌面，再放回去。锅落下时只要稍微转过一个角度，两侧把手的位置就会一起改变。下一轮，两只夹爪都要重新对准。视频左上角记录了一次完整的 L5 操作，计数从 0/5 走到 5/5。</p>
+  <p><strong>重复双臂抬锅是 14 项中 L5 领先幅度最大的任务。</strong> WFAN0 在 L3、L5 分别完成 93/100 和 97/100 局，公开 π₀.₅ 两档均为 63%。两个视图来自同一局，切换时会保留播放进度。</p>
+</article>
+<figure class="shell-stage pot-replay dark reveal" id="pot-replay" aria-labelledby="pot-title">
+  <div class="pot-content">
+    <span class="issue">ROBOSPA L5 &nbsp; / &nbsp; 仿真回放</span>
+    <h3 id="pot-title">双臂抬锅，连续五次</h3>
+    <div class="switches" role="group" aria-label="选择抬锅回放视图">
+      <button type="button" data-pot="horizons" aria-pressed="true" aria-controls="pot-video">三个预测时刻</button>
+      <button type="button" data-pot="arms" aria-pressed="false" aria-controls="pot-video">锅与双臂</button>
+    </div>
+    <p id="pot-reading" aria-live="polite">左上是实际执行的仿真画面。右上、左下和右下分别展示 0.4、0.8 和 1.6 秒后的预测变化。注意夹爪接近两侧把手时，亮区如何从机械臂延伸到锅身。</p>
+    <div class="pot-score"><span><small>WFAN0 · L5</small>97%</span><span><small>π₀.₅ · L5</small>63%</span></div>
+    <p class="pot-note">每档 100 局 · π₀.₅ 取自 RoboSPA 论文表 15。热图表示预测特征变化幅度。</p>
+  </div>
+  <div class="pot-media">
+    <video id="pot-video" width="1440" height="1192" src="../assets/media/pot-horizons.mp4" poster="../assets/media/pot-horizons.jpg" controls playsinline muted preload="none" aria-label="RoboSPA 双臂抬锅仿真回放" aria-describedby="pot-reading"></video>
+    <div class="take-controls" hidden>
+      <button type="button" id="pot-play" aria-controls="pot-video">播放</button>
+      <input type="range" id="pot-progress" min="0" max="21.466666666666665" step="0.06666666666666667" value="0" aria-label="双臂抬锅回放进度">
+      <span id="pot-time">0:00 / 0:22</span>
+      <button type="button" id="pot-expand" aria-controls="pot-video">全屏</button>
+    </div>
+  </div>
+</figure>
+<article class="shell-prose essay reveal">
   <h3>从十项领先到八项双档领先</h3>
-  <p>一条长程指令可能要求先选对物体，再依次搬运、触发机关或回到先前的位置。我们按官方终局条件计分，使用未见指令，每个任务族的 L3 和 L5 各运行 100 个有效回合。一次抓稳或一次成功放置都只是过程中的一部分。</p>
-  <p>开篇的积木分拣在 L3 为 62% 对 24%，高出 38 个百分点。到了 L5，两者分别为 25% 和 18%。<strong>重复双臂抬锅</strong>呈现了另一种走势。WFAN0 在两档分别达到 93% 和 97%，公开 π₀.₅ 成绩均为 63%。即使操作序列变长，双臂仍能反复完成配合。</p>
-  <p>另有两个任务只在 L3 领先。放手机与按订书机、顺序点击物体在 L3 分别高出 18 和 12 个百分点，L5 则分别只有 0 和 1 局完成。把这两项单独列出，便能看清十项领先在提高任务要求后保留了多少。</p>
+  <p>RoboSPA 按完整回合计分，每个任务族的 L3 和 L5 各使用未见指令评测 100 局。瓶杯摆放两档分别高出 27 和 26 个百分点。积木分拣在 L3 高出 38 个百分点，到 L5 时差距缩小到 7 个百分点。</p>
+  <p>放手机与按订书机、顺序点击物体这两项只在 L3 领先，分别高出 18 和 12 个百分点。到了 L5，两项分别只有 0 和 1 局完成。下表列出了所有已测任务和对应的公开基线。</p>
 </article>
 <figure id="robospa-table" class="shell-stage study-board reveal" aria-labelledby="family-title">
   <figcaption>
@@ -424,8 +471,42 @@
 <article class="shell-prose essay reveal" id="placement">
   <span class="issue study-tag">LIBERO / PAIRED SCENES</span>
   <h3>两只壶都抬起来了，最后都放对了吗？</h3>
-  <p>双摩卡壶任务要求最终两只壶都在目标区内。只看终局，很难分辨第二只壶从未被提起，还是在搬运中滑落。我们从 40 组配对回放中找出 22 组场景，两种策略在这些场景里都已经接触并抬起两只壶。</p>
-  <p><strong>这 22 组中，WFAN0 有 21 组双壶落位，π₀.₅ 有 13 组。</strong> 两边都跨过了抬起这一步，最终仍相差 8 组。回看这部分录像时，可以重点检查放下时是否越过目标区边界，以及移动第二只壶时是否碰动了第一只。这项比较限定在共同抬起的场景，不能当成全部 40 组的完成率。</p>
+  <p>双摩卡壶任务要求最终两只壶都在目标区内。只看终局，很难分辨第二只壶从未被提起，还是在搬运中滑落。我们检查了 40 组配对回放。其中 22 组里，两种策略都曾分别抓起两只壶，让它们离开桌面并维持一段时间。</p>
+  <figure class="moka-chart" id="moka-chart" aria-labelledby="moka-title">
+    <figcaption id="moka-title">双壶最终都留在目标区的场景数</figcaption>
+    <div class="moka-examples">
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+        <defs>
+          <g id="moka-icon" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 8h7v8h-4M-11 8h-7l8 7" fill="none"/>
+            <path d="M-11 8h22l-3 12h-16Z M-8 22H8l4 14h-24Z" fill="currentColor" fill-opacity=".16"/>
+            <path d="M-11 7L0 3l11 4M0 2V0M-3 9l1 10m4 0L3 9m-5 14-2 12m6-12 2 12" fill="none"/>
+          </g>
+        </defs>
+      </svg>
+      <div>
+        <svg viewBox="0 0 158 62" aria-hidden="true">
+          <rect x="4" y="3" width="98" height="56" rx="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" fill="currentColor" fill-opacity=".07"/>
+          <use href="#moka-icon" x="30" y="12"/><use href="#moka-icon" x="76" y="12"/>
+          <path d="m121 30 7 7 14-15" stroke="currentColor" stroke-width="3" fill="none"/>
+        </svg>
+        <span>放对 · 两只都在区内</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 158 62" aria-hidden="true">
+          <rect x="4" y="3" width="98" height="56" rx="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" fill="currentColor" fill-opacity=".07"/>
+          <use href="#moka-icon" x="30" y="12"/><use href="#moka-icon" x="130" y="12"/>
+          <path d="M70 24l12 12M82 24 70 36" stroke="currentColor" stroke-width="2.5"/>
+        </svg>
+        <span>未放对 · 一只在区外</span>
+      </div>
+    </div>
+    <p class="moka-key">落位判据示意，虚线框代表目标区。</p>
+    <div id="moka-series"></div>
+    <p>每格代表一组场景，填色表示两只壶都放对。两行各自按结果排序，不能按列配对。</p>
+  </figure>
+  <p><strong>在这 22 组场景中，WFAN0 完成双壶落位的次数比 π₀.₅ 多 8 次。</strong> 接下来可以重点复查抓取之后的动作。壶在搬运时是否滑落？松爪时壶有没有越过边界？放置第二只壶时，是否碰动了第一只？仅靠终局计数还不能区分这些原因。</p>
+  <p class="source-note">该统计只反映完成抓取后的落位表现。WFAN0 每轮执行 32 步后重新规划，本地复测的官方 π₀.₅ 权重每轮执行 5 步。执行步数不同，无法把差距单独归因于模型结构。</p>
 </article>
 <article class="shell-prose essay reveal" id="failure-stages">
   <span class="issue study-tag">ROBOSPA / L5</span>
@@ -439,7 +520,7 @@
 <article class="shell-prose essay reveal" id="conclusion">
   <span class="issue study-tag">结论 / WFAN0</span>
   <h3>把短程预见放进连续操作</h3>
-  <p>回到那五块积木。机器人需要记住颜色与目标侧的关系，还要在每次放置之后重新判断夹爪能怎样接近下一块。WFAN0 保留了已有的任务表征，让一个新动作专家在每次规划时，同时读取刚刚发生的运动和即将出现的视觉变化。</p>
+  <p>回到桌面中央那摞碗。第一只放在空盘上，后面的每一只都要对准刚刚形成的新碗口。目标始终是把五只收在一起，但刚才的放置结果会改变下一次接近的方式。WFAN0 让动作专家在每一轮规划时同时读取任务要求、近期运动和接下来可能出现的视觉变化。</p>
   <p>冻结骨干实验说明新专家能够从示范中学会控制。单终点干预说明它确实用到了终点之前的信息。任务对照把优势进一步定位到双臂抬放、瓶杯摆放和抓取后的落位。接下来最有价值的检验，是在两种策略都抓稳物体之后，测量近期预测能否帮助机器人更常把它放到正确的位置，并在下一次动作后保持已有成果。</p>
 </article>
 </section>

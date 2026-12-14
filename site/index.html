@@ -2,11 +2,11 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0a">
 <title>WFAN0 Technical Report · Multi-horizon visual forecasting for long-horizon manipulation</title>
-<meta name="description" content="WFAN0 uses three visual forecasts to guide 32 actions. It exceeds published π₀.₅ results on 10 of 14 tested RoboSPA families at L3 and eight at both L3 and L5. Explore the architecture, individual tasks and physical robot trials.">
+<meta name="description" content="Watch two SO-101 arms stack five bowls on a plate. WFAN0 uses three visual horizons to guide 32 actions. Explore results on 14 RoboSPA families, including 10 L3 leads over published π₀.₅ results.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/technical.css?v=so101-control-1">
-<script src="assets/report-data.js?v=study-20261214" defer></script><script src="assets/app.js?v=study-20261214" defer></script><link rel="stylesheet" href="assets/step12000.css?v=z5-v2">
-<link rel="stylesheet" href="assets/field-report.css?v=study-20261214">
-<script src="assets/field-report.js?v=study-20261214" defer></script>
+<script src="assets/report-data.js?v=bowls-82" defer></script><script src="assets/app.js?v=bowls-82" defer></script><link rel="stylesheet" href="assets/step12000.css?v=z5-v2">
+<link rel="stylesheet" href="assets/field-report.css?v=bowls-82">
+<script src="assets/field-report.js?v=bowls-82" defer></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="Sections"><a href="#approach">LaWAM</a><a href="#architecture">Model</a><a href="#time-lab">Timing</a><a href="#foresight">Forecasts</a><a href="#comparison">Robot trials</a><a href="#results">Simulation</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -15,32 +15,26 @@
     <div class="cover-copy">
       <div class="issue"><i></i> WFAN0 &nbsp; / &nbsp; TECHNICAL REPORT &nbsp; · &nbsp; 2026.12</div>
       <h1 id="hero-title">Three horizons.<br><em>One goal</em> per<br>action.</h1>
-      <p>WFAN0 extends LaWAM’s visual subgoal to three horizons at 0.4, 0.8 and 1.6 seconds. Each of 32 actions can draw on all three forecasts, linking the next contact to the eventual placement.</p>
+      <p>Five bowls, two grippers and an empty plate. The left arm places two bowls. The right arm adds three. Each placement changes the next approach and release height. WFAN0 uses three visual forecasts to guide the next 32 actions.</p>
       <a class="cover-finding" href="#robospa-table"><span>ROBOSPA &nbsp; / &nbsp; 14 LONG-HORIZON TASK FAMILIES</span>WFAN0 exceeds published π₀.₅ scores on <strong>10 families at L3</strong> and eight at both L3 and L5. <i aria-hidden="true">↗</i></a>
-      <div class="hero-links"><a class="button primary" href="#approach">Compare with LaWAM <span aria-hidden="true">↓</span></a><a class="text-link" href="#foresight">Inspect the forecasts &nbsp; ↗</a></div>
+      <div class="hero-links"><a class="button primary" href="#approach">Explore the model <span aria-hidden="true">↓</span></a><a class="text-link" href="#foresight">Inspect the forecasts &nbsp; ↗</a></div>
     </div>
-    <figure class="layers" id="layers">
-      <div class="layer-sky" aria-hidden="true"></div>
-      <div class="layer-field">
-        <div class="layer-grid" aria-hidden="true"></div>
-        <svg class="field-orbits" viewBox="0 0 600 470" aria-hidden="true" fill="none">
-          <ellipse cx="270" cy="325" rx="258" ry="121" stroke="currentColor"/>
-          <ellipse cx="270" cy="325" rx="282" ry="137" stroke="currentColor" stroke-dasharray="2 7"/>
-          <path d="M270 58V460M26 250L503 400M49 412L515 235" stroke="currentColor" stroke-dasharray="3 6"/>
-        </svg>
-        <a href="#viewer" class="plane plane-2" data-plane="2">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a><a href="#viewer" class="plane plane-1" data-plane="1">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a><a href="#viewer" class="plane plane-0" data-plane="0">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a>
+    <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
+      <figcaption>
+        <strong id="take-title">Five bowls, two arms</strong>
+        <span>SO-101 &nbsp; / &nbsp; HELD-OUT DEMO</span>
+      </figcaption>
+      <video id="foresight-video" width="768" height="432" src="assets/media/so101-five-bowls.mp4" poster="assets/media/so101-five-bowls.jpg" controls muted loop playsinline preload="metadata" aria-label="Overhead demonstration of two robot arms stacking five bowls on the central plate" aria-describedby="take-note">
+        <a href="assets/media/so101-five-bowls.mp4">Open recording</a>
+      </video>
+      <div class="take-controls" hidden>
+        <button type="button" id="take-play" aria-controls="foresight-video">Play</button>
+        <input type="range" id="take-progress" min="0" max="37.8" step="0.03333333333333333" value="0" aria-label="Five-bowl playback position">
+        <span id="take-time">0:00 / 0:38</span>
+        <button type="button" id="take-expand" aria-controls="foresight-video">Full screen</button>
       </div>
-      <figcaption><span>SO-101 &nbsp; / &nbsp; HELD-OUT DEMO &nbsp; · &nbsp; <span id="scene-clock"></span></span>
-      <div class="switches" role="group" aria-label="Cover layers"><button type="button" data-mode="1" aria-pressed="true">Forecast</button><button type="button" data-mode="2" aria-pressed="false">Observed</button><button type="button" data-mode="3" aria-pressed="false">RGB</button></div></figcaption>
+      <div class="take-points" id="take-points" role="group" aria-label="Jump to part of the demonstration"></div>
+      <p id="take-note">Overhead camera · 37.8 s at real speed · used for offline forecast evaluation</p>
     </figure>
   </div>
   <div class="shell-stage highlights">
@@ -52,13 +46,13 @@
 
 <section id="approach" class="paper chapter">
 <div class="shell-prose chapter-intro reveal">
-  <span class="eyebrow">01 / FROM LaWAM TO WFAN0</span>
-  <h2>One instruction, five placements</h2>
-  <p class="lead">“Blue blocks on the left, orange blocks on the right.” In RoboSPA L5 episode 514098 the robot sorted all five blocks. The instruction stayed the same after the first placement. The position of the gripper, the remaining objects and the free space on the table all changed.</p>
-  <p>If a blue block lands neatly on the right, we would first check how the policy relates color to destination. If the arm moves left but drops the block just before reaching the target, the grasp, route and release timing deserve attention. Both attempts earn the same terminal score. They point to different ways to improve control.</p>
-  <p><strong>How can a robot keep the task in mind while revising its next move?</strong> A vision-language backbone represents the instruction in context. A forecast branch describes where the image may change. An independently trained action expert combines both with recent robot states to produce continuous control targets.</p>
-  <p>All five placements passed the terminal checks in this episode. Across 100 L5 trials, WFAN0 completed the task 25 times, against a published π₀.₅ score of 18%. To investigate the seven-point gap, we begin with the information available before a grasp.</p>
-  <nav class="study-links" aria-label="Report highlights"><a class="text-link" href="#expert-training">Training the expert →</a><a class="text-link" href="#forecast-study">Testing three horizons →</a><a class="text-link" href="#robospa-study">All 14 comparisons →</a></nav>
+  <span class="eyebrow">01 / FROM STACKING TO FORECASTING</span>
+  <h2>Each bowl changes the next move</h2>
+  <p class="lead">Five bowls surround an empty plate. The left gripper lifts the bowl on the left and releases it over the plate. It then reaches toward the upper left. The plate has stayed still, but the destination has changed. The second bowl needs to clear the first rim and settle inside it.</p>
+  <p>Around 18 seconds, the right arm reaches for the bowl nearest the bottom of the frame. It then picks up the bowls on the right and upper right. All five trips lead toward the center, but the approach, clearance and release height differ each time. Repeating the first movement four more times would miss the other bowls.</p>
+  <p><strong>As the gripper approaches the rim, how can it account for where the bowl needs to land?</strong> WFAN0 forecasts visual features 0.4, 0.8 and 1.6 seconds ahead from one observation. The expert can consult near-term contact cues and the later spatial arrangement while producing the whole action sequence. A fresh image and joint state guide the following plan.</p>
+  <p>The opening footage is a held-out demonstration. Later we pause it as the gripper approaches the first bowl and ask what the model can anticipate from observations available up to that point. Subsequent camera frames let us test the forecast. Autonomous task completion is evaluated separately.</p>
+  <nav class="study-links" aria-label="Report highlights"><a class="text-link" href="#lawam">Compare LaWAM →</a><a class="text-link" href="#expert-training">Training the expert →</a><a class="text-link" href="#forecast-study">Testing three horizons →</a><a class="text-link" href="#robospa-study">All 14 comparisons →</a></nav>
 </div>
 <figure class="lineage shell-stage reveal" id="lawam">
   <figcaption><div><span class="issue">FIG. 01 &nbsp; / &nbsp; POLICY DESIGN</span>
@@ -227,25 +221,52 @@
   <p class="lead">As the arm lifts a bowl, most of the table stays still. We evaluated the 12k checkpoint on eight held-out robot demonstrations. At 1.6 seconds, WFAN0 reduces full-frame feature MSE by <strong data-far-gain></strong> compared with keeping the current features fixed. On the quarter of patches with the largest observed changes, the reduction reaches <strong>40.91%</strong>.</p>
 
 </div>
-<figure class="shell-stage reveal" id="showcase" aria-label="WFAN0 forecast study in four figures and a short film">
-  <div class="switches" role="group" aria-label="Choose a figure or play the film">
+<div class="shell-stage forecast-layers dark reveal">
+  <div class="forecast-context"><span class="issue">SO-101 &nbsp; / &nbsp; SAME OBSERVATION</span>
+    <h3>Pause at seven seconds</h3>
+    <p>The first bowl is moving over the plate. The three layers share a starting frame and look ahead to 7.4, 7.8 and 8.6 seconds. Switch between predicted change, observed change and camera frames to inspect the bowl and left gripper.</p>
+    <a href="#five-bowls" class="text-link" data-replay-time="7">Replay the recording at 7 s ↑</a>
+  </div>
+    <figure class="layers" id="layers">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="layer-field">
+        <div class="layer-grid" aria-hidden="true"></div>
+        <svg class="field-orbits" viewBox="0 0 600 470" aria-hidden="true" fill="none">
+          <ellipse cx="270" cy="325" rx="258" ry="121" stroke="currentColor"/>
+          <ellipse cx="270" cy="325" rx="282" ry="137" stroke="currentColor" stroke-dasharray="2 7"/>
+          <path d="M270 58V460M26 250L503 400M49 412L515 235" stroke="currentColor" stroke-dasharray="3 6"/>
+        </svg>
+        <a href="#viewer" class="plane plane-2" data-plane="2">
+          <span class="plane-tile tile"><i></i></span>
+          <span class="plane-tag"><b></b><small></small></span>
+        </a><a href="#viewer" class="plane plane-1" data-plane="1">
+          <span class="plane-tile tile"><i></i></span>
+          <span class="plane-tag"><b></b><small></small></span>
+        </a><a href="#viewer" class="plane plane-0" data-plane="0">
+          <span class="plane-tile tile"><i></i></span>
+          <span class="plane-tag"><b></b><small></small></span>
+        </a>
+      </div>
+      <figcaption><span>SO-101 &nbsp; / &nbsp; HELD-OUT DEMO &nbsp; · &nbsp; <span id="scene-clock"></span></span>
+      <div class="switches" role="group" aria-label="Forecast layers"><button type="button" data-mode="1" aria-pressed="true">Forecast</button><button type="button" data-mode="2" aria-pressed="false">Observed</button><button type="button" data-mode="3" aria-pressed="false">RGB</button></div></figcaption>
+    </figure>
+</div>
+<figure class="shell-stage reveal" id="showcase" aria-label="WFAN0 forecast results">
+  <div class="switches" role="group" aria-label="Select a figure">
     <button type="button" data-plate="01-spatial-gain" aria-pressed="true">01　Spatial gain</button>
     <button type="button" data-plate="02-validation-windows">02　Windows</button>
     <button type="button" data-plate="03-posterior-reference">03　Posterior</button>
     <button type="button" data-plate="04-temporal-memory">04　Memory</button>
-    <button type="button" data-plate="film"><span aria-hidden="true">▶</span> Film · 23.2 s</button>
   </div>
   <div class="showcase-media">
     <a href="assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener"><img src="assets/media/showcase/01-spatial-gain.jpg" width="1200" height="675" loading="lazy" alt="Patch error differences for one frame. Cyan marks lower error and orange marks higher error."></a>
-    <video hidden controls playsinline muted preload="none" poster="assets/media/showcase/01-spatial-gain.jpg" src="assets/media/showcase/WFAN0-showcase.mp4" aria-label="WFAN0 forecast study, silent film with Chinese labels"></video>
   </div>
   <figcaption>
-    <p aria-live="polite">For offline scoring we select 64 of 256 patches per window by measured change. With equal weight per demonstration, feature MSE falls from 0.79644 to 0.47058. The map shows one window from episode 82. Cyan marks lower error and orange marks higher error.</p>
+    <p aria-live="polite">For offline scoring we select 64 of 256 patches per window by measured change. With equal weight per demonstration, feature MSE falls from 0.79644 to 0.47058. The map shows one window from the opening five-bowl demonstration. Cyan marks lower error and orange marks higher error.</p>
     <div class="showcase-links">
       <a class="showcase-open" href="assets/media/showcase/01-spatial-gain.png" target="_blank" rel="noopener">Open 4K figure ↗</a>
       <a href="assets/media/showcase/summary.csv" download>Summary CSV</a>
       <a href="assets/media/showcase/window-evidence.csv" download>Window CSV</a>
-      <a href="assets/media/showcase/WFAN0-showcase.zip" download>Download all · 18 MB · Chinese figures and notes ↓</a>
     </div>
   </figcaption>
 </figure>
@@ -266,7 +287,7 @@
     <div class="switches" id="scene-jumps" role="group" aria-label="Demonstration phase"></div>
     <div class="switches" id="time-jumps" role="group" aria-label="Forecast horizon"></div>
     <div class="frame-reading" aria-live="polite"><strong id="frame-time"></strong><p id="frame-copy"></p></div>
-    <a href="#foresight-video" class="text-link">Watch the full sequence and inspect errors ↓</a>
+    <a href="#five-bowls" class="text-link">Watch the five-bowl demonstration ↑</a>
   </figcaption>
 </figure>
 <article class="shell-prose essay reveal">
@@ -276,12 +297,11 @@
 </article>
 
 <div class="shell-stage foresight-panel z5-stage reveal">
-<div class="foresight-media"><div class="z5-heading"><span class="media-label">SO-101 · HELD-OUT EPISODE 82</span><span class="mono">30 FPS / 37.8s / 1×</span><div class="switches z5-toggle" role="group" aria-label="Choose the heatmap layout"><button type="button" data-z5-view="heatmaps" aria-controls="foresight-video" aria-pressed="true">Heatmaps</button><button type="button" data-z5-view="comparison" aria-controls="foresight-video" aria-pressed="false">With camera views</button></div></div>
-<video id="foresight-video" controls muted playsinline preload="metadata" width="1600" height="728" src="assets/media/z5_step12000/tabletop-v2/three-horizons.mp4" poster="assets/media/z5_step12000/tabletop-v2/three-horizons.jpg" aria-label="Three-horizon causal forecast versus actual future on a held-out real-robot demonstration"></video>
-<p>The top row shows predictions and the bottom row shows observations at 0.4, 0.8 and 1.6 seconds from left to right. Switch to the camera views to check the corresponding footage at the same time. Brightness encodes the magnitude of feature change on one P99 Inferno scale [0, 34.85] across all horizons and frames.</p>
-<div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="Reviewed stages: seek the video"></div>
+<div class="foresight-media"><div class="z5-heading"><span class="media-label">FIVE BOWLS · FIRST PICK AND PLACE</span><span class="mono">SO-101 &nbsp; / &nbsp; 30 FPS</span></div>
+<p>Inspect three instants from the opening recording. Each still pairs the current frame with predicted change, observed change and the future frame. Rows correspond to 0.4, 0.8 and 1.6 seconds. All heatmaps use a shared P99 Inferno scale [0, 34.85].</p>
+<div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="Choose a still"></div>
 <details id="z5-frame-viewer" class="z5-frame-viewer"><summary>Expand the four-column comparison</summary><figure><img id="z5-reviewed-image" width="1920" height="972" loading="lazy" alt=""><figcaption><span id="z5-frame-caption"></span> <a id="z5-image-link" target="_blank" rel="noopener">Open full-size PNG</a></figcaption></figure></details>
-<p class="z5-review-note">All panels share a fixed crop and perspective correction. Metrics use the original full-frame features. Stage labels help locate the action. Dashes mark unavailable predictions or observations.</p></div></div>
+<p class="z5-review-note">The opening video and stills use the same tabletop crop. Quantitative results use the full-frame features.</p></div></div>
 <article class="shell-prose essay reveal">
   <h3>The largest relative gain still leaves the largest error</h3>
   <p>From 0.4 to 1.6 seconds, error for the unchanged-scene reference goes from <span data-mse="current_mse"></span>. WFAN0 error also rises from <span data-mse="causal_mse"></span>. Holding a scene still becomes a weaker forecast as the scene changes, so the relative gain and absolute error tell complementary stories.</p>
@@ -369,12 +389,13 @@
   <span class="eyebrow">07 / TASK PERFORMANCE</span>
   <h2>Higher L3 success on 10 long-horizon task families</h2>
   <p class="lead">Across 14 evaluated RoboSPA families, WFAN0 exceeds the published π₀.₅ score on 10 at L3. Eight also lead at L5. With equal weight for every family, the mean margins are 9.71 percentage points at L3 and 2.21 points at L5.</p>
-  <p>RoboSPA uses a separate adaptation per family. LIBERO tests one policy across four suites. The videos below illustrate individual runs. <a class="text-link" href="#robospa-table">See all 14 results →</a></p>
+  <p>RoboSPA uses a separate adaptation per family. LIBERO tests one policy across four suites.</p>
+  <div class="study-links"><a href="#demonstration">五碗叠放回放 →</a><a href="#pot-replay">双臂抬锅回放 →</a><a href="#robospa-table">14 项成绩 →</a><a href="#placement">双摩卡壶落位 →</a></div>
 
 </div>
 
 <div class="playback dark"><div class="shell-stage showcase reveal" id="demonstration">
-<div class="showcase-tabs" id="video-tabs" role="tablist" aria-label="Real-robot tasks and simulation demonstration"></div>
+<div class="showcase-tabs" id="video-tabs" role="tablist" aria-label="RoboSPA simulation"></div>
 <div class="showcase-hud"><div id="video-hud"></div><div id="video-view" class="segmented" role="group" aria-label="Model view"><button type="button" data-view="compare" aria-pressed="true">Compare · WFAN0 vs π₀.₅</button><button type="button" data-view="wfan" aria-pressed="false">WFAN0 only</button><button type="button" data-view="pi05" aria-pressed="false">π₀.₅ only</button></div></div>
 <div id="video-stage" class="video-stage" role="tabpanel" tabindex="0"></div>
 <div class="video-caption"><strong id="video-caption-title"></strong><p id="video-caption"></p></div>
@@ -383,10 +404,36 @@
 </div>
 <article class="shell-prose essay reveal" id="robospa-study">
   <span class="issue study-tag">ROBOSPA / 14 TASK FAMILIES</span>
-  <h3>Ten L3 leads, eight at both levels</h3>
-  <p>A long instruction can require selecting an object, transporting it, triggering a mechanism and returning to an earlier location. We applied the official terminal checks with unseen instructions in 100 valid episodes per family and level. An individual grasp or placement is only part of that sequence.</p>
-  <p>The opening block task scored 62% versus 24% at L3, a 38-point gap. At L5 it narrowed to 25% versus 18%. <strong>Repeated two-arm pot lifts</strong> followed a different pattern. WFAN0 achieved 93% and 97% against a published π₀.₅ score of 63% at both levels. The arms continued to coordinate across repeated lifts.</p>
-  <p>Two families led at L3 alone. Placing a phone and pressing a stapler, and tapping objects in order, gained 18 and 12 points at L3. At L5 they finished just zero and one trials respectively. Separating these cases shows how much of the L3 advantage carried over.</p>
+  <h3>Can two grippers lift the same pot five times?</h3>
+  <p>Each gripper takes one handle. The arms lift the pot together, set it down and line up with the handles again. This RoboSPA L5 episode progresses from 0/5 to 5/5 in the top-left rollout. Switch views at any instant to compare three forecast horizons or isolate changes around the pot and arms.</p>
+  <p><strong>This task has the largest L5 lead among the 14 families.</strong> WFAN0 completed 93/100 L3 and 97/100 L5 episodes against published π₀.₅ scores of 63% at both levels. Both views show the same rollout. Switching views preserves the playback position.</p>
+</article>
+<figure class="shell-stage pot-replay dark reveal" id="pot-replay" aria-labelledby="pot-title">
+  <div class="pot-content">
+    <span class="issue">ROBOSPA L5 &nbsp; / &nbsp; SIMULATION</span>
+    <h3 id="pot-title">Five consecutive two-arm lifts</h3>
+    <div class="switches" role="group" aria-label="Choose a pot-lift view">
+      <button type="button" data-pot="horizons" aria-pressed="true" aria-controls="pot-video">Three horizons</button>
+      <button type="button" data-pot="arms" aria-pressed="false" aria-controls="pot-video">Pot and arms</button>
+    </div>
+    <p id="pot-reading" aria-live="polite">The rollout is at top left. Top right, bottom left and bottom right show changes predicted 0.4, 0.8 and 1.6 seconds ahead. Watch how the highlighted areas shift as the grippers reach both handles.</p>
+    <div class="pot-score"><span><small>WFAN0 · L5</small>97%</span><span><small>π₀.₅ · L5</small>63%</span></div>
+    <p class="pot-note">100 episodes per level · π₀.₅ from RoboSPA Table 15. Color indicates predicted feature change.</p>
+  </div>
+  <div class="pot-media">
+    <video id="pot-video" width="1440" height="1192" src="assets/media/pot-horizons.mp4" poster="assets/media/pot-horizons.jpg" controls playsinline muted preload="none" aria-label="RoboSPA bimanual pot-lift simulation" aria-describedby="pot-reading"></video>
+    <div class="take-controls" hidden>
+      <button type="button" id="pot-play" aria-controls="pot-video">播放</button>
+      <input type="range" id="pot-progress" min="0" max="21.466666666666665" step="0.06666666666666667" value="0" aria-label="双臂抬锅回放进度">
+      <span id="pot-time">0:00 / 0:22</span>
+      <button type="button" id="pot-expand" aria-controls="pot-video">全屏</button>
+    </div>
+  </div>
+</figure>
+<article class="shell-prose essay reveal">
+  <h3>Ten leads at L3, eight at both levels</h3>
+  <p>Each RoboSPA family has 100 trials per level with unseen instructions and terminal scoring. Bottle and cup placement leads by 27 points at L3 and 26 at L5. For block sorting the gap drops from 38 points at L3 to seven at L5.</p>
+  <p>Phone placement with stapler use and ordered tapping lead only at L3, by 18 and 12 points. At L5 they finished zero and one episodes respectively. The table lists every evaluated family alongside the published reference.</p>
 </article>
 <figure id="robospa-table" class="shell-stage study-board reveal" aria-labelledby="family-title">
   <figcaption>
@@ -424,8 +471,42 @@
 <article class="shell-prose essay reveal" id="placement">
   <span class="issue study-tag">LIBERO / PAIRED SCENES</span>
   <h3>Both pots were lifted. Did both stay in place?</h3>
-  <p>The two-moka-pot task requires both pots to finish inside the target area. A failed run might involve missing the second grasp or losing a pot while carrying it. In 22 of 40 paired scenes both policies had contacted and lifted both pots.</p>
-  <p><strong>In those 22 scenes, WFAN0 finished with both pots in place 21 times, compared with 13 for π₀.₅.</strong> An eight-scene gap remains after the common lift milestone. Replay can now focus on releases outside the boundary or displacement of the first pot while moving the second. These counts apply only to the shared-lift subset.</p>
+  <p>The two-moka-pot task requires both pots to finish inside the target area. A failed run might involve missing the second grasp or losing a pot while carrying it. In 22 of 40 paired scenes, each policy grasped and held both pots off the table in turn.</p>
+  <figure class="moka-chart" id="moka-chart" aria-labelledby="moka-title">
+    <figcaption id="moka-title">Scenes ending with both moka pots in the target area</figcaption>
+    <div class="moka-examples">
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+        <defs>
+          <g id="moka-icon" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 8h7v8h-4M-11 8h-7l8 7" fill="none"/>
+            <path d="M-11 8h22l-3 12h-16Z M-8 22H8l4 14h-24Z" fill="currentColor" fill-opacity=".16"/>
+            <path d="M-11 7L0 3l11 4M0 2V0M-3 9l1 10m4 0L3 9m-5 14-2 12m6-12 2 12" fill="none"/>
+          </g>
+        </defs>
+      </svg>
+      <div>
+        <svg viewBox="0 0 158 62" aria-hidden="true">
+          <rect x="4" y="3" width="98" height="56" rx="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" fill="currentColor" fill-opacity=".07"/>
+          <use href="#moka-icon" x="30" y="12"/><use href="#moka-icon" x="76" y="12"/>
+          <path d="m121 30 7 7 14-15" stroke="currentColor" stroke-width="3" fill="none"/>
+        </svg>
+        <span>放对 · 两只都在区内</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 158 62" aria-hidden="true">
+          <rect x="4" y="3" width="98" height="56" rx="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" fill="currentColor" fill-opacity=".07"/>
+          <use href="#moka-icon" x="30" y="12"/><use href="#moka-icon" x="130" y="12"/>
+          <path d="M70 24l12 12M82 24 70 36" stroke="currentColor" stroke-width="2.5"/>
+        </svg>
+        <span>未放对 · 一只在区外</span>
+      </div>
+    </div>
+    <p class="moka-key">落位判据示意，虚线框代表目标区。</p>
+    <div id="moka-series"></div>
+    <p>Each square counts one scene. Filled squares indicate both pots finished inside the target. Rows are sorted by outcome, so column positions do not identify paired scenes.</p>
+  </figure>
+  <p><strong>An eight-scene gap remains after both policies lifted the two pots.</strong> Replay review can now focus on the carry, release near the target boundary and contact with the first pot while placing the second. Terminal counts alone cannot distinguish these causes.</p>
+  <p class="source-note">This comparison covers 22 of 40 paired scenes. WFAN0 executed 32 actions per plan and the locally evaluated official π₀.₅ checkpoint executed five. The two execution settings differ, so this gap cannot be attributed to model architecture alone.</p>
 </article>
 <article class="shell-prose essay reveal" id="failure-stages">
   <span class="issue study-tag">ROBOSPA / L5</span>
@@ -439,7 +520,7 @@
 <article class="shell-prose essay reveal" id="conclusion">
   <span class="issue study-tag">CONCLUSIONS / WFAN0</span>
   <h3>From short forecasts to sustained manipulation</h3>
-  <p>Return to the five blocks. The robot must preserve the color rule while finding a new approach after every placement. WFAN0 retains a pretrained representation of the task and trains a new expert to consult recent motion and anticipated visual change at every plan.</p>
+  <p>Return to the stack at the center of the table. The first bowl lands on an empty plate. Every later bowl has to fit the rim left by the previous placement. The goal stays fixed while the approach keeps changing. Each WFAN0 plan brings together task context, recent motion and anticipated visual change.</p>
   <p>The frozen-backbone experiment demonstrates that the new expert can learn control. The endpoint intervention shows sensitivity to earlier forecasts. Task comparisons highlight coordinated lifts, bottle and cup placement, and placement after grasp. A decisive next test would ask whether intermediate forecasts help a robot that has already secured an object place it correctly and preserve that progress on its next move.</p>
 </article>
 </section>

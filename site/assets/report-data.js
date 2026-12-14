@@ -46,7 +46,9 @@ window.WFAN_REPORT_DATA = {
       "paired_scenes": 40,
       "both_lifted_two_pots": 22,
       "wfan_both_placed": 21,
-      "pi05_both_placed": 13
+      "pi05_both_placed": 13,
+      "wfan_execution_prefix": 32,
+      "pi05_execution_prefix": 5
     },
     "libero_intervention": {
       "metric": "Normalized six-axis flow velocity MSE at u=0.5. Fixed trained model and noise. No retraining.",
@@ -582,6 +584,26 @@ window.WFAN_REPORT_DATA = {
       }
     ]
   },
+  "pot_replay": {
+    "setting": "RoboSPA L5",
+    "task": "Repeated bimanual pot lift",
+    "views_of_same_run": true,
+    "fps": 15,
+    "frames": 322,
+    "duration_seconds": 21.466666666666665,
+    "audio": false,
+    "width": 1440,
+    "height": 1192,
+    "poster": "assets/media/pot-horizons.jpg",
+    "horizons": {
+      "src": "assets/media/pot-horizons.mp4",
+      "sha256": "f9101fcd19f560e970e6c806ea5eaa443c650f51fda588eee1f69df06b615415"
+    },
+    "arms": {
+      "src": "assets/media/pot-arms.mp4",
+      "sha256": "50eee6c020c66e9ce8f946bfe05122ed78d16482754e8dc84e6a3045ced67355"
+    }
+  },
   "video": {
     "file": "assets/media/wfan0-five-bowl-stacking.mp4",
     "setting": "RoboSPA L5 simulation",
@@ -669,46 +691,6 @@ window.WFAN_REPORT_DATA = {
   },
   "videos": [
     {
-      "id": "real_five_bowls",
-      "enabled": false,
-      "preferred": false,
-      "status": "running",
-      "src": null,
-      "poster": null,
-      "fps": null,
-      "audio": null,
-      "title": {
-        "zh": "真机实测 · 双臂五碗连续叠放",
-        "en": "Real-world · dual-arm five-bowl stacking"
-      },
-      "short": {
-        "zh": "真机闭环实测 · 进行中",
-        "en": "Real-robot closed loop · running"
-      },
-      "setting": {
-        "zh": "双臂 SO-101 · 12-DoF",
-        "en": "Dual-arm SO-101 · 12-DoF"
-      },
-      "caption": {
-        "zh": "真机实验已启动。实测视频导出后将在这里展示。",
-        "en": "Real-robot experiments are running. The recorded rollout will appear here when available."
-      },
-      "placeholder": {
-        "zh": "实机实验进行中",
-        "en": "Real-robot experiments in progress"
-      },
-      "autonomous": null,
-      "chunk": 32,
-      "execute": null,
-      "protocol_verified": false,
-      "source_speed": null,
-      "chapters": [],
-      "protocol_note": {
-        "zh": "双臂 SO-101 真机研究线已启动。发布素材时需绑定回合标识、权重、动作前缀、原始倍速与自主执行范围。",
-        "en": "The dual-arm SO-101 study is running. Released media should identify the episode, checkpoint, executed prefix, source speed, and scope of autonomy."
-      }
-    },
-    {
       "id": "latent_five_bowls",
       "enabled": true,
       "preferred": false,
@@ -792,146 +774,82 @@ window.WFAN_REPORT_DATA = {
       }
     },
     {
-      "id": "long_horizon",
-      "enabled": false,
-      "preferred": false,
-      "status": "planned",
-      "src": null,
-      "poster": null,
-      "fps": null,
-      "audio": null,
-      "title": {
-        "zh": "多阶段长程操作",
-        "en": "Multi-stage long-horizon manipulation"
-      },
-      "short": {
-        "zh": "多阶段长程操作",
-        "en": "Long-horizon manipulation"
-      },
-      "setting": {
-        "zh": "待补执行视频",
-        "en": "Rollout pending"
-      },
-      "caption": {
-        "zh": "为带检查点与回合标识的连续执行视频保留。",
-        "en": "Reserved for a continuous rollout with checkpoint and episode identifiers."
-      },
-      "placeholder": {
-        "zh": "等待执行视频",
-        "en": "Awaiting rollout"
-      },
-      "autonomous": null,
-      "source_speed": null,
-      "chapters": []
-    },
-    {
-      "id": "return_boundary",
-      "enabled": false,
-      "preferred": false,
-      "status": "planned",
-      "src": null,
-      "poster": null,
-      "fps": null,
-      "audio": null,
-      "title": {
-        "zh": "物理归位边界回放 · <4 cm",
-        "en": "Return-to-origin boundary · <4 cm"
-      },
-      "short": {
-        "zh": "归位边界回放",
-        "en": "Return boundary replay"
-      },
-      "setting": {
-        "zh": "物理判据诊断",
-        "en": "Physical-criterion diagnostics"
-      },
-      "caption": {
-        "zh": "展示位置、接触与释放判据的逐帧回放槽位。",
-        "en": "Frame-review slot for position, contact, and release criteria."
-      },
-      "placeholder": {
-        "zh": "等待边界案例",
-        "en": "Awaiting boundary case"
-      },
-      "autonomous": null,
-      "source_speed": null,
-      "chapters": []
-    },
-    {
       "id": "step12000_heldout",
       "enabled": true,
       "preferred": false,
       "status": "verified",
-      "src": "assets/media/z5_step12000/tabletop-v2/three-horizons.mp4",
-      "poster": "assets/media/z5_step12000/tabletop-v2/three-horizons.jpg",
+      "src": "assets/media/so101-five-bowls.mp4",
+      "poster": "assets/media/so101-five-bowls.jpg",
       "fps": 30,
       "audio": false,
       "title": {
-        "zh": "真机潜空间预见 · 留出轨迹热力图",
-        "en": "Real-robot latent foresight · held-out heatmaps"
+        "zh": "双臂五碗叠放 · 顶视实拍",
+        "en": "Two arms stacking five bowls · overhead view"
       },
       "short": {
-        "zh": "真机潜空间预见 · 留出轨迹",
-        "en": "Real-robot foresight · held-out"
+        "zh": "五碗叠放 · 真机示范",
+        "en": "Five-bowl robot demonstration"
       },
       "setting": {
-        "zh": "SO-101 留出示范 · step12000 · 三时点预测核验",
-        "en": "SO-101 held-out demonstration · step12000 · three-horizon audit"
+        "zh": "双臂 SO-101 · 留出示范",
+        "en": "Dual SO-101 arms · held-out demonstration"
       },
       "caption": {
-        "zh": "纯因果条件先验预测；真实未来仅用于对比面板。这是离线示范轨迹上的预测核验，不是闭环自主执行回合。",
-        "en": "Causal prior predictions; actual future observations appear only in comparison panels. An offline forecast audit on a recorded demonstration, not an autonomous closed-loop rollout."
+        "zh": "左臂放前两只碗，右臂依次放上其余三只。",
+        "en": "The left arm places two bowls. The right arm adds the remaining three."
       },
       "autonomous": false,
       "source_speed": 1,
-      "lockSpeed": true,
+      "lockSpeed": false,
       "protocol_verified": true,
       "chapters": [
         {
           "time": 5.2,
           "label": {
-            "zh": "抓碗前",
-            "en": "Before grasp"
+            "zh": "左臂取碗",
+            "en": "Left grasp"
           }
         },
         {
-          "time": 5.8,
+          "time": 17.8,
           "label": {
-            "zh": "抬碗转移",
-            "en": "Lift and transfer"
+            "zh": "右臂接手",
+            "en": "Right arm"
           }
         },
         {
-          "time": 7,
+          "time": 32.6,
           "label": {
-            "zh": "中心对齐",
-            "en": "Center alignment"
+            "zh": "最后落位",
+            "en": "Final placement"
           }
         }
       ],
       "chapter_note": {
-        "zh": "人工审阅阶段帧；不代表精确接触或完成时刻。",
-        "en": "Visually reviewed stages, not exact contact or completion timestamps."
+        "zh": "按原始录像时间定位操作片段。",
+        "en": "Chapter markers use the recording clock."
       },
       "protocol_note": {
-        "zh": "SO-101 留出示范 82 · 1,134 帧 · 30 FPS · 37.8 秒。预测仅使用当时可见的信息。六格共用 P99 Inferno 色阶 [0, 34.85]。画面统一裁切、校正。横线表示该位置没有对应数据。",
-        "en": "SO-101 held-out demonstration 82 · 1,134 frames · 30 FPS · 37.8 s. Forecasts use only information available at the anchor. All six panels use the same crop, perspective correction and P99 Inferno scale [0, 34.85]. A dash marks unavailable data."
+        "zh": "SO-101 五碗留出示范的原始顶视录像。原速、无叠层，仅裁切和校正桌面透视。与预测验证部分使用同一条示范，不计入自主任务完成率。",
+        "en": "Unannotated overhead footage of the held-out demonstration used for the forecast analysis. Original timing with a fixed crop and perspective correction. Excluded from autonomous success measurements."
       },
       "encoding": {
-        "source_codec": "MPEG-4 Part 2",
         "browser_codec": "H.264 High / yuv420p",
         "fast_start": true,
         "frames": 1134,
         "duration_seconds": 37.8,
         "fps": 30,
-        "width": 1600,
-        "height": 728,
+        "width": 768,
+        "height": 432,
         "cropped": true,
         "speed_changed": false,
-        "source_sha256": "edde8a97e8f92c4a273a6f9d1b8a00c2696ddc2be7c6bc6590c7abdb1c58d132",
-        "browser_sha256": "e895c61ccc08229b7a75b2f8a917fd1708430d687f6f27a8b6efa40333075751",
-        "perspective_corrected": true
-      }
+        "source_sha256": "cd54843c6539e39b802247f75014434ac3b072028c7dd4fd8764f5ddf3399153",
+        "browser_sha256": "e420653577a69812ba9938aa74bcb504f20fd1e9f92439cb60e2a0458abe1e47",
+        "perspective_corrected": true,
+        "source_width": 640,
+        "source_height": 480
+      },
+      "placement": "cover"
     }
   ],
   "diagnostics": {
@@ -978,8 +896,8 @@ window.WFAN_REPORT_DATA = {
         "en": "Future information, or extra supervision?"
       },
       "description": {
-        "zh": "分离预测特征、世界模型辅助监督与基础策略三种影响。 真机覆盖五碗叠放、桌面清理与快餐店配餐三任务。",
-        "en": "Separate predicted features, world-model auxiliary supervision, and the base policy. Real-robot studies cover Five-Bowl Stacking, Tabletop Cleanup, and Fast-Food Meal Assembly."
+        "zh": "分离预测特征、世界模型辅助监督与基础策略三种影响。 真机任务为双臂五碗叠放。",
+        "en": "Separate predicted features, world-model auxiliary supervision, and the base policy. The physical task is five-bowl stacking with two arms."
       },
       "status": "running",
       "controlled": {
@@ -1729,116 +1647,6 @@ window.WFAN_REPORT_DATA = {
             "en": "Measurements pending verification"
           },
           "config": "SO-101 · 32-D · H32",
-          "audio": null,
-          "fps": null
-        },
-        "chapters": []
-      },
-      {
-        "id": "desk_cleanup",
-        "title": {
-          "zh": "桌面清理",
-          "en": "Tabletop Cleanup"
-        },
-        "short": {
-          "zh": "02 · 桌面清理",
-          "en": "02 · Tabletop Cleanup"
-        },
-        "status": "running",
-        "challengeTag": {
-          "zh": "长程杂乱清理",
-          "en": "Long-horizon clutter clearing"
-        },
-        "challenge": {
-          "zh": "多物体顺序拾取归类",
-          "en": "Sequential pickup and sorting of multiple objects"
-        },
-        "protocolNote": {
-          "zh": "评测协议：匹配示范集与训练预算，无遥操作自主执行。逐回合记录、权重绑定与实测结果待核验。",
-          "en": "Evaluation protocol: matched demonstrations and training budget, autonomous execution without teleoperation. Episode records, checkpoint bindings, and measurements await verification."
-        },
-        "episodes": null,
-        "wfan": {
-          "videoSrc": null,
-          "poster": null,
-          "successRate": null,
-          "stageProgress": null,
-          "summary": {
-            "zh": "实测结果待核验",
-            "en": "Measurements pending verification"
-          },
-          "config": "SO-101 · 32-D · H32",
-          "audio": null,
-          "fps": null
-        },
-        "pi05": {
-          "videoSrc": null,
-          "poster": null,
-          "successRate": null,
-          "stageProgress": null,
-          "summary": {
-            "zh": "实测结果待核验",
-            "en": "Measurements pending verification"
-          },
-          "config": {
-            "zh": "匹配数据与训练预算",
-            "en": "Matched Data & Budget"
-          },
-          "audio": null,
-          "fps": null
-        },
-        "chapters": []
-      },
-      {
-        "id": "fast_food",
-        "title": {
-          "zh": "快餐店配餐",
-          "en": "Fast-Food Meal Assembly"
-        },
-        "short": {
-          "zh": "03 · 快餐店配餐",
-          "en": "03 · Fast-Food Meal Assembly"
-        },
-        "status": "running",
-        "challengeTag": {
-          "zh": "多阶段组合规划",
-          "en": "Multi-stage assembly planning"
-        },
-        "challenge": {
-          "zh": "按单多品类组合配餐",
-          "en": "Order-conditioned assembly across food categories"
-        },
-        "protocolNote": {
-          "zh": "评测协议：匹配示范集与训练预算，无遥操作自主执行。逐回合记录、权重绑定与实测结果待核验。",
-          "en": "Evaluation protocol: matched demonstrations and training budget, autonomous execution without teleoperation. Episode records, checkpoint bindings, and measurements await verification."
-        },
-        "episodes": null,
-        "wfan": {
-          "videoSrc": null,
-          "poster": null,
-          "successRate": null,
-          "stageProgress": null,
-          "summary": {
-            "zh": "实测结果待核验",
-            "en": "Measurements pending verification"
-          },
-          "config": "SO-101 · 32-D · H32",
-          "audio": null,
-          "fps": null
-        },
-        "pi05": {
-          "videoSrc": null,
-          "poster": null,
-          "successRate": null,
-          "stageProgress": null,
-          "summary": {
-            "zh": "实测结果待核验",
-            "en": "Measurements pending verification"
-          },
-          "config": {
-            "zh": "匹配数据与训练预算",
-            "en": "Matched Data & Budget"
-          },
           "audio": null,
           "fps": null
         },
@@ -2722,8 +2530,8 @@ window.WFAN_REPORT_DATA = {
       "colormap": "Inferno",
       "percentile": 99,
       "causal_targets": false,
-      "src": "assets/media/z5_step12000/tabletop-v2/three-horizons.mp4",
-      "poster": "assets/media/z5_step12000/tabletop-v2/three-horizons.jpg",
+      "src": "assets/media/so101-five-bowls.mp4",
+      "poster": "assets/media/so101-five-bowls.jpg",
       "reviewed_frames": [
         {
           "id": "grasp",
@@ -2756,14 +2564,14 @@ window.WFAN_REPORT_DATA = {
           "src": "assets/media/z5_step12000/tabletop-v2/alignment_reviewed_frame_000210.png"
         }
       ],
-      "width": 1600,
-      "height": 728,
+      "width": 768,
+      "height": 432,
+      "video_type": "held-out demonstration, clean overhead camera",
       "comparison": {
-        "src": "assets/media/z5_step12000/tabletop-v2/four-columns.mp4",
         "poster": "assets/media/z5_step12000/tabletop-v2/alignment_reviewed_frame_000210.png",
         "width": 1920,
         "height": 972,
-        "browser_sha256": "d156d87802ae0eb5ebc6eb8171185bd9eb4e6378130ae7f2bd4bcda0beee0d97"
+        "poster_sha256": "c5a3fcdd0c50d9806a79765526e3eea644027afc685c91c457a1b9ab9e1fecad"
       },
       "review_panel": {
         "x": 128,

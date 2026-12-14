@@ -78,7 +78,7 @@
   }
   function renderRealRobotBoard(tasks){
     const state=tasks.length && tasks.every(t=>t.status==='verified')?'verified':tasks.some(t=>t.status==='running')?'running':'planned';
-    return `<div class="real-board-heading"><div><span class="eyebrow">SO-101 / ${say('真机三任务套件','THREE REAL-ROBOT TASKS')}</span><h3>${say('SO-101 自主执行评测','SO-101 autonomous evaluation')}</h3></div><div>${badge(state)}<div class="model-legend"><span class="ours">WFAN0 (Ours)</span><span class="baseline">${say('π₀.₅ 基线','π₀.₅')}</span></div></div></div><div class="real-task-grid">${tasks.map((task,i)=>`<article class="real-task-card"><header><span class="eyebrow">0${i+1} / SO-101</span><h4>${esc(task.title)}</h4><span class="challenge-tag">${esc(task.challengeTag)}</span><small>${Number.isInteger(task.episodes)&&task.episodes>0?say(`每模型 ${task.episodes} 个评测回合`,`${task.episodes} evaluation episodes per model`):say('评测回合数待核验','Evaluation episode count pending')}</small></header>${renderRobotMetric(say('整回合成功率','Episode success rate'),task.wfan.successRate,task.pi05.successRate)}${renderRobotMetric(say('平均阶段完成率','Stage completion'),task.wfan.stageProgress,task.pi05.stageProgress)}<button type="button" class="quiet-button" data-watch-task="${esc(task.id)}">${say('查看任务视频 ↑','Watch footage ↑')}</button></article>`).join('')}</div><p class="technical-caption">${say('五碗训练前 2k 步的数据覆盖不同。自主执行单独评测，空缺表示尚无核验数据。','Training coverage for five bowls differs over the first 2k steps. Autonomous metrics require separate trials. Missing results are unmeasured.')}</p>`;
+    return `<div class="real-board-heading"><div><span class="eyebrow">SO-101 / ${say('五碗叠放','FIVE-BOWL STACKING')}</span><h3>${say('SO-101 自主执行评测','SO-101 autonomous evaluation')}</h3></div><div>${badge(state)}<div class="model-legend"><span class="ours">WFAN0 (Ours)</span><span class="baseline">${say('π₀.₅ 基线','π₀.₅')}</span></div></div></div><div class="real-task-grid">${tasks.map((task,i)=>`<article class="real-task-card"><header><span class="eyebrow">0${i+1} / SO-101</span><h4>${esc(task.title)}</h4><span class="challenge-tag">${esc(task.challengeTag)}</span><small>${Number.isInteger(task.episodes)&&task.episodes>0?say(`每模型 ${task.episodes} 个评测回合`,`${task.episodes} evaluation episodes per model`):say('评测回合数待核验','Evaluation episode count pending')}</small></header>${renderRobotMetric(say('整回合成功率','Episode success rate'),task.wfan.successRate,task.pi05.successRate)}${renderRobotMetric(say('平均阶段完成率','Stage completion'),task.wfan.stageProgress,task.pi05.stageProgress)}<button type="button" class="quiet-button" data-watch-task="${esc(task.id)}">${say('查看任务视频 ↑','Watch footage ↑')}</button></article>`).join('')}</div><p class="technical-caption">${say('五碗训练前 2k 步的数据覆盖不同。自主执行单独评测，空缺表示尚无核验数据。','Training coverage for five bowls differs over the first 2k steps. Autonomous metrics require separate trials. Missing results are unmeasured.')}</p>`;
   }
   function pauseDemo(){playing=false;playEpoch++;stage?.setAttribute('aria-busy','false');allPlayers().forEach(v=>v.pause());updateTransport();}
   function seekDemo(time){if(!Number.isFinite(time))return;timeline=Math.max(0,time);readyPlayers().forEach(v=>{v.currentTime=clamp(time,0,v.duration);});updateTransport();}
@@ -174,7 +174,7 @@
     if(autoplay&&!motion.matches){const start=()=>{if(videoVisible&&readyPlayers().length===players().length)playDemo();};allPlayers().forEach(v=>v.addEventListener('loadedmetadata',start,{once:true}));}
   }
   if(stage){
-    const tabs=[...realTasks.filter(t=>t.wfan.videoSrc || t.pi05.videoSrc).map(t=>({id:t.id,label:t.short||t.title,status:t.status})),...D.videos.filter(v=>v.enabled&&v.src).map(v=>({id:v.id,label:v.short||v.title,status:v.status}))];
+    const tabs=[...realTasks.filter(t=>t.wfan.videoSrc || t.pi05.videoSrc).map(t=>({id:t.id,label:t.short||t.title,status:t.status})),...D.videos.filter(v=>v.enabled&&v.src&&v.placement!=='cover').map(v=>({id:v.id,label:v.short||v.title,status:v.status}))];
     $('#video-tabs').innerHTML=tabs.map(t=>`<button type="button" role="tab" id="video-tab-${esc(t.id)}" data-video="${esc(t.id)}" aria-controls="video-stage" aria-selected="false"><span>${esc(t.label)}</span>${badge(t.status)}</button>`).join('');
     $$('[data-video]').forEach(b=>b.addEventListener('click',()=>showTask(b.dataset.video)));
     stage.addEventListener('click',event=>{if(event.target.closest('[data-fallback]'))showTask(fallbackVideo.id,{autoplay:true});});
@@ -372,42 +372,85 @@
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseDemo();$('#foresight-video')?.pause();stopScan();stopCycle();}});motion.addEventListener('change',()=>{if(motion.matches){pauseDemo();stopScan();stopCycle();$$('.reveal').forEach(el=>el.classList.add('visible'));}});
 
-  // Reviewed held-out evidence uses its own player and never inherits the simulation source.
-  const foresightVideo=$('#foresight-video');
+  // Keep playback controls outside the image so the bottom two panels remain visible.
+  function bindRecording(video,id,chapters=[],autoStart=false){
+    const toggle=$('#'+id+'-play'), range=$('#'+id+'-progress'), expand=$('#'+id+'-expand');
+    const timeLabel=t=>clock(t).slice(1);
+    const points=$('#'+id+'-points');
+    if(points)points.innerHTML=chapters.map(c=>`<button type="button" data-replay-time="${c.time}" aria-controls="${video.id}"><span>${timeLabel(Math.round(c.time))}</span>${esc(c.label)}</button>`).join('');
+    const marks=points?$$('button',points):[];
+    const refresh=()=>{
+      const seconds=video.currentTime;
+      range.value=seconds;
+      const label=timeLabel(seconds)+' / '+timeLabel(Math.ceil(+range.max));
+      range.setAttribute('aria-valuetext',label);
+      $('#'+id+'-time').textContent=label;
+      toggle.textContent=video.paused?say('播放','Play'):say('暂停','Pause');
+      marks.forEach((b,i)=>{
+        const next=chapters[i+1]?.time??Infinity;
+        if(seconds>=chapters[i].time && seconds<next)b.setAttribute('aria-current','true');
+        else b.removeAttribute('aria-current');
+      });
+    };
+    const start=()=>video.play().catch(refresh);
+    const flip=()=>{
+      autoStart=false;
+      if(video.paused)start();else video.pause();
+    };
+    const jump=seconds=>{
+      autoStart=false;
+      video.pause();
+      if(!video.readyState && video.preload==='none')video.preload='metadata';
+      video.currentTime=seconds;
+      refresh();
+    };
+    if(points)$$('[data-replay-time]').forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.replayTime)));
+    range.addEventListener('input',()=>jump(+range.value));
+    toggle.addEventListener('click',flip);
+    video.addEventListener('click',()=>{if(!video.controls)flip();});
+    video.addEventListener('play',pauseDemo);
+    ['loadedmetadata','timeupdate','play','pause','seeked','ended'].forEach(event=>video.addEventListener(event,refresh));
+    if(!video.requestFullscreen && !video.webkitEnterFullscreen)expand.hidden=true;
+    expand.addEventListener('click',async()=>{
+      video.controls=true;
+      try{
+        if(video.requestFullscreen)await video.requestFullscreen();
+        else video.webkitEnterFullscreen();
+      }catch{video.controls=false;}
+    });
+    document.addEventListener('fullscreenchange',()=>{video.controls=document.fullscreenElement===video;});
+    video.addEventListener('webkitendfullscreen',()=>{video.controls=false;});
+    video.controls=false;
+    toggle.parentElement.hidden=false;
+    refresh();
+    if(!autoStart)return;
+    const inView=visible=>{
+      if(!visible){video.pause();return;}
+      if(autoStart && !document.hidden && !motion.matches){
+        autoStart=false;
+        start();
+      }
+    };
+    if('IntersectionObserver' in window)new IntersectionObserver(([e])=>inView(e.intersectionRatio>=.2),{threshold:.2}).observe(video);
+    else inView(true);
+    motion.addEventListener('change',()=>{if(motion.matches)video.pause();});
+  }
+  const take=$('#foresight-video'), pot=$('#pot-video');
+  const clip=D.videos.find(v=>v.placement==='cover');
+  if(take && clip)bindRecording(take,'take',clip.chapters,true);
+  if(pot)bindRecording(pot,'pot');
+
   const z5=D.step12000?.visualization;
-  if(foresightVideo&&z5){
-    if(foresightVideo.src!==asset(z5.src))foresightVideo.src=asset(z5.src);
-    foresightVideo.poster=asset(z5.poster);
-    foresightVideo.addEventListener('play',pauseDemo);
-    foresightVideo.addEventListener('ratechange',()=>{if(foresightVideo.playbackRate!==1)foresightVideo.playbackRate=1;});
-    if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)foresightVideo.pause();},{threshold:.15}).observe(foresightVideo);
-    let pendingSeek=null;
-    const seekFrame=()=>{if(pendingSeek!==null&&foresightVideo.readyState>=1){foresightVideo.currentTime=pendingSeek;pendingSeek=null;}};
-    foresightVideo.addEventListener('loadedmetadata',seekFrame);
-    // The two encodes have identical frame clocks. Load the alternate only on demand.
-    const layouts=$$('[data-z5-view]');
-    layouts.forEach(button=>button.addEventListener('click',()=>{
-      const view=button.dataset.z5View==='comparison'?z5.comparison:z5;
-      if(foresightVideo.src===asset(view.src))return;
-      const playing=!foresightVideo.paused&&!foresightVideo.ended;
-      pendingSeek=pendingSeek??foresightVideo.currentTime;
-      foresightVideo.pause();
-      foresightVideo.width=view.width;
-      foresightVideo.height=view.height;
-      foresightVideo.poster=asset(view.poster);
-      foresightVideo.src=asset(view.src);
-      layouts.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-      if(playing)foresightVideo.play().catch(()=>{ /* Native controls remain available. */ });
-    }));
+  if(z5 && $('#z5-keyframes')){
     const selectFrame=(index,seek=true)=>{
       const frame=z5.reviewed_frames[index];if(!frame)return;
       $$('[data-z5-frame]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.z5Frame)===index)));
       const caption=`${text(frame.label)} · ${frame.time.toFixed(1)}s · Frame ${frame.frame}`;
       const img=$('#z5-reviewed-image');img.src=asset(frame.src);img.alt=caption+' · '+say('三时点因果预测与真实未来特征变化对比','three-horizon causal versus actual future feature changes');
       $('#z5-frame-caption').textContent=caption;$('#z5-image-link').href=asset(frame.src);
-      if(seek){foresightVideo.pause();pendingSeek=frame.time;seekFrame();}
+      if(seek)$('#z5-frame-viewer').open=true;
     };
-    $('#z5-keyframes').innerHTML=z5.reviewed_frames.map((f,i)=>`<button type="button" data-z5-frame="${i}" aria-pressed="${i===0}" aria-controls="foresight-video z5-reviewed-image"><img src="${esc(asset(f.src))}" alt="" loading="lazy"><span><strong>${esc(f.label)}</strong><small>${f.time.toFixed(1)}s · Frame ${f.frame}</small></span><span class="z5-seek-label">${say('定位视频 / 选择大图','Seek / select image')}</span></button>`).join('');
+    $('#z5-keyframes').innerHTML=z5.reviewed_frames.map((f,i)=>`<button type="button" data-z5-frame="${i}" aria-pressed="${i===0}" aria-controls="z5-reviewed-image"><img src="${esc(asset(f.src))}" alt="" loading="lazy"><span><strong>${esc(f.label)}</strong><small>${f.time.toFixed(1)}s · Frame ${f.frame}</small></span><span class="z5-seek-label">${say('查看对照图','View still')}</span></button>`).join('');
     $$('[data-z5-frame]').forEach(b=>b.addEventListener('click',()=>selectFrame(Number(b.dataset.z5Frame))));
     selectFrame(Math.max(0,z5.reviewed_frames.findIndex(f=>f.src===z5.comparison.poster)),false);
   }
