@@ -34,11 +34,11 @@
 .source-note a,.figure-note a,.essay .text-link{display:inline-block;border-bottom:1px solid currentColor}
 .essay .text-link{margin-top:20px}
 .switches{display:flex;gap:4px;font:500 .82rem/1.38 var(--sans);flex-wrap:wrap}
-.switches button,.trace-steps button{
+.switches button{
   color:#becbbe;border:1px solid #ffffff29;background:transparent;border-radius:5px;
   padding:9px 14px;transition:background .25s,color .25s,border-color .25s;
 }
-.switches button:hover,.trace-steps button:hover{color:white;border-color:#abbd98}
+.switches button:hover{color:white;border-color:#abbd98}
 .switches [aria-pressed=true],.switches [aria-pressed=true]:hover{
   background:var(--accent);border-color:var(--accent);color:#16250f
 }
@@ -112,12 +112,12 @@
 .highlights strong{font-size:clamp(2rem,3.2vw,3rem);line-height:1.2;letter-spacing:-.04em;font-weight:500}
 .highlights a:last-child strong,.highlights a:hover strong{color:var(--accent)}
 .highlights span{font-size:.87rem;line-height:1.65;color:#b8c3b6}
-.lineage,.viewer,.trace,.probe,.allocation,.study-plan{
+.lineage,.viewer,.probe,.allocation,.study-plan{
   --inset:clamp(26px,3.4vw,52px);padding:var(--inset);border-radius:10px;
 }
 .lineage,.viewer{background:#0e1612;color:#eff5eb;color-scheme:dark}
-.lineage figcaption,.trace-head{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:30px}
-.lineage h3,.trace h3{font-size:clamp(1.55rem,2.4vw,2.3rem);margin-top:10px}
+.lineage figcaption{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+.lineage h3{font-size:clamp(1.55rem,2.4vw,2.3rem);margin-top:10px}
 .lineage h3 span,.field-report #comparison h2 em{color:var(--accent);font-style:normal;font-weight:400}
 .pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #304034}
 .track{padding:28px var(--inset) 30px 0;min-width:0}
@@ -134,7 +134,7 @@
 .figure-note a{margin-left:9px}
 #architecture #core-metrics{padding:0 0 38px;border:0;margin-top:0}
 .allocation,.viewer,.probe,.study-plan{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);margin-block:64px}
-.allocation,.trace{border:1px solid #2e3a31;background:linear-gradient(125deg,#14201a,#101613)}
+.allocation{border:1px solid #2e3a31;background:linear-gradient(125deg,#14201a,#101613)}
 .budget-copy h3,.viewer h3,.probe h3,.study-plan h3{font-size:clamp(1.6rem,2.5vw,2.3rem);margin:14px 0 20px}
 .budget-copy .switches,.viewer .switches,.probe .switches{margin-top:24px}
 .budget-grids{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;text-align:center;font:.8rem/1.6 var(--mono)}
@@ -195,19 +195,8 @@
   #showcase figcaption p{font-size:.91rem}
 }
 
-.trace,.probe{--line-color:#a7b4aa}
-.trace-head{align-items:end}
-#trace-read{display:flex;flex-wrap:wrap;gap:clamp(18px,3vw,46px);color:#bec7bf;font:.8rem/1.5 var(--mono)}
-#trace-read span:nth-child(2){color:#d8ff70}
-#trace-read span:last-child{color:#83caff}
-#trace-read strong{display:block;font-size:clamp(1.06rem,1.8vw,1.5rem);font-weight:500}
-#line-plot,#tail-plot{color:var(--line-color);font:12px var(--mono);min-width:0}
-#line-plot{touch-action:pan-y;cursor:ew-resize}
-#step-range{display:block;accent-color:var(--accent);margin:0 10px 2px 36px;width:calc(100% - 46px);cursor:ew-resize}
-.trace-steps{display:flex;gap:8px;justify-content:center;margin:18px 0;flex-wrap:wrap}
-.trace-steps button{font:.8rem/1.5 var(--mono);padding:6px 14px}
-.trace-steps [aria-pressed=true]{color:#d8ff70;border-color:#8cab59}
-.trace figcaption,.probe figcaption{color:var(--line-color);font:.9rem/1.85 var(--sans)}
+#tail-plot{color:var(--line-color);font:12px var(--mono);min-width:0}
+.probe figcaption{color:var(--line-color);font:.9rem/1.85 var(--sans)}
 .study-plan{border-block:1px solid #334034;align-items:start;border-radius:0;grid-template-columns:2fr 3fr;margin-bottom:0}
 .study-plan ol{margin:0;list-style:decimal-leading-zero}
 .study-plan li{padding-left:12px}
@@ -263,7 +252,6 @@
  .highlights a+a{padding-left:18px}
  .viewer{grid-template-columns:1fr 1fr;gap:22px}
  .viewer figcaption p{font-size:.89rem}
- .trace-head{align-items:start}
  .frame-reading{margin-top:12px;padding-top:10px}
  .allocation,.probe,.study-plan{grid-template-columns:1fr}
  .allocation>div:nth-child(2){width:100%;max-width:510px;margin:auto}
@@ -299,7 +287,7 @@
  .field-report .chapter-intro .lead{font-size:1.08rem;line-height:1.82}
  .field-report .essay{margin:42px auto}
  .field-report .essay:last-child{margin-bottom:0}
- .lineage,.viewer,.trace,.probe,.allocation,.study-plan{--inset:20px}
+ .lineage,.viewer,.probe,.allocation,.study-plan{--inset:20px}
  .pair{display:block}
  .track,.track-1{padding:20px 0 24px;border:0}
  .track-1{border-top:1px solid #314035}
@@ -312,39 +300,34 @@
  .lineage .switches button,.viewer .switches button{padding:9px;font-size:.76rem}
  .viewer{display:flex;flex-direction:column;align-items:stretch}
  .wipe-column{width:min(100%,425px);margin:0 auto}
- .trace-head{gap:18px;margin-bottom:15px}
- .trace-steps{gap:5px}
- .trace-steps button{font-size:.76rem;padding:5px 10px}
- #tail-plot,#line-plot{font-size:10px}
- #trace-read{gap:17px;font-size:.72rem}
+ #tail-plot{font-size:10px}
  .study-plan,.viewer,.allocation,.probe{margin-block:40px}
  .study-plan{margin-bottom:0;padding-inline:0}
  .probe>div:first-child{display:block}
  .probe h3,.probe .switches{margin-top:14px}
  #tail-readout dl{font-size:.8rem}
- .probe figcaption,.trace figcaption{font-size:.8rem}
+ .probe figcaption{font-size:.8rem}
  #results .playback .showcase-tabs button{flex-basis:130px;font-size:.78rem;padding:11px}
  .figure-note a{margin-left:0}
  .field-report .site-footer{width:var(--page)}
 }
 @media(max-width:390px){
  .field-report{--page:calc(100% - 32px)}
- .lineage,.viewer,.trace,.probe,.allocation{--inset:14px}
+ .lineage,.viewer,.probe,.allocation{--inset:14px}
  .switches{gap:3px}
  .viewer .switches button,.lineage .switches button{padding:7px 8px;font-size:.72rem}
  .plane-tag small{font-size:.56rem}
  #tail-readout dl{font-size:.75rem;gap:6px}
- .trace-steps button{padding:5px 7px}
  .highlights a,.highlights a+a{padding-left:8px}
  .highlights strong{font-size:5vw}
 }
 @media (prefers-reduced-motion:reduce){.plane-tile i{display:none}}
 @media print{
  .field-report{--page:100%}
- .field-report .site-header,.hero-links,.switches,.trace-steps,.split-handle,#step-range{display:none}
+ .field-report .site-header,.hero-links,.switches,.split-handle{display:none}
  .field-report .chapter{padding:2rem 0}
  .field-report{print-color-adjust:exact}
- .lineage,.trace,.viewer,.allocation,.probe{break-inside:avoid}
+ .lineage,.viewer,.allocation,.probe{break-inside:avoid}
 }
 
 /* The original desktop evidence modules use intrinsic grid widths. Reflow the

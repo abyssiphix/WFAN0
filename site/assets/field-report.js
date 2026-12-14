@@ -184,15 +184,7 @@
     put('#budget-result',counts.join(' + ')+' = '+counts.reduce((a,b)=>a+b)+' tokens');
   });
 
-  // Both plots use screen-space coordinates to keep text and strokes legible on phones.
-  const rows=data.comparison12k.series;
-  const slider=$('#step-range'),line=$('#line-plot');
-  const seriesColors=['','#d8ff70','#83caff'];
-  slider.max=rows.length-1;
-  slider.value=slider.max;
-  all('[data-final]').forEach(e=>{e.textContent=fmt(rows.at(-1)[e.dataset.final]);});
-  const stepLabel=x=>x.toLocaleString('en-US');
-  $('#step-jumps').innerHTML=rows.map(([s],i)=>s%1000?'':`<button type="button" data-at="${i}">${s/1000}k</button>`).join('');
+  // Use screen-space coordinates to keep the bend plot legible on phones.
   const draw=(el,label,content)=>{
     const width=Math.max(225,el.clientWidth),height=width<550?245:300;
     const left=44,top=16,bottom=height-32,right=width-18;
@@ -202,33 +194,6 @@
     const graph=content({x,y,tick,grid,top,bottom,width,left,right});
     el.innerHTML=`<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${label}">${graph}</svg>`;
   };
-  function plot(){
-    const j=+slider.value,[step,w,p]=rows[j];
-    const reading=`${stepLabel(step)} · WFAN0 ${fmt(w)} · π₀.₅ ${fmt(p)}`;
-    slider.setAttribute('aria-valuetext',reading);
-    $('#trace-read').innerHTML=`<span>STEP <strong>${stepLabel(step)}</strong></span><span>WFAN0 <strong>${fmt(w)}</strong></span><span>π₀.₅ <strong>${fmt(p)}</strong></span>`;
-    all('[data-at]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.at===j)));
-    draw(line,reading,({x,y,tick,grid,top,bottom,width})=>{
-      const at=i=>x(i/(rows.length-1)), val=n=>y((n-.08)/.05);
-      let svg=Array.from({length:6},(_,k)=>grid(y(k/5),fmt((8+k)/100,2))).join('');
-      svg+=rows.map(([s],i)=>s%(width<440?2000:1000)?'':tick(at(i),bottom+23,s/1000+'k')).join('');
-      svg+=`<path d="M${at(j)} ${top}V${bottom}" stroke="#fff" opacity=".7" stroke-dasharray="3 4"/>`;
-      for(const k of [1,2]){
-        const path=rows.map((r,i)=>`${at(i)},${val(r[k])}`).join(' ');
-        svg+=`<polyline points="${path}" fill="none" stroke-width="2.3" stroke="${seriesColors[k]}" stroke-linejoin="round"/><circle cx="${at(j)}" cy="${val(rows[j][k])}" r="5" fill="${seriesColors[k]}" stroke="#15211a" stroke-width="2"/>`;
-      }
-      return svg;
-    });
-  }
-  slider.addEventListener('input',plot);
-  all('[data-at]').forEach(b=>b.addEventListener('click',()=>{slider.value=b.dataset.at;plot();}));
-  function scrub(e){
-    const {left,width}=line.getBoundingClientRect();
-    const k=Math.round((e.clientX-left-44)/(width-62)*(rows.length-1));
-    if(+slider.value!==k){slider.value=k;plot();}
-  }
-  line.addEventListener('pointerdown',e=>{line.setPointerCapture(e.pointerId);scrub(e);});
-  line.addEventListener('pointermove',e=>{if(line.hasPointerCapture(e.pointerId))scrub(e);});
   const bend=data.bend12k;
   put('[data-rho]',fmt(bend.rho,3));
   put('[data-rho-ci]','['+bend.rho_ci95.map(n=>fmt(n,3)).join(', ')+']');
@@ -256,16 +221,13 @@
     });
   }
   group('cut',cutoffId,value=>{cutoffId=value;scatter();});
-  plot();
   if('ResizeObserver' in window){
-    const sizes=new WeakMap();
-    const observer=new ResizeObserver(entries=>{
-      for(const {target,contentRect} of entries){
-        if(sizes.get(target)===contentRect.width)continue;
-        sizes.set(target,contentRect.width);
-        if(target===line)plot(); else scatter();
-      }
-    });
-    observer.observe(line);observer.observe($('#tail-plot'));
-  }else window.addEventListener('resize',()=>{plot();scatter();});
+    const plot = $('#tail-plot');
+    let width = plot.clientWidth;
+    new ResizeObserver(([entry])=>{
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      scatter();
+    }).observe(plot);
+  }else window.addEventListener('resize',scatter);
 })();
