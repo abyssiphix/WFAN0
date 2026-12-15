@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="assets/attention.css?v=attention-1215">
 <script defer src="assets/attention-12k.js?v=attention-1215"></script>
 <script defer src="assets/attention.js?v=attention-1215"></script>
+<link rel="stylesheet" href="assets/joint-attention.css?v=joint-1215">
+<script defer src="assets/joint-attention-12k.js?v=joint-1215"></script>
+<script defer src="assets/joint-attention.js?v=joint-1215"></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="Sections"><a href="#approach">Overview</a><a href="#architecture">Model</a><a href="#foresight">Forecasts</a><a href="#time-lab">Actions</a><a href="#forecast-study">Tests</a><a href="#comparison">Robot</a><a href="#results">Sim</a><a href="technical-notes.html#lawam">Appendix</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -273,7 +276,7 @@
   <span class="eyebrow">03 / FROM FORECASTS TO ACTIONS</span>
   <h2>Every action can read all three forecasts</h2>
   <p class="lead">From a single observation, WFAN0 forecasts visual features 0.4, 0.8 and 1.6 seconds ahead. It encodes the forecasts, current features and their differences into 384 dynamic tokens. <strong>All 32 action positions share this memory. Each position queries it using its own target time.</strong></p>
-  <p>How much attention does each forecast receive? We measured FutureGoalPool on eight held-out SO-101 five-bowl demonstrations using the WFAN0 checkpoint at step 12,000. Averaged over 32 positions, <strong>the 0.4 s forecast receives 98.13%</strong> of the attention, the 0.8 s forecast receives 1.87% and the 1.6 s forecast receives 0.00042%.</p>
+  <p>The action expert reads this memory along two paths. First, <strong>FutureGoalPool</strong> extracts a goal vector for each action position. Then, at each denoising update, action queries attend jointly to semantics, dynamic memory, state history and the action sequence. Both figures use the same WFAN0 checkpoint at step 12,000 and the same held-out SO-101 five-bowl demonstrations.</p>
 </div>
 <figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
   <header class="attention-heading">
@@ -304,12 +307,12 @@
     <p class="attention-key">Drag the action scale or select a point on a curve. The strip shows shares on a 0–100% scale. Each curve spans steps 1–32 on its own vertical scale, with the minimum and maximum shown below.</p>
   </div>
   <figcaption>
-    <p>In each of the 116 complete windows, the 0.4 s forecast receives the largest four-head mean at every action position. With equal weight per demonstration, its share ranges from 98.05% to 98.17% across the 32 positions. This pattern describes FutureGoalPool alone. The action expert also reads dynamic features through joint attention, so these weights cannot establish the contribution of the distant forecast to the final action.</p>
+    <p>In all 116 complete windows, the 0.4 s forecast leads the four-head mean at every action position. Giving each of eight demonstrations equal weight, its share ranges from 98.05% to 98.17% across positions. Averaging the 32 positions gives <strong>98.13%, 1.87% and 0.00042%</strong> for the three horizons. <a href="#joint-attention">Compare the action expert’s second path ↓</a></p>
     <details class="boundary" id="attention-detail">
       <summary>All 32 values and calculation method <span id="attention-table-mode"></span></summary>
-      <p>We sampled 16 windows per demonstration. Of 128 windows, 116 cover all 32 action steps and all three forecast horizons. Queries use the current observation, instruction and causal state history. Recorded future frames and demonstration actions are excluded from inference.</p>
+      <p>A window starts at one observation in a demonstration. The model uses the current view, task and past states to plan 32 action targets. We sampled 16 times in each of eight held-out demonstrations. Of 128 windows, 116 have all 32 subsequent targets and all three future frames for evaluation. The policy receives neither future frames nor demonstrated actions during inference.</p>
       <p>For each head, we use the model’s projected Q and K to compute softmax(QKᵀ / √32) in FP32. For each position we normalize across all 384 tokens, then sum the groups of 64, 64 and 256. We average windows within each demonstration, then weight the eight demonstrations equally. The mean gives each head equal weight.</p>
-      <p>The uniform reference assigns equal weight to every token. Grid brightness uses a shared logarithmic scale for token weights. Dashed lines indicate access paths only. We applied the recomputed weights to the values V and checked the result against the native attention output at every head and position. Minimum cosine similarity across all 128 windows exceeded 0.99999. The table follows the selected head. Percentages are rounded independently.</p>
+      <p>The uniform reference gives every token equal weight. With 64, 64 and 256 of the 384 tokens, the horizons receive 16.67%, 16.67% and 66.67% under this reference. Grid brightness uses a shared logarithmic scale for token weights. Dashed lines indicate access paths only. We applied the recomputed weights to the values V and checked the result against the native attention output at every head and position. Minimum cosine similarity across all 128 windows exceeded 0.99999. The table follows the selected head. Percentages are rounded independently.</p>
       <div class="attention-table"><table>
         <thead><tr><th scope="col">Step</th><th scope="col">Time</th><th scope="col">+0.4 s</th><th scope="col">+0.8 s</th><th scope="col">+1.6 s</th></tr></thead>
         <tbody id="attention-rows"></tbody>
@@ -328,6 +331,122 @@
   </div>
   <p class="technical-caption">Each query pools 384 tokens using four attention heads with a combined width of 128. A projection produces a 1024-dimensional goal vector. Each layer’s gate parameter starts at zero.</p>
 </article>
+<figure class="shell-stage reveal" id="joint-attention" aria-labelledby="ja-title">
+  <header class="ja-header">
+    <div><span class="eyebrow">JOINT ATTENTION　/　SO-101　·　12K</span>
+      <h3 id="ja-title">How does the action expert read each horizon?</h3>
+    </div>
+    <a class="ja-back" href="#attention">Compare with the goal pool ↑</a>
+  </header>
+  <div class="ja-body">
+    <div class="ja-guides" role="group" aria-label="Choose playback axis. Each miniature averages the other axes.">
+      <button type="button" data-ja-sweep="action" aria-pressed="true">
+        <span>Position<small>D / All</small></span>
+        <strong>6.38% → 15.15%</strong>
+      </button>
+      <button type="button" data-ja-sweep="layer" aria-pressed="false">
+        <span>Layer<small>D / All</small></span>
+        <strong>L11 · 22.77%</strong>
+      </button>
+      <button type="button" data-ja-sweep="update" aria-pressed="false">
+        <span>Denoising<small>1.6 s / D</small></span>
+        <strong>18.02% → 10.96%</strong>
+      </button>
+    </div>
+    <div class="ja-controls">
+      <label class="ja-position" for="ja-action"><span id="ja-axis">Action</span> <b id="ja-index"></b><span id="ja-time"></span></label>
+      <div class="ja-seek"><input id="ja-action" type="range" min="1" max="32" step="1" value="1">
+        <div id="ja-ticks" aria-hidden="true"></div>
+      </div>
+      <div class="ja-playback">
+        <button id="ja-avg" type="button" aria-pressed="false">All 32</button>
+        <button id="ja-play" type="button" aria-controls="ja-action" aria-pressed="false">Play</button>
+      </div>
+    </div>
+    <div class="ja-workbench">
+      <div class="ja-raster">
+        <div class="ja-modes" role="group" aria-label="Select the attention share shown in the heatmap">
+          <button type="button" data-ja-mode="0" aria-pressed="true">D / All</button>
+          <button type="button" data-ja-mode="1" aria-pressed="false">+0.4 s</button>
+          <button type="button" data-ja-mode="2" aria-pressed="false">+0.8 s</button>
+          <button type="button" data-ja-mode="3" aria-pressed="false">+1.6 s</button>
+        </div>
+        <div class="ja-legend">
+          <span id="ja-metric"></span>
+          <span class="ja-scale">0% <i></i><span id="ja-max"></span></span>
+        </div>
+        <div class="ja-map" id="ja-map" role="group" aria-label="Joint attention across 18 layers and 10 updates" aria-describedby="ja-hint"></div>
+        <div class="ja-map-key">
+          <span id="ja-axes"></span>
+          <output id="ja-point"></output>
+        </div>
+        <p id="ja-hint">Select a cell to inspect one layer and update. Select it again for the mean. Arrow keys move the selection and Esc clears it.</p>
+      </div>
+      <div class="ja-reader">
+        <div class="ja-filters">
+          <select id="ja-layer" aria-label="Expert layer"></select>
+          <select id="ja-step" aria-label="Denoising update"></select>
+          <button id="ja-reset" type="button">Reset</button>
+        </div>
+        <div class="ja-total"><span>Dynamic share of joint attention</span><strong id="ja-mass"></strong></div>
+        <div id="ja-stack" aria-hidden="true"></div>
+        <div id="ja-sources"></div>
+        <div class="ja-pairs">
+          <div class="ja-labels"><span>Horizon</span><span>Goal pool</span><span>Joint · within D</span></div>
+          <div id="ja-horizons"></div>
+        </div>
+        <p class="ja-note">Each column splits dynamic attention across horizons and sums to 100% before rounding. At a fixed position, only the right column varies by layer and update.</p>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    <p class="ja-finding">Across 32 positions, 18 layers and ten updates, dynamic memory receives <strong>10.36%</strong> of joint attention. The three horizons receive <strong>53.19%, 33.56% and 13.25%</strong> of that share. The 1.6 s group accounts for 1.37% of all joint attention.</p>
+    <p class="ja-finding">Select a curve to scan positions, layers or denoising updates. In all 116 windows, position 32 gives dynamic memory more weight than position 1. Averaging over positions and layers, every window also gives the 1.6 s group a smaller fraction of dynamic attention at the last update than at the first.</p>
+    <details class="boundary" id="route-test" hidden>
+      <summary>Path comparison · How much do actions change when one forecast is replaced?</summary>
+      <p>Holding the observation and initial noise fixed, we replace one forecast with current features. The other two horizons and all 384 positions stay intact. We update only the goal vectors, only the cached keys and values used for joint attention, or both. We then regenerate all 32 actions.</p>
+      <div class="ja-route-controls">
+        <div role="group" aria-label="Choose intervention metric">
+          <button type="button" data-route-view="change" aria-pressed="true">Action shift</button>
+          <button type="button" data-route-view="maeDelta" aria-pressed="false">Change in MAE</button>
+          <button type="button" data-route-view="mae" aria-pressed="false">Action MAE</button>
+        </div>
+        <span id="ja-base-mae"></span>
+      </div>
+      <div class="ja-route-matrix">
+        <table aria-describedby="ja-route-note">
+          <thead><tr>
+            <th scope="col">Horizon</th>
+            <th scope="col">Goals only</th>
+            <th scope="col">Joint K/V only</th>
+            <th scope="col">Both paths</th>
+          </tr></thead>
+          <tbody id="ja-route-rows"></tbody>
+        </table>
+      </div>
+      <p id="ja-route-note" aria-live="polite"></p>
+      <p>For the 0.4, 0.8 and 1.6 s replacements, the mean action shifts from updating joint K/V alone were <strong>4.83, 5.88 and 9.06 times</strong> those from updating only the pooled goals. Ratios use unrounded means. The two longer horizons can influence actions through the joint cache despite receiving little weight in the goal pool.</p>
+      <p>When both paths were updated, each replacement slightly reduced action MAE. The original forecasts affected the commands without showing an advantage in imitation error on this sample. This test did not measure closed-loop success.</p>
+      <p>This table uses the same 116 complete windows with eight noise draws each. We average over 32 positions and 12 valid action coordinates in training-normalized units, giving equal weight to the eight demonstrations. Joint K/V includes interactions across groups. The two effects need not add up.</p>
+    </details>
+    <details class="boundary" id="ja-detail">
+      <summary>All 32 positions, aggregation and checks</summary>
+      <p>Each complete window uses eight fixed noise draws, giving 928 denoising trajectories. Each update changes all 32 positions together. The ten evaluations use flow time u from 1.0 down to 0.1, independent of the action timestamps.</p>
+      <p>We capture action queries Q and all keys K from cached inference. For each head we apply the original validity mask and compute softmax(QKᵀ / √128) in FP32 across semantics, three dynamic groups, history and actions. We sum by key group, average eight heads and eight draws, average windows within each demonstration, then give each of the eight demonstrations equal weight.</p>
+      <p>For a selection spanning several layers, updates or positions, group masses are averaged before division by total dynamic mass. From layer 2 onward the conditions have exchanged information. A horizon identifies a key group. The table follows the layer and update filters. “All” columns sum to D and “within D” columns to 100% before rounding.</p>
+      <p>The three miniatures show fixed marginal summaries with zero-based axes. The dynamic share peaks in layer 11 at 22.77%. From update 1 to update 10, the 1.6 s group falls from 18.02% to 10.96% of dynamic attention and from 1.93% to 1.08% of all attention. The 116 windows come from eight demonstrations and can overlap within a demonstration.</p>
+      <p id="ja-validation"></p>
+      <div class="ja-table" tabindex="0" role="region" aria-label="Attention by action position">
+        <table>
+          <thead><tr><th scope="col">Action</th><th scope="col">Time</th><th scope="col">D / All</th>
+            <th scope="col">0.4 s · All</th><th scope="col">0.8 s · All</th><th scope="col">1.6 s · All</th>
+            <th scope="col">0.4 s · Within D</th><th scope="col">0.8 s · Within D</th><th scope="col">1.6 s · Within D</th></tr></thead>
+          <tbody id="ja-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </figcaption>
+</figure>
 <article class="shell-prose essay reveal">
   <h3>Two clocks inside one policy</h3>
   <p>Physical time marks when each waypoint is intended to occur in the predicted sequence. Flow time tracks how a noisy action chunk turns into joint commands. Each denoising update refines all 32 positions together. A learned gate in each of the 18 expert layers controls the contribution of the time-indexed goals.</p>
@@ -428,7 +547,7 @@
 </figure>
 <article class="shell-prose essay reveal">
   <h3>Do better visual forecasts reduce error on robot demonstrations?</h3>
-  <p>We ran two interventions with fixed weights. Zeroing the entire D stream increased action MAE from <span data-mask="normal"></span> to <span data-mask="zero_d"></span>. D also carries the current image. When we kept those features and replaced each forecast with the present, MAE was <span data-mask="erase_future"></span>, slightly lower than the full model.</p>
+  <p>For this original evaluation, we used all 128 windows and scored only positions with a recorded target. We ran two interventions with the same fixed SO-101 weights. Zeroing the entire D stream increased action MAE from <span data-mask="normal"></span> to <span data-mask="zero_d"></span>. D also carries the current image. When we kept those features and replaced each forecast with the present, MAE was <span data-mask="erase_future"></span>, slightly lower than the full model.</p>
   <p>The full dynamics input affects the policy. The forecast content alone showed no error advantage in this offline test. To estimate its contribution to control we need matched retraining with one endpoint and with multiple horizons, followed by paired autonomous trials.</p><a class="text-link" href="experiments.html#e2">See the horizon and readout controls →</a>
 </article>
 <article class="shell-prose essay reveal" id="evidence-scope">

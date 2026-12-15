@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="../assets/attention.css?v=attention-1215">
 <script defer src="../assets/attention-12k.js?v=attention-1215"></script>
 <script defer src="../assets/attention.js?v=attention-1215"></script>
+<link rel="stylesheet" href="../assets/joint-attention.css?v=joint-1215">
+<script defer src="../assets/joint-attention-12k.js?v=joint-1215"></script>
+<script defer src="../assets/joint-attention.js?v=joint-1215"></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="#approach">概览</a><a href="#architecture">架构</a><a href="#foresight">预见</a><a href="#time-lab">动作</a><a href="#forecast-study">验证</a><a href="#comparison">真机</a><a href="#results">仿真</a><a href="technical-notes.html#lawam">附录</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -273,7 +276,7 @@
   <span class="eyebrow">03 / 从未来视觉到连续动作</span>
   <h2>每一步都能读取三个时距的预测</h2>
   <p class="lead">从同一次观测出发，WFAN0 预测 0.4、0.8 和 1.6 秒后的视觉特征。它把这三组预测、当前特征和对应的差分编码成 384 个动态 token。<strong>32&nbsp;个动作位置共享这份记忆，每个位置按自己的目标时刻发起查询。</strong></p>
-  <p>三个时距都能读，模型实际把多少注意力分给了它们？在 SO-101 五碗叠放任务的 8 条留出示范上，我们从 WFAN0 的 12k 检查点提取了 FutureGoalPool 的注意力。对 32 个位置取平均，<strong>0.4 秒占 98.13%</strong>，0.8 秒占 1.87%，1.6 秒占 0.00042%。</p>
+  <p>动作专家有两条路径读取这份记忆。第一条先为每个动作位置提取一个目标向量，我们把这个模块称为<strong>未来目标池（FutureGoalPool）</strong>。第二条在每轮去噪中，让动作直接对语义、动态记忆、历史状态和动作序列分配注意力。下面两张图来自同一个 WFAN0 12k 检查点和同一组 SO-101 五碗叠放示范。</p>
 </div>
 <figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
   <header class="attention-heading">
@@ -304,12 +307,12 @@
     <p class="attention-key">拖动刻度或点选曲线查看每一步的权重。顶部横条按 0–100% 显示占比。三条曲线分别放大第 1 至 32 步的变化，纵轴范围标在各图下方。</p>
   </div>
   <figcaption>
-    <p>逐一检查 116 个完整窗口，每个窗口的 32 个动作位置上，四头平均权重最高的都是 0.4 秒预测。对 8 条示范等权汇总后，各步的近端权重都在 98.05% 至 98.17% 之间。这个结果只描述 FutureGoalPool。动作专家还通过联合注意力读取动态特征，不能据此判断远端预测对最终动作的贡献。</p>
+    <p>在 116 个完整窗口中，目标池的四头平均权重在每个动作位置都以 0.4 秒为首。对 8 条示范等权汇总后，32 个位置的近端占比在 98.05% 至 98.17% 之间。再对动作位置取平均，三个时距分别占 <strong>98.13%、1.87%、0.00042%</strong>。<a href="#joint-attention">查看动作专家的另一条读取路径 ↓</a></p>
     <details class="boundary" id="attention-detail">
       <summary>逐步数值与计算方法 <span id="attention-table-mode"></span></summary>
-      <p>每条留出示范按时间选 16 个窗口。128 个窗口中有 116 个覆盖完整的 32 步动作和三个未来时距。推理仅使用当前观测、指令和因果状态历史，真实未来帧与示范动作均不参与查询。</p>
+      <p>一个窗口对应一条示范中的一个观测时刻。从这一刻出发，模型用当前画面、任务指令和已有的状态历史来预测接下来的 32 步动作。每条留出示范选 16 个时刻，8 条共 128 个。保留示范中后续 32 步动作和三帧未来画面都齐全的 116 个窗口。真实未来画面与示范动作仅用于核验，推理时不输入模型。</p>
       <p>对每个注意力头，从模型的实际投影读取 Q、K，以 FP32 计算 softmax(QKᵀ / √32)。每步先对全部 384 个 token 统一归一化，再按 64、64、256 个位置分别求和。先在每条示范内取窗口均值，再对 8 条示范等权平均。四头平均对 H1 至 H4 等权。</p>
-      <p>均分参照假设每个 token 权重相同。网格亮度按同一对数尺度显示单个 token 的权重，虚线只标示读取路径。用重算权重对值向量 V 加权后，与模型原生的注意力输出逐头、逐位置核对，128 个窗口中的最低余弦相似度超过 0.99999。下表随所选注意力头切换，数值独立舍入。</p>
+      <p>均分参照给每个 token 相同的权重。三个时距分别有 64、64、256 个 token，按数量分摊 384 个位置，得到 16.67%、16.67%、66.67%。网格亮度按同一对数尺度显示单个 token 的权重，虚线只标示读取路径。用重算权重对值向量 V 加权后，与模型原生的注意力输出逐头、逐位置核对，128 个窗口中的最低余弦相似度超过 0.99999。下表随所选注意力头切换，数值独立舍入。</p>
       <div class="attention-table"><table>
         <thead><tr><th scope="col">动作</th><th scope="col">时刻</th><th scope="col">+0.4 s</th><th scope="col">+0.8 s</th><th scope="col">+1.6 s</th></tr></thead>
         <tbody id="attention-rows"></tbody>
@@ -328,6 +331,122 @@
   </div>
   <p class="technical-caption">每个查询通过 128 维、4 头注意力汇聚 384 个 token，经投影得到 1024 维目标向量。各层门控参数从零初始化。</p>
 </article>
+<figure class="shell-stage reveal" id="joint-attention" aria-labelledby="ja-title">
+  <header class="ja-header">
+    <div><span class="eyebrow">JOINT ATTENTION　/　SO-101　·　12K</span>
+      <h3 id="ja-title">动作专家怎样读取三个时距？</h3>
+    </div>
+    <a class="ja-back" href="#attention">对照目标池 ↑</a>
+  </header>
+  <div class="ja-body">
+    <div class="ja-guides" role="group" aria-label="选择动画播放维度，各缩略图按其余维度取均值">
+      <button type="button" data-ja-sweep="action" aria-pressed="true">
+        <span>动作位置<small>动态占全部</small></span>
+        <strong>6.38% → 15.15%</strong>
+      </button>
+      <button type="button" data-ja-sweep="layer" aria-pressed="false">
+        <span>专家层<small>动态占全部</small></span>
+        <strong>第11层 · 22.77%</strong>
+      </button>
+      <button type="button" data-ja-sweep="update" aria-pressed="false">
+        <span>去噪轮次<small>1.6 s 占动态</small></span>
+        <strong>18.02% → 10.96%</strong>
+      </button>
+    </div>
+    <div class="ja-controls">
+      <label class="ja-position" for="ja-action"><span id="ja-axis">动作位置</span> <b id="ja-index"></b><span id="ja-time"></span></label>
+      <div class="ja-seek"><input id="ja-action" type="range" min="1" max="32" step="1" value="1">
+        <div id="ja-ticks" aria-hidden="true"></div>
+      </div>
+      <div class="ja-playback">
+        <button id="ja-avg" type="button" aria-pressed="false">32 步均值</button>
+        <button id="ja-play" type="button" aria-controls="ja-action" aria-pressed="false">播放</button>
+      </div>
+    </div>
+    <div class="ja-workbench">
+      <div class="ja-raster">
+        <div class="ja-modes" role="group" aria-label="选择热图显示的注意力份额">
+          <button type="button" data-ja-mode="0" aria-pressed="true">动态 / 全部</button>
+          <button type="button" data-ja-mode="1" aria-pressed="false">+0.4 s</button>
+          <button type="button" data-ja-mode="2" aria-pressed="false">+0.8 s</button>
+          <button type="button" data-ja-mode="3" aria-pressed="false">+1.6 s</button>
+        </div>
+        <div class="ja-legend">
+          <span id="ja-metric"></span>
+          <span class="ja-scale">0% <i></i><span id="ja-max"></span></span>
+        </div>
+        <div class="ja-map" id="ja-map" role="group" aria-label="18 层、10 轮的联合注意力热图" aria-describedby="ja-hint"></div>
+        <div class="ja-map-key">
+          <span id="ja-axes"></span>
+          <output id="ja-point"></output>
+        </div>
+        <p id="ja-hint">点选一个格子查看该层、该轮的权重，再点一次返回均值。也可用方向键移动，按 Esc 复位。</p>
+      </div>
+      <div class="ja-reader">
+        <div class="ja-filters">
+          <select id="ja-layer" aria-label="专家层"></select>
+          <select id="ja-step" aria-label="去噪轮次"></select>
+          <button id="ja-reset" type="button">复位</button>
+        </div>
+        <div class="ja-total"><span>动态记忆占联合注意力</span><strong id="ja-mass"></strong></div>
+        <div id="ja-stack" aria-hidden="true"></div>
+        <div id="ja-sources"></div>
+        <div class="ja-pairs">
+          <div class="ja-labels"><span>时距</span><span>目标池</span><span>联合 · 动态内</span></div>
+          <div id="ja-horizons"></div>
+        </div>
+        <p class="ja-note">两列都只看分给动态记忆的注意力，各自合计 100%。固定动作位置后，切换层或去噪轮次只影响右列。</p>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    <p class="ja-finding">对 32 个动作位置、18 层和 10 轮去噪取平均，动态记忆占联合注意力的 <strong>10.36%</strong>。在这部分权重中，0.4、0.8 和 1.6 秒三个分区分别占 <strong>53.19%、33.56%、13.25%</strong>。换算到全部联合注意力，1.6 秒分区占 1.37%。</p>
+    <p class="ja-finding">点选上方曲线，可分别沿动作位置、专家层和去噪轮次播放。116 个窗口都呈现出两个趋势。沿动作序列看，第 32 个位置分给动态记忆的权重高于第 1 个。沿去噪过程看，在分给动态记忆的权重中，1.6 秒分区的占比在末轮低于首轮。</p>
+    <details class="boundary" id="route-test" hidden>
+      <summary>分路径对照　·　替换一个时距的预测，动作会变多少？</summary>
+      <p>对同一观测和同一份初始噪声，每次只把一个时距的预测特征替换成当前特征，保留另外两个时距和全部 384 个位置。我们分别更新目标池输出、联合注意力的条件键和值，或同时更新两者，然后重新生成完整的 32 步动作。</p>
+      <div class="ja-route-controls">
+        <div role="group" aria-label="选择对照指标">
+          <button type="button" data-route-view="change" aria-pressed="true">动作改变量</button>
+          <button type="button" data-route-view="maeDelta" aria-pressed="false">示范误差变化</button>
+          <button type="button" data-route-view="mae" aria-pressed="false">动作 MAE</button>
+        </div>
+        <span id="ja-base-mae"></span>
+      </div>
+      <div class="ja-route-matrix">
+        <table aria-describedby="ja-route-note">
+          <thead><tr>
+            <th scope="col">被替换的时距</th>
+            <th scope="col">只改目标池</th>
+            <th scope="col">只改联合缓存</th>
+            <th scope="col">同时改两条路径</th>
+          </tr></thead>
+          <tbody id="ja-route-rows"></tbody>
+        </table>
+      </div>
+      <p id="ja-route-note" aria-live="polite"></p>
+      <p>逐一替换 0.4、0.8 和 1.6 秒的预测时，只更新联合缓存引起的平均动作变化，分别是只更新目标池的 <strong>4.83、5.88 和 9.06 倍</strong>。比值按未舍入的均值计算。两个时距较远的分区即使在目标池里权重很小，仍能通过联合缓存影响输出。</p>
+      <p>同时更新两条路径时，三次替换后的动作 MAE 均略低于原始值。这次对照能看出动作对预测的响应，但没有观察到原始预测降低示范误差，也没有测试闭环成功率。</p>
+      <p>本表仅使用上图的 116 个完整窗口，每窗 8 份噪声，对 32 步和 12 个有效动作维度取平均，再对 8 条示范等权汇总。数值使用训练时的归一化坐标。联合缓存包含跨分区交互后的信息，两条路径的效果不能直接相加。</p>
+    </details>
+    <details class="boundary" id="ja-detail">
+      <summary>逐步数值、统计口径和校验</summary>
+      <p>每个完整窗口配 8 份固定初始噪声，共 928 条去噪轨迹。每次积分同时更新 32 个动作位置。去噪时间 u 从 1.0 降到 0.1，共 10 次求值。它和动作的目标时刻是两条时间轴。</p>
+      <p>从实际缓存推理中读取每层的动作查询 Q 和全部键 K，沿用原始有效位置掩码。每个头以 FP32 计算 softmax(QKᵀ / √128)，在语义、三个动态分区、历史和动作之间共同归一化。先按分区求和，平均 8 个头和 8 份噪声，再在每条示范内平均窗口，最后对 8 条示范等权平均。</p>
+      <p>选择多个层、轮次或动作位置时，先平均各组权重，再用每个时距的权重除以动态权重之和。从第 2 层起，条件之间已交换信息，时距表示键所在的分区。表格按当前层与轮次统计，三列“占全部”共计为动态份额，三列“动态内”合计为 100%，均独立舍入。</p>
+      <p>上方三条小图固定展示其余维度的均值，纵轴从零起。第 11 层的动态占比最高，为 22.77%。从第 1 到第 10 轮去噪，1.6 秒分区占动态记忆的比例从 18.02% 降至 10.96%，占全部联合注意力的比例从 1.93% 降至 1.08%。116 个窗口来自 8 条示范，同一条示范的窗口可能重叠。</p>
+      <p id="ja-validation"></p>
+      <div class="ja-table" tabindex="0" role="region" aria-label="各动作位置注意力表">
+        <table>
+          <thead><tr><th scope="col">动作</th><th scope="col">时刻</th><th scope="col">D / 全部</th>
+            <th scope="col">0.4 s · 占全部</th><th scope="col">0.8 s · 占全部</th><th scope="col">1.6 s · 占全部</th>
+            <th scope="col">0.4 s · 动态内</th><th scope="col">0.8 s · 动态内</th><th scope="col">1.6 s · 动态内</th></tr></thead>
+          <tbody id="ja-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </figcaption>
+</figure>
 <article class="shell-prose essay reveal">
   <h3>物理时间与去噪时间各自负责什么？</h3>
   <p>物理时间标记每个动作在预测序列中的目标时刻。Flow Matching 还有一条独立的时间轴，描述动作块如何从随机噪声逐渐变成关节指令。一次去噪更新会同时调整 32 个动作位置。在 18 层动作专家中，每一层都有自己的可学习门控，用于调节时间目标对更新的影响。</p>
@@ -428,7 +547,7 @@
 </figure>
 <article class="shell-prose essay reveal">
   <h3>在真机示范里，预测得准能否改善动作？</h3>
-  <p>我们用同一份 SO-101 权重做了两次干预。把动态流 D 整体置零，动作 MAE 从 <span data-mask="normal"></span> 升到 <span data-mask="zero_d"></span>。但 D 中也有当前画面。保留当前特征，只把三个预测都替换为当前特征，MAE 为 <span data-mask="erase_future"></span>，点估计略低于完整模型。</p>
+  <p>这里沿用原始评测的 128 个窗口，只对有示范动作的时刻计算误差。固定同一份 SO-101 权重，我们做了两次干预。把动态流 D 整体置零，动作 MAE 从 <span data-mask="normal"></span> 升到 <span data-mask="zero_d"></span>。但 D 中也有当前画面。保留当前特征，只把三个预测都替换为当前特征，MAE 为 <span data-mask="erase_future"></span>，点估计略低于完整模型。</p>
   <p>动作专家对动态流的整体输入敏感，但本次离线评测没有观察到预测内容本身降低动作误差。要测量多时距读取对控制的贡献，需要在相同条件下分别训练单终点和多时距版本，再用相同布局做闭环对照。</p><a class="text-link" href="experiments.html#e2">查看时间尺度与目标读取的独立对照 →</a>
 </article>
 <article class="shell-prose essay reveal" id="evidence-scope">
