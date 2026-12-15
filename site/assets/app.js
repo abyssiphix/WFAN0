@@ -98,10 +98,10 @@
   if(metricStrip){
     // Latent size is a Bridge property, independent of the control container width.
     const rows=[
-      ['32-D',say('每个时距的潜动作','Latent action per horizon'),say('由时间桥预测','Predicted by the Bridge')],
       [M.horizons.length,say('未来特征图','Future feature maps'),M.horizons.join(' · ')+' s'],
-      [M.tokens.reduce((a,b)=>a+b,0),say('动态记忆 token','Dynamic memory tokens'),M.tokens.join(' + ')],
-      [0,say('生成的未来 RGB 帧','Future RGB frames rendered'),say('直接预测视觉特征','Direct feature prediction')]
+      [M.tokens.reduce((a,b)=>a+b,0),say('共享动态 token','Shared dynamic tokens'),M.tokens.join(' + ')],
+      [2,say('未来信息注入路径','Conditioning paths'),say('目标池 · 联合注意力','Goal pool · Joint attention')],
+      [32,say('动作位置','Action positions'),say('每步一个目标向量','One goal per action')]
     ];
     metricStrip.innerHTML=rows.map(([value,label,detail])=>`<div><strong>${esc(value)}</strong><p>${esc(label)}</p><small>${esc(detail)}</small></div>`).join('');
   }
@@ -262,17 +262,94 @@
 
 
   const ARCH={
-    s:{shape:'Nₛ × 1024 · VLM 2048 → 1024',title:say('任务条件下的语义上下文。','Task-conditioned semantic context.'),copy:say('主相机与左右腕相机、语言和离散状态进入 π0.5 初始化的 VLM。提取从 0 编号的第 4、10、17 层，分别归一化与投影后，以可学习 softmax 权重混合。','Base/wrist views, language, and discrete state enter the π0.5-initialized VLM. Zero-based layers 4, 10, and 17 are normalized and projected, then mixed with learned softmax weights.'),formula:'S = Σ softmax(α)ₗ · Wₗ · RMSNorm(hₗ)',note:say('语义流可参与 Bridge 与动作路径；VLM 是否训练由配方决定。','S feeds both the bridge and action routes; VLM trainability is recipe-dependent.')},
-    d:{shape:'64 + 64 + 256 = 384 tokens × 1024',title:say('当前、未来与显式变化。','The present, the future, and the change.'),copy:say('同位置拼接 C、Pτ、Pτ−C：2304 维输入经 LayerNorm、投影和 SiLU，加入二维空间与时间编码。0.4/0.8 秒在读取前池化到 8×8，1.6 秒保留 16×16。','Concatenate C, Pτ, and Pτ−C at corresponding locations. LayerNorm, projection, and SiLU map 2304 channels to 1024, followed by space/time encodings. The first two horizons pool to 8×8; 1.6s retains 16×16.'),formula:'Dτ = SiLU(W · LN([C, stopgrad(Pτ), stopgrad(Pτ) − C])) + PE',note:say('P−C 是确定性差分；收益应按表示归纳偏置验证。','P−C is deterministic; its benefit must be tested as a representational inductive bias.')},
+    dual:{
+      shape:'D · 384 × 1024',
+      title:say('同一个动作，两种查询','Two queries for one action'),
+      copy:say('以第 1 步为例，目标池按预定的 0.05 秒查询全部预测，得到 g₁。去噪过程中，g₁ 保持不变。每层门控把它加入去噪条件，调制第 1 步的动作特征。联合注意力再用更新后的特征发起查询，因此每轮可以读出不同的内容。','For the first action, the goal pool uses its scheduled time of 0.05 s to query all three forecasts. The resulting g₁ stays fixed. Each layer gates g₁ into the denoising condition, modulating the action features. Joint attention can then retrieve different content as those features change.'),
+      formula:'Pool(D | S, H, tᵢ) → gᵢ   ·   Q(Aᵤ | cℓ,ᵢ) → [S, D, H, Aᵤ]',
+      note:say('tᵢ 标记动作在序列中的计划时刻，u 标记流匹配的去噪进度。两条路径在动作专家内相互作用。','tᵢ locates the action in the plan. The flow variable u tracks denoising progress. Both paths interact inside the expert.'),
+      link:'#time-lab',label:say('对照两条路径的实测权重','Compare the measured weights')
+    },
+    goal:{
+      shape:'01 · 4 heads × 32 → 32 × 1024',
+      title:say('未来目标池与逐层门控','FutureGoalPool and layer gates'),
+      copy:say('任务语义和历史的掩码均值与动作时刻编码组成查询。4 个注意力头各自在 384 个位置上分配权重，汇聚后投影成每步 1024 维的目标。每层都有一个从零初始化的可学习标量门控，决定目标如何调制该层的动作特征。','Masked task and history means combine with a time encoding. Each of four heads assigns weights over 384 locations. The pooled result projects to a 1024-dimensional goal per action. Each layer has its own learned scalar gate initialized to zero.'),
+      formula:'gᵢ = O(Attn(qᵢ, K(D), V(D)))   ·   cℓ,ᵢ = c + tanh(γℓ) · gᵢ',
+      note:say('32 个目标可以并行计算。一次规划内，目标与去噪进度 u 和含噪动作无关。','All 32 goals can be computed together. Within a plan they are independent of noisy actions and flow time u.'),
+      link:'#attention',label:say('查看目标池的逐步权重','Inspect goal-pool weights')
+    },
+    joint:{
+      shape:'02 · 18 layers × 8 heads × 10 updates',
+      title:say('联合注意力与条件缓存','Joint attention and cached conditions'),
+      copy:say('动作查询在语义、动态记忆、历史与动作的全部有效位置上统一分配权重。S、D、H 可以互读，且不读取含噪动作，因此每层的条件键和值在一次规划中只需计算一次。动作端的查询、键和值随去噪更新。','An action query distributes attention across all valid semantic, dynamic, history and action positions with one softmax. S, D and H attend to each other independently of noisy actions. Their per-layer keys and values stay fixed within a plan. Action queries, keys and values update during denoising.'),
+      formula:'Attn(Q(Aᵤ), [Kcond, K(Aᵤ)], [Vcond, V(Aᵤ)])',
+      note:say('条件缓存保留了跨流交互后的信息。图中的时距份额按键所在的分区统计。','The cache carries information mixed across streams. The horizon plots group keys by their original positions.'),
+      link:'#joint-attention',label:say('查看逐层联合注意力','Inspect joint attention by layer')
+    },
+    c:{
+      shape:'16 × 16 × 768',
+      title:say('保留空间位置的视觉特征','Spatial visual features'),
+      copy:say('冻结的 DINOv3 将主相机的 256 × 256 图像划为 16 × 16 个图块，每个图块用 768 维特征表示。当前特征 C 同时提供解码起点和比较未来变化的空间参照。','Frozen DINOv3 encodes the 256 × 256 main view into a 16 × 16 grid of 768-dimensional patch features. C supplies both the decoder input and the spatial reference for predicted changes.'),
+      formula:'C = DINOv3(image)   ·   256 patches × 768',
+      note:say('解码器直接预测视觉特征，保留网格结构。','The decoder predicts future visual features on this grid.'),
+      link:'#foresight',label:say('查看视觉预测','Explore visual forecasts')
+    },
+    s:{shape:'Nₛ × 1024 · VLM 2048 → 1024',title:say('任务条件下的语义上下文。','Task-conditioned semantic context.'),copy:say('主相机与左右腕相机、语言和离散状态进入 π0.5 初始化的 VLM。提取从 0 编号的第 4、10、17 层，分别归一化与投影后，以可学习 softmax 权重混合。','Base/wrist views, language, and discrete state enter the π0.5-initialized VLM. Zero-based layers 4, 10, and 17 are normalized and projected, then mixed with learned softmax weights.'),formula:'S = Σ softmax(α)ₗ · Wₗ · RMSNorm(hₗ)',note:say('语义流同时参与时间桥和两条动作路径。VLM 的更新由训练配方决定。','S feeds the bridge and both action paths. The training recipe controls VLM updates.')},
+    d:{shape:'64 + 64 + 256 = 384 tokens × 1024',title:say('当前、未来与显式变化。','The present, the future, and the change.'),copy:say('同位置拼接 C、Pτ、Pτ−C：2304 维输入经 LayerNorm、投影和 SiLU，加入二维空间与时间编码。0.4/0.8 秒在读取前池化到 8×8，1.6 秒保留 16×16。','Concatenate C, Pτ, and Pτ−C at corresponding locations. LayerNorm, projection, and SiLU map 2304 channels to 1024, followed by space/time encodings. The first two horizons pool to 8×8; 1.6s retains 16×16.'),formula:'Dτ = SiLU(W · LN([C, stopgrad(Pτ), stopgrad(Pτ) − C])) + PE',note:say('差分由当前特征和预测特征直接相减得到，显式保留同位置的特征变化。','P−C makes the change at each feature location explicit.')},
     h:{shape:'8 × 32 → 8 × 1024 · 1 layer / 4 heads',title:say('保留因果历史的控制上下文。','Control context from causal history.'),copy:say('最多 8 条观测状态覆盖名义 −0.7 秒至当前；状态打包至 32 维容器，并保留有效性掩码与回合重置。历史与动作流共享运动侧投影和前馈参数。','Up to eight observation-state entries span nominal −0.7s to the present, packed into a 32-D container with validity masks and episode resets. History and action streams share motor-side projections and feed-forward parameters.'),formula:'H = Transformer₁(Proj(state history) + PEtime, valid mask)',note:say('RoboSPA 此接口读取驱动目标，不能等同于已核验的物理 qpos。','The supplied RoboSPA interface reads drive targets, not verified physical qpos.')},
-    bridge:{shape:'3 × 32 latent codes → 384 D tokens → 32 goals',title:say('从时间条件潜变量到逐动作目标。','From temporal latents to per-command goals.'),copy:say('Bridge 结合任务语义与预测时距 τ ∈ {0.4, 0.8, 1.6}s，预测 32 维潜变量；冻结解码器从同一当前特征 C 得到三个未来表示。FutureGoalPool 再以语义均值、历史均值和动作结束时刻查询全部 D。','The bridge combines task semantics and forecast horizon τ ∈ {0.4, 0.8, 1.6}s to predict 32-D latent codes. A frozen decoder generates three futures from the same current C. FutureGoalPool then queries all of D using semantic/history means and command endpoint times.'),formula:'Pτ = Dec(C, Bridge(S, τ))   ·   gᵢ = O(Attn(qᵢ, K(D), V(D)))',note:say('目标池化为 128 维、4 头；输出 1024 维目标，通过零初始化逐层门控注入专家。','The pool is 128-wide with 4 heads; 1024-wide goals modulate the expert through zero-initialized layer gates.')},
-    act:{shape:'18 blocks · width 1024 · 8 heads · FFN 4096',title:say('结构化条件，流匹配动作。','Structured conditions, flow-matched actions.'),copy:say('S/D/H 可以互读，且不读取含噪动作 A。动作分支读取全部流，复用条件 KV 与时间目标，经过 10 次 Euler 积分生成 32 步动作。SO-101 真机每 16 个控制周期重新观测，推进的目标数随动作幅度变化。','S/D/H read each other and exclude noisy actions A. Actions read all streams. Ten Euler updates reuse cached conditions and time goals to generate 32 waypoints. The SO-101 replans after 16 control ticks. The number of waypoints reached varies with the motion.'),formula:'vθ(Aᵤ, u | S, D, H, g₁:₃₂)   →   A₁:₃₂',note:say('缓存每次观测重建。实际延迟与吞吐需用同硬件数值一致性/计时实验验证。','The cache is rebuilt for each observation. Latency and throughput require matched numerical-equivalence and timing tests.')}
+    bridge:{
+      shape:'3 × 32 → 3 × 256 × 768',
+      title:say('从时间桥到三组预测','From the bridge to three forecasts'),
+      copy:say('时间桥用任务语义 S 和时距 τ 为 0.4、0.8、1.6 秒各预测一个 32 维潜动作。冻结的 LAM 解码器将同一份当前特征 C 与各自的潜动作 zτ 组合，得到三组未来特征 Pτ。','Given task semantics S and horizon τ, the bridge predicts a 32-dimensional latent action for each of 0.4, 0.8 and 1.6 seconds. A frozen LAM decoder combines the same current features C with each zτ to produce three future feature grids Pτ.'),
+      formula:'zτ = Bridge(S, τ)   ·   Pτ = Decoder(C, zτ)',
+      note:say('预测进入共享记忆 D 之后，未来目标池和联合注意力分别读取这份记忆。','The forecasts feed memory D. Both the goal pool and joint attention read from this memory.'),
+      link:'#allocation',label:say('查看三个时距的网格','Explore the three grids')
+    },
+    act:{shape:'18 blocks · width 1024 · 8 heads · FFN 4096',title:say('结构化条件，流匹配动作。','Structured conditions, flow-matched actions.'),copy:say('S/D/H 可以互读，且不读取含噪动作 A。动作分支读取全部流，复用条件 KV 与时间目标，经过 10 次 Euler 积分生成 32 步动作。SO-101 真机每 16 个控制周期重新观测，推进的目标数随动作幅度变化。','S/D/H read each other and exclude noisy actions A. Actions read all streams. Ten Euler updates reuse cached conditions and time goals to generate 32 waypoints. The SO-101 replans after 16 control ticks. The number of waypoints reached varies with the motion.'),formula:'vθ(Aᵤ, u | S, D, H, g₁:₃₂)   →   A₁:₃₂',note:say('新的观测到来后，模型重新生成未来预测、目标向量和各层条件缓存。','Each new observation starts a fresh set of forecasts, goals and per-layer caches.'),link:'#control-cycle',label:say('查看执行循环','See the execution cycle')}
   };
-  function inspectNode(key){const item=ARCH[key];if(!item)return;$$('[data-node]').forEach(el=>el.classList.toggle('is-active',el.dataset.node===key));$$('[data-route]').forEach(el=>el.classList.toggle('route-active',el.dataset.route.split(' ').includes(key)));$$('[data-inspect]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.inspect===key)));$('#inspector-shape').textContent=item.shape;$('#inspector-title').textContent=item.title;$('#inspector-description').innerHTML=math(item.copy);$('#inspector-formula').innerHTML=math(item.formula);$('#inspector-note').textContent=item.note;}
-  if($('#architecture-svg')){
-    $$('[data-node]').forEach(el=>{el.addEventListener('click',()=>inspectNode(el.dataset.node));el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectNode(el.dataset.node);}});});
-    $$('[data-inspect]').forEach(el=>el.addEventListener('click',()=>inspectNode(el.dataset.inspect)));
-    $$('[data-arch-mode]').forEach(button=>button.addEventListener('click',()=>{const training=button.dataset.archMode==='training';$$('[data-arch-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));$$('.train-only').forEach(el=>{if(training)el.removeAttribute('hidden');else el.setAttribute('hidden','');});$('#architecture-svg').setAttribute('viewBox',training?'0 0 1320 868':'0 0 1320 625');$('#architecture-mode-note').textContent=training?say('真实未来仅作监督 · P → D 梯度阻断','Actual futures supervise training · P → D detached'):say('当前观测可用 · 未来帧不可见','Current observation available · future frames unseen');}));inspectNode('bridge');
+
+  const architecture=$('.architecture-stage');
+  function inspectNode(key){
+    const item=ARCH[key];
+    if(!item || !architecture)return;
+    architecture.dataset.focus=key;
+    $$('[data-node]',architecture).forEach(el=>{
+      const selected=el.dataset.node===key;
+      el.classList.toggle('is-active',selected);
+      el.setAttribute('aria-pressed',String(selected));
+    });
+    $$('[data-route]',architecture).forEach(el=>el.classList.toggle('route-active',el.dataset.route.split(' ').includes(key)));
+    $$('[data-inspect]',architecture).forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.inspect===key)));
+    $('#inspector-shape').textContent=item.shape;
+    $('#inspector-title').textContent=item.title;
+    $('#inspector-description').innerHTML=math(item.copy);
+    $('#inspector-formula').innerHTML=math(item.formula);
+    $('#inspector-note').textContent=item.note;
+    const link=$('#inspector-evidence');
+    if(link){
+      link.href=item.link||'technical-notes.html#representation';
+      link.textContent=(item.label||say('查看特征表示','See feature details'))+' ↗';
+    }
+  }
+  if(architecture && $('#architecture-svg')){
+    $$('[data-node]',architecture).forEach(el=>{
+      el.addEventListener('click',()=>inspectNode(el.dataset.node));
+      if(el.matches('button'))return;
+      el.addEventListener('keydown',event=>{
+        if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectNode(el.dataset.node);}
+      });
+    });
+    $$('[data-inspect]',architecture).forEach(el=>el.addEventListener('click',()=>inspectNode(el.dataset.inspect)));
+    $$('[data-arch-mode]',architecture).forEach(button=>button.addEventListener('click',()=>{
+      const training=button.dataset.archMode==='training';
+      $$('[data-arch-mode]',architecture).forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+      $$('.train-only',architecture).forEach(el=>el.toggleAttribute('hidden',!training));
+      $('#architecture-svg').setAttribute('viewBox',training?'0 0 1320 868':'0 0 1320 625');
+      $('#architecture-mode-note').textContent=training
+        ? say('真实未来仅作监督 · P → D 截断动作梯度','Future frames supervise training · action gradients stop at P → D')
+        : say('仅使用当前及历史观测','Current and past observations only');
+    }));
+    inspectNode('dual');
   }
 
   const colors=['#5ef2c8','#d8ff70','#b3a0ed'];
