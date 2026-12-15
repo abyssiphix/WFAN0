@@ -4,9 +4,12 @@
 <title>WFAN0 技术报告 · 多时域视觉预测与长程操作</title>
 <meta name="description" content="看双臂 SO-101 如何把五只碗叠到同一只盘子上。WFAN0 用三个时刻的视觉预测引导 32 步动作。在 RoboSPA 已测的 14 个任务族里，10 项在 L3 超过公开 π₀.₅ 成绩，其中 8 项双档领先。">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=reading-1214"><link rel="stylesheet" href="../assets/technical.css?v=feature-map-1214">
-<script src="../assets/report-data.js?v=reading-1214" defer></script><script src="../assets/app.js?v=shared-memory-1214" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
+<script src="../assets/report-data.js?v=reading-1214" defer></script><script src="../assets/app.js?v=attention-1215" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
 <link rel="stylesheet" href="../assets/field-report.css?v=motion-1214">
 <script src="../assets/field-report.js?v=motion-1214" defer></script>
+<link rel="stylesheet" href="../assets/attention.css?v=attention-1215">
+<script defer src="../assets/attention-12k.js?v=attention-1215"></script>
+<script defer src="../assets/attention.js?v=attention-1215"></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="#approach">概览</a><a href="#architecture">架构</a><a href="#foresight">预见</a><a href="#time-lab">动作</a><a href="#forecast-study">验证</a><a href="#comparison">真机</a><a href="#results">仿真</a><a href="technical-notes.html#lawam">附录</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -270,31 +273,60 @@
   <span class="eyebrow">03 / 从未来视觉到连续动作</span>
   <h2>每一步都能读取三个时距的预测</h2>
   <p class="lead">从同一次观测出发，WFAN0 预测 0.4、0.8 和 1.6 秒后的视觉特征。它把这三组预测、当前特征和对应的差分编码成 384 个动态 token。<strong>32&nbsp;个动作位置共享这份记忆，每个位置按自己的目标时刻发起查询。</strong></p>
-  <p>拖动滑块，查询点 qᵢ 沿动作时间轴移动，三条连线始终保留。连线表示每个位置都能访问三个时距的预测。图中未显示实际的注意力权重。</p>
+  <p>三个时距都能读，模型实际把多少注意力分给了它们？在 SO-101 五碗叠放任务的 8 条留出示范上，我们从 WFAN0 的 12k 检查点提取了 FutureGoalPool 的注意力。对 32 个位置取平均，<strong>0.4 秒占 98.13%</strong>，0.8 秒占 1.87%，1.6 秒占 0.00042%。</p>
 </div>
-<div class="shell-stage query-lab reveal">
-  <div class="lab-toolbar">
-    <span class="eyebrow">FUTURE GOAL POOL</span>
-    <div class="query-readout"><span id="query-index"></span><strong id="query-time"></strong></div>
-    <button type="button" class="quiet-button" id="query-auto" aria-pressed="false">自动扫描</button>
+<figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
+  <header class="attention-heading">
+    <div>
+      <span class="eyebrow">FUTURE GOAL POOL　/　SO-101　·　12K</span>
+      <h3 id="attention-title">每一步的注意力分配</h3>
+    </div>
+    <div class="switches" role="group" aria-label="选择注意力头">
+      <button type="button" data-attn-head="mean" aria-pressed="true">四头平均</button>
+      <button type="button" data-attn-head="1" aria-pressed="false" aria-label="注意力头 1">H1</button>
+      <button type="button" data-attn-head="2" aria-pressed="false" aria-label="注意力头 2">H2</button>
+      <button type="button" data-attn-head="3" aria-pressed="false" aria-label="注意力头 3">H3</button>
+      <button type="button" data-attn-head="4" aria-pressed="false" aria-label="注意力头 4">H4</button>
+    </div>
+  </header>
+  <div class="attention-body">
+    <div class="attention-transport">
+      <div class="attention-step"><span id="query-index"></span><strong id="query-time"></strong></div>
+      <button type="button" class="quiet-button" id="query-auto" aria-pressed="false" aria-controls="action-query">播放</button>
+    </div>
+    <div id="attention-share" aria-hidden="true"></div>
+    <div id="attention-cards"></div>
+    <svg id="query-svg" viewBox="0 0 960 78" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="attention-ruler">
+      <div id="attention-slots" aria-hidden="true"></div>
+      <input type="range" id="action-query" min="1" max="32" value="1" step="1" aria-label="选择动作位置">
+    </div>
+    <p class="attention-key">拖动刻度或点选曲线查看每一步的权重。顶部横条按 0–100% 显示占比。三条曲线分别放大第 1 至 32 步的变化，纵轴范围标在各图下方。</p>
   </div>
-  <div class="query-scroll" tabindex="0" aria-label="动作查询图，可横向滚动">
-    <svg id="query-svg" viewBox="0 0 1100 430" role="img" aria-label="32 个动作位置各自查询同一组 0.4、0.8 和 1.6 秒的预测特征"></svg>
-  </div>
-  <p class="query-scroll-hint">左右滑动查看三个预测时距和完整动作窗口。</p>
-  <label class="query-slider-label" for="action-query">选择动作位置<span>i ∈ [1, 32] · tᵢ = 0.05i s</span></label>
-  <input type="range" id="action-query" min="1" max="32" value="1" step="1">
-  <div class="query-formula-row">
-    <div class="formula">qᵢ = Q(RMSNorm(S̄<sub>task</sub> + H̄ + PE(tᵢ)))</div>
-    <div class="formula">c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · gᵢ</div>
-  </div>
-  <p class="technical-caption">三个网格共 64 + 64 + 256 = 384 个 token。每个查询都通过 128 维、4 头注意力对全部 token 做加权汇聚，经投影得到 1024 维目标向量。各层门控参数从零初始化。</p>
-</div>
+  <figcaption>
+    <p>逐一检查 116 个完整窗口，每个窗口的 32 个动作位置上，四头平均权重最高的都是 0.4 秒预测。对 8 条示范等权汇总后，各步的近端权重都在 98.05% 至 98.17% 之间。这个结果只描述 FutureGoalPool。动作专家还通过联合注意力读取动态特征，不能据此判断远端预测对最终动作的贡献。</p>
+    <details class="boundary" id="attention-detail">
+      <summary>逐步数值与计算方法 <span id="attention-table-mode"></span></summary>
+      <p>每条留出示范按时间选 16 个窗口。128 个窗口中有 116 个覆盖完整的 32 步动作和三个未来时距。推理仅使用当前观测、指令和因果状态历史，真实未来帧与示范动作均不参与查询。</p>
+      <p>对每个注意力头，从模型的实际投影读取 Q、K，以 FP32 计算 softmax(QKᵀ / √32)。每步先对全部 384 个 token 统一归一化，再按 64、64、256 个位置分别求和。先在每条示范内取窗口均值，再对 8 条示范等权平均。四头平均对 H1 至 H4 等权。</p>
+      <p>均分参照假设每个 token 权重相同。网格亮度按同一对数尺度显示单个 token 的权重，虚线只标示读取路径。用重算权重对值向量 V 加权后，与模型原生的注意力输出逐头、逐位置核对，128 个窗口中的最低余弦相似度超过 0.99999。下表随所选注意力头切换，数值独立舍入。</p>
+      <div class="attention-table"><table>
+        <thead><tr><th scope="col">动作</th><th scope="col">时刻</th><th scope="col">+0.4 s</th><th scope="col">+0.8 s</th><th scope="col">+1.6 s</th></tr></thead>
+        <tbody id="attention-rows"></tbody>
+      </table></div>
+    </details>
+  </figcaption>
+</figure>
 
 <article class="shell-prose essay reveal">
   <h3>同一份记忆，怎样给出不同的动作目标？</h3>
   <p>在 20 Hz 的动作时间轴上，32 个目标时刻从 0.05 秒排到 1.60 秒，间隔 50 毫秒。同一轮规划中，任务语义和状态历史保持不变。FutureGoalPool 将这两路信息的汇总向量与各个目标时刻的编码相加，再经归一化和投影，得到 32 个查询。</p>
   <p>每个查询 qᵢ 都可以对同一组 token 分配不同的注意力权重，读出该位置的目标向量 gᵢ。动作专家通过联合注意力获取任务语义、动态特征和状态历史。各层的门控把 gᵢ 加入对应位置的去噪条件。</p>
+  <div class="query-formula-row">
+    <div class="formula">qᵢ = Q(RMSNorm(S̄<sub>task</sub> + H̄ + PE(tᵢ)))</div>
+    <div class="formula">c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · gᵢ</div>
+  </div>
+  <p class="technical-caption">每个查询通过 128 维、4 头注意力汇聚 384 个 token，经投影得到 1024 维目标向量。各层门控参数从零初始化。</p>
 </article>
 <article class="shell-prose essay reveal">
   <h3>物理时间与去噪时间各自负责什么？</h3>
