@@ -1,16 +1,44 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101313"><meta name="description" content="WFAN0 实现细节与待执行研究验证方案。"><title>WFAN0 — 实验方案</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=reading-1214"><link rel="stylesheet" href="../assets/technical.css?v=feature-map-1214"><script src="../assets/report-data.js?v=reading-1214" defer></script><script src="../assets/app.js?v=feature-map-1214" defer></script><link rel="stylesheet" href="../assets/step12000.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101313"><meta name="description" content="WFAN0 实现细节与待执行研究验证方案。"><title>WFAN0 — 实验方案</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=reading-1214"><link rel="stylesheet" href="../assets/technical.css?v=field-1215"><script src="../assets/report-data.js?v=field-1215" defer></script><script src="../assets/app.js?v=field-1215" defer></script><link rel="stylesheet" href="../assets/step12000.css"></head>
 <body><a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="index.html#approach">概览</a><a href="index.html#architecture">架构</a><a href="index.html#foresight">预见</a><a href="index.html#time-lab">动作</a><a href="index.html#forecast-study">验证</a><a href="index.html#comparison">真机</a><a href="index.html#results">仿真</a><a href="technical-notes.html#lawam">附录</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../experiments.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="experiments.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header>
 <main id="main" class="notes-main"><article class="notes-article shell-prose"><a class="back-link" href="index.html">← 项目主页</a><div class="eyebrow notes-kicker">研究协议 / 核验记录</div><h1>多时距预见如何影响控制？</h1>
 <p class="lead">WFAN0 的对照实验分别考察视觉预测、逐动作时间条件与真实控制表现。目前已完成固定权重下的输入干预。闭环收益还需通过独立重训与配对执行验证。</p>
 <div class="campaign-note" data-campaign-note></div>
-<nav class="article-toc" aria-label="实验导航"><a href="#experiment-matrix">查看已核验指标 ↓</a><a href="#comparison-plan">配对方案</a><a href="#e0">E0–E6 协议</a><a href="#reporting">判定规则</a><a href="#step12000-audit">12k 核验</a></nav>
+<nav class="article-toc" aria-label="实验导航"><a href="#so101-ablation">五碗消融 A–E</a><a href="#experiment-matrix">查看已核验指标 ↓</a><a href="#comparison-plan">配对方案</a><a href="#e0">E0–E6 协议</a><a href="#reporting">判定规则</a><a href="#step12000-audit">12k 核验</a></nav>
+<section id="so101-ablation" class="robot-protocol">
+  <div class="protocol-label"><span>SO-101 / 12,200 步</span><span class="status-pill">拟开展 · 真机</span></div>
+  <h2>都能叠完时，预测能否减少补抓？</h2>
+  <p>一次抓空后自行找回碗，与五只碗都一次抓稳，终局照片可能完全相同。我们先固定 WFAN0 的 12,200 步权重，统计完成一局要经历多少次抓取。<a href="index.html#bowl-completion">两套部署的现场估计</a>单独列示，不参与这项消融的计分。</p>
+  <h3>第一轮先比较 A 和 E</h3>
+  <p>A 读取预测特征。E 用当前特征 C 替换三个时距的 P<sub>τ</sub>，因此差分为零。两组保留同样的 384 个动态 token、位置与时间编码、目标池和联合注意力。两组之差衡量固定策略对未来内容的敏感性。</p>
+  <div class="mode-list" aria-label="五种推理条件">
+    <div><b>A</b><strong>完整模型</strong><span>两条路径都读取原始动态记忆。</span></div>
+    <div><b>E</b><strong>静态未来</strong><span>两条路径均保留，输入改为 [C, C, 0]。</span></div>
+    <div><b>B</b><strong>关闭目标调制</strong><span>把逐层目标调制项置零，联合注意力照常读取动态记忆。</span></div>
+    <div><b>C</b><strong>屏蔽动态键</strong><span>从构建缓存的第一层起，在联合注意力中屏蔽动态流的键，保留目标调制。</span></div>
+    <div><b>D</b><strong>关闭双路径</strong><span>同时施加 B 和 C，保留语义及状态历史。</span></div>
+  </div>
+  <h3>12 种布局，先做 24 局</h3>
+  <p>先拍照固定 6 种常规布局与 6 种首碗位置有变化的布局。每次恢复到同一初始摆位和双臂起点。每类布局各有 3 次 A 先、3 次 E 先。按布局配对，分别汇报两类结果。若同时复测 π₀.₅，每种布局增加一局，每类布局覆盖三种条件的全部 6 种顺序，共 36 局。π₀.₅ 用于对比部署表现，机制分析只比较 WFAN0 内部变体。</p>
+  <p>各组固定相机、夹爪配置、32 步动作窗口、10 次积分和每轮 16 个控制周期。试验前统一规定时限。记录从第一条动作指令到夹爪脱离、五只碗在盘中稳定叠放两秒为止的时间。</p>
+  <h3>一局只计一次，补抓单独计数</h3>
+  <ul class="score-rules">
+    <li><strong>零补抓完成率</strong>以全部有效回合为分母。五只碗均一次抓稳且最终完成，才计入分子。抓空、滑脱或放偏后重新抓取同一只碗，记一次补抓。连续的夹爪保持指令只算一次抓取。</li>
+    <li><strong>整局完成率</strong>同样以全部有效回合为分母，允许自主补抓。超时、人工扶碗或人工接管记为未自主完成。另记首个失误阶段、最终叠好数量和完成用时。</li>
+    <li><strong>故障与复测</strong>保留每次启动的记录。仅剔除有独立证据支持的机械臂故障，记录原因并补跑同一条件。报告原始次数、剔除次数和有效回合数，控制器报错或操作者停止本身不能决定成败。</li>
+  </ul>
+  <p>先数同一布局下双方都成功、仅一方成功和双方都失败的次数。用时差只比较双方都完成的布局，并注明配对数。首轮用于识别失误模式。若几乎没有失败，继续在预先选定的变化布局中复测，常规与变化布局分开报告。</p>
+  <details class="boundary"><summary>第二轮怎样拆开两条路径？</summary>
+    <p>在同一组布局重测 A、B、C、D，平衡出场顺序。对照 A 与 B、C 与 D，检验目标调制在另一条路径开启或关闭时的作用。对照 A 与 C、B 与 D，检验联合注意力读取动态记忆的作用。E 保留两条路径，不能代替 D。</p>
+    <p>这些操作无需重新训练。若要估计训练时引入预测信息的收益，仍需按 <a href="#e1">E1</a> 匹配重训。要判断纠偏示范本身的贡献，可从同一 12k 状态出发，分别用原始数据和混合数据继续训练 200 步，再配对评测。</p>
+  </details>
+</section>
 <section class="experiment" id="comparison-plan">
-<h2>从架构差异到可检验的优势</h2><p>两份检查点的首次对照见<a href="index.html#pilot">真机运行日志汇总</a>。已有记录可用于比较跨轮目标变化与推理耗时。以下方案用于按同一布局测量自主完成率。</p>
-<p>第一项实验用 2 × 2 设计分离两个变量。视觉记忆取单终点或三个时距，动作条件取共享目标或逐动作查询。四组共用相同的视觉骨干、初始化、训练数据顺序、预算、动作长度和执行前缀。单终点组保留相同的 token 预算，用终点信息构造各分组，同时记录重复与池化方式。</p>
+<h2>进一步比较时间信息与训练策略</h2><p>上面的推理干预固定一份权重。要检验模型在训练中学会了什么，还需要匹配训练预算，分别改变时间信息和读取方式。</p>
+<p>E2 用 2 × 2 设计分离两个变量。视觉记忆取单终点或三个时距，动作条件取共享目标或逐动作查询。四组共用相同的视觉骨干、初始化、训练数据顺序、预算、动作长度和执行前缀。单终点组保留相同的 token 预算，用终点信息构造各分组，同时记录重复与池化方式。</p>
 <p>四组实验均使用 WFAN0 的内部变体。比较时记录任务成功率、实际执行前缀的动作误差、延迟与显存。不同策略的接口与训练差异见<a href="technical-notes.html#lawam">附录 A</a>。</p>
-<h3>双模型 12k 对照</h3>
+<h3>早期双模型对照 · 均为 12k</h3><p>两份旧检查点的<a href="index.html#pilot">控制日志</a>比较跨轮目标变化与推理耗时。该批记录早于纠偏续训，和本轮 12,200 步的试跑分别汇总。</p>
 
 <details class="boundary"><summary>训练划分、配对布局与计分规则</summary>
 <p>两者最终划分均为 120 条训练、8 条留出。WFAN0 前 2k 步只用 80 条训练示范。后续离线对照固定同一组 116 个完整窗口、归一化、掩码、积分器和噪声样本，按示范配对汇总前缀、分时段、关节与夹爪误差。</p>
@@ -33,7 +61,7 @@
 <details class="boundary"><summary>失败核验与阶段标注</summary>
 <p><strong>失败核验：</strong>在相同的已接受场景与指令上比较完整/仅当前策略。记录阶段完成、物体选择、接触、顺序、放置及恢复情况。顺序点击 L5 的历史阶段完成数为 93 → 39 → 22 → 3 → 1。汉堡返回评分包含严格位置、接触和张爪条件，不能将所有失败归为推理失败。</p><p><strong>产物 / 判定：</strong>带原始计数的阶段存活图、标注的成功/失败视频、检查点与回合编号、叠加脚本及明确播放倍速。特征误差改善只能支持表示质量；需与成对闭环结果关联，才能进一步支持控制改善。</p>
 </details>
-<!-- TODO[中文-E6]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section id="reporting"><h2>实验后如何更新主张？</h2><div class="technical-table-wrap"><table><thead><tr><th scope="col">证据</th><th scope="col">可支持表述</th></tr></thead><tbody><tr><th scope="row">仅源码检查</th><td>“实现了多时间尺度记忆和动作时间目标条件化。”</td></tr><tr><th scope="row">匹配协议下 E1 为正</th><td>“在已测任务上，预测特征相较匹配的仅当前特征对照提高成功率。”</td></tr><tr><th scope="row">E2 为正且效应可区分</th><td>具体归因于多个预测时刻、动作时间目标或二者交互。</td></tr><tr><th scope="row">E5 数值一致且加速</th><td>报告指定硬件与工作负载下实测的缓存加速。</td></tr><tr><th scope="row">无收益或结果混合</th><td>报告局限，保留架构描述，不增加缺乏支持的性能结论。</td></tr></tbody></table></div><p>以上次数均为规划预算，不是已完成运行。本地草稿现在可以审阅，实验结果补充与正式发布是后续步骤。</p></section><section id="step12000-audit"><h2>step12000：已核验的真机离线证据</h2><div data-step12000-summary></div><div data-step12000-systems></div><p><a href="index.html#heatmap-replay">查看三时点真机热力图与审阅关键帧</a> · <a href="experiments.html#experiment-matrix">查看Z1 / Z2完整看板</a></p></section></article><section id="experiment-matrix" class="dark chapter ablation-section research-matrix">
+<!-- TODO[中文-E6]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section id="reporting"><h2>实验后如何更新主张？</h2><div class="technical-table-wrap"><table><thead><tr><th scope="col">证据</th><th scope="col">可支持表述</th></tr></thead><tbody><tr><th scope="row">仅源码检查</th><td>“实现了多时间尺度记忆和动作时间目标条件化。”</td></tr><tr><th scope="row">匹配协议下 E1 为正</th><td>“在已测任务上，预测特征相较匹配的仅当前特征对照提高成功率。”</td></tr><tr><th scope="row">E2 为正且效应可区分</th><td>具体归因于多个预测时刻、动作时间目标或二者交互。</td></tr><tr><th scope="row">E5 数值一致且加速</th><td>报告指定硬件与工作负载下实测的缓存加速。</td></tr><tr><th scope="row">无收益或结果混合</th><td>报告局限，保留架构描述，不增加缺乏支持的性能结论。</td></tr></tbody></table></div><p>上述拟开展实验的次数仅用于预算。现场估计与已核验的离线记录分开列示。</p></section><section id="step12000-audit"><h2>step12000：已核验的真机离线证据</h2><div data-step12000-summary></div><div data-step12000-systems></div><p><a href="index.html#heatmap-replay">查看三时点真机热力图与审阅关键帧</a> · <a href="experiments.html#experiment-matrix">查看Z1 / Z2完整看板</a></p></section></article><section id="experiment-matrix" class="dark chapter ablation-section research-matrix">
 <div class="shell-prose chapter-intro reveal"><span class="eyebrow">消融与系统性能矩阵</span><h2>让每个设计，<br>对应一个可检验的对照。</h2><p class="lead">匹配重训、同权重屏蔽、真机规模与缓存计时分开呈现。真机研究线正在推进，所有实测结果均在核验后报告。</p></div>
 <div class="shell-stage ablation-workspace reveal"><div id="ablation-tabs" class="ablation-tabs" role="tablist" aria-label="消融实验类别"></div><div id="ablation-panel" class="ablation-panel" role="tabpanel"></div></div><div class="shell-prose ablation-links"><a href="experiments.html" class="text-link">完整实验协议与判定规则</a><a href="technical-notes.html#training" class="text-link">训练损失与梯度细节</a></div>
 </section></main>

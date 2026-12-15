@@ -1,8 +1,8 @@
-/* Verified public aggregates. Full source evidence is archived outside site/. Classic script for file://. */
+/* Public report data. Operator estimates are separate from verified aggregates. Supports file://. */
 window.WFAN_REPORT_DATA = {
   "project": "WFAN0",
   "status": "technical report",
-  "evidence_scope": "Archived simulation, a separately labeled 14-family report cohort, LIBERO interventions, SO-101 held-out diagnostics and unpaired control timings. Paired robot success rates remain open.",
+  "evidence_scope": "Archived simulation, a 14-family comparison, LIBERO interventions, SO-101 held-out diagnostics, 12k control logs and separate operator estimates of five-bowl completion. Paired robot success rates remain open.",
   "report_study": {
     "edition": "2026-12-14",
     "sources": {
@@ -38,7 +38,7 @@ window.WFAN_REPORT_DATA = {
     "libero_reference": {
       "Spatial": 98.8,
       "Object": 98.2,
-      "Goal": 98.0,
+      "Goal": 98,
       "Long": 92.4,
       "All": 96.85
     },
@@ -326,8 +326,8 @@ window.WFAN_REPORT_DATA = {
         ],
         "handover_p50": 0.9054,
         "handover_p95": 2.5267,
-        "inference_ms": 530.0,
-        "frame_age_ms": 645.0,
+        "inference_ms": 530,
+        "frame_age_ms": 645,
         "request_interval_s": 1.425
       },
       "pi05": {
@@ -339,8 +339,8 @@ window.WFAN_REPORT_DATA = {
         ],
         "handover_p50": 1.405,
         "handover_p95": 3.8221,
-        "inference_ms": 400.0,
-        "frame_age_ms": 513.0,
+        "inference_ms": 400,
+        "frame_age_ms": 513,
         "request_interval_s": 1.294
       }
     }
@@ -624,15 +624,15 @@ window.WFAN_REPORT_DATA = {
     "scope": "One selected rollout; not an independent verification of aggregate success rates."
   },
   "schema_version": 2,
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "research_status": {
     "real_robot": "running",
     "hardware": "8 × RTX 4090",
     "confirmed_by": "project owner",
     "confirmed_on": "2026-12-09",
     "scope": {
-      "zh": "两份 12k 检查点已有未配对的控制日志。按布局配对的自主完成率仍待评测。",
-      "en": "Both 12k checkpoints have unpaired controller logs. Success rates on matched layouts remain open."
+      "zh": "五碗整局完成率已有现场估计。两份 12k 控制日志单独汇总，按布局配对的逐局评测仍待完成。",
+      "en": "Field estimates are available for five-bowl completion. The two 12k control logs are separate. Matched trials with episode counts are pending."
     }
   },
   "model": {
@@ -1012,8 +1012,8 @@ window.WFAN_REPORT_DATA = {
             "fast_food"
           ],
           "description": {
-            "zh": "五碗叠放已完成双模型 12k 离线验证，前 2k 步数据范围不同。三项任务的自主执行成绩待测。",
-            "en": "Both 12k policies have offline validation on five bowls. Data coverage differed over the first 2k steps. Autonomous results are pending across all three tasks."
+            "zh": "两份 12k 检查点已完成五碗离线验证，前 2k 步数据范围不同。五碗整局完成率已有现场估计，三项任务的配对结果仍待核验。",
+            "en": "The two 12k policies have offline validation for five bowls. Data coverage differed over the first 2k steps. Field estimates cover five bowls, with paired results still pending for all three tasks."
           }
         }
       ]
@@ -1538,8 +1538,8 @@ window.WFAN_REPORT_DATA = {
           "hardware": "8 × RTX 4090",
           "metrics": null,
           "description": {
-            "zh": "匹配训练及闭环对照仍在进行；成功率尚未核验。",
-            "en": "Matched training and closed-loop comparisons are running; success rates are not yet verified."
+            "zh": "五碗整局完成率已在真机章节单列现场估计。按相同布局配对的完成率仍待逐局计分。",
+            "en": "The robot section reports field estimates for five bowls. Completion on matched layouts still requires episode-level scoring."
           }
         }
       ]
@@ -1625,6 +1625,163 @@ window.WFAN_REPORT_DATA = {
     }
   ],
   "realRobot": {
+    "correctionProbe": {
+      "status": "verified_offline",
+      "metric": "normalized_action_mae",
+      "aggregation": "Mean over 32 steps, 12 active coordinates and four matched noise draws per window, then over windows.",
+      "step_pair": [
+        12000,
+        12200
+      ],
+      "euler_steps": 10,
+      "draw_indices_for_mae": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "steps_per_window": 32,
+      "active_dimensions": 12,
+      "source_sha256": [
+        "c2e0e134789b78256c4796271e9056b186f9153097ba206d8b0c5d88c4067b6a",
+        "7058b1ea375856f84dd12e4bb67a21b4341246b53e508733752362b914168bcb"
+      ],
+      "recovery": {
+        "windows": 128,
+        "demos": 8,
+        "mae_12000": 0.13576431088286198,
+        "mae_12200": 0.06747327731779706,
+        "windows_lower": 124,
+        "demos_lower": 8,
+        "mae_by_demo": [
+          [
+            0.1225614325299702,
+            0.06257688786334843
+          ],
+          [
+            0.14166936484478754,
+            0.06542030270825212
+          ],
+          [
+            0.13936363602735233,
+            0.06550563400780914
+          ],
+          [
+            0.13489486626545735,
+            0.06900448804950325
+          ],
+          [
+            0.1461360186940984,
+            0.07338214773973561
+          ],
+          [
+            0.13294171979324668,
+            0.06206166339872018
+          ],
+          [
+            0.1431773402481724,
+            0.0726732449298062
+          ],
+          [
+            0.12537010865981082,
+            0.06916184984520157
+          ]
+        ]
+      },
+      "before_close": {
+        "windows": 64,
+        "demos": 8,
+        "mae_12000": 0.1587171822157405,
+        "mae_12200": 0.06611957460614122,
+        "windows_lower": 64,
+        "demos_lower": 8,
+        "mae_by_demo": [
+          [
+            0.14065010497656755,
+            0.0642726806260517
+          ],
+          [
+            0.16495314062184244,
+            0.06697891206702404
+          ],
+          [
+            0.15944126808217618,
+            0.062104797984602556
+          ],
+          [
+            0.1772571752822453,
+            0.06635074778875112
+          ],
+          [
+            0.1679639490007124,
+            0.07862800503740648
+          ],
+          [
+            0.14520075868682625,
+            0.05932327354548287
+          ],
+          [
+            0.15536008927444792,
+            0.06549455404061415
+          ],
+          [
+            0.15891097180110592,
+            0.06580362575919689
+          ]
+        ]
+      },
+      "carry_transition": {
+        "windows": 64,
+        "demos": 8,
+        "mae_12000": 0.11281143954998345,
+        "mae_12200": 0.06882698002945291,
+        "windows_lower": 60,
+        "demos_lower": 8,
+        "mae_by_demo": [
+          [
+            0.10447276008337288,
+            0.060881095100645176
+          ],
+          [
+            0.11838558906773262,
+            0.06386169334948022
+          ],
+          [
+            0.11928600397252846,
+            0.06890647003101573
+          ],
+          [
+            0.09253255724866942,
+            0.07165822831025537
+          ],
+          [
+            0.12430808838748438,
+            0.06813629044206475
+          ],
+          [
+            0.12068268089966712,
+            0.06480005325195748
+          ],
+          [
+            0.1309945912218969,
+            0.07985193581899826
+          ],
+          [
+            0.09182924551851575,
+            0.07252007393120626
+          ]
+        ]
+      },
+      "original": {
+        "windows": 116,
+        "demos": 8,
+        "mae_12000": 0.09220722650101769,
+        "mae_12200": 0.09153585043886808,
+        "windows_lower": 64,
+        "demos_lower": 6
+      },
+      "group_definition": "Recovery held-out set of 8 corrective demos, with 8 windows anchored before and 8 after the first gripper-close command per demo. Pairs within each subgroup follow the same anonymous demo order. The original held-out set has 116 complete windows from 8 other demos. Overlapping windows are not independent trials."
+    },
     "tasks": [
       {
         "id": "five_bowls",
@@ -1646,8 +1803,8 @@ window.WFAN_REPORT_DATA = {
           "en": "Sequential precision stacking"
         },
         "protocolNote": {
-          "zh": "12k 对照沿用相同的留出示范，前 2,000 步训练数据范围不同。真机协议要求按初始布局配对、自主执行并保留失败回合。",
-          "en": "Both 12k runs use the same held-out demonstrations. Training coverage differed in the first 2,000 updates. Robot trials should pair initial layouts, run autonomously and retain failures."
+          "zh": "现场估计与两份 12k 控制日志分别记录。正式对照按初始布局配对，保留所有失败回合并记录故障剔除原因。",
+          "en": "Field estimates are separate from the two 12k controller logs. Match initial layouts for formal trials, retain failures and document any excluded hardware faults."
         },
         "episodes": null,
         "wfan": {
@@ -1656,8 +1813,8 @@ window.WFAN_REPORT_DATA = {
           "successRate": null,
           "stageProgress": null,
           "summary": {
-            "zh": "实测结果待核验",
-            "en": "Measurements pending verification"
+            "zh": "配对结果待核验",
+            "en": "Paired results pending verification"
           },
           "config": "SO-101 · 32-D · H32",
           "audio": null,
@@ -1669,14 +1826,58 @@ window.WFAN_REPORT_DATA = {
           "successRate": null,
           "stageProgress": null,
           "summary": {
-            "zh": "实测结果待核验",
-            "en": "Measurements pending verification"
+            "zh": "配对结果待核验",
+            "en": "Paired results pending verification"
           },
           "config": "SO-101 · 32-D · H32",
           "audio": null,
           "fps": null
         },
-        "chapters": []
+        "chapters": [],
+        "fieldEstimate": {
+          "status": "field_estimate",
+          "as_of": "2026-12-15",
+          "source": "Operator estimates from SO-101 trials. No episode-level tally or count of exclusions was supplied.",
+          "metric": "five_bowl_episode_completion",
+          "unit": "percent",
+          "all_bowls_required": 5,
+          "autonomous_retries_allowed": true,
+          "arm_faults_excluded_for_both": true,
+          "paired_by_layout": null,
+          "wfan": {
+            "checkpoint_step": 12200,
+            "estimated_percent": 99,
+            "successful_episodes": null,
+            "eligible_episodes": null,
+            "excluded_arm_faults": null
+          },
+          "pi05": {
+            "checkpoint_step": 12000,
+            "estimated_percent": 87,
+            "successful_episodes": null,
+            "eligible_episodes": null,
+            "excluded_arm_faults": null
+          },
+          "wfan_training": {
+            "resumed_from_step": 12000,
+            "original_train": 120,
+            "original_held_out": 8,
+            "added_train": 34,
+            "added_held_out": 8
+          },
+          "observation": {
+            "zh": "补充首碗抓取示范并继续训练后，现场团队在这轮试跑中没有再观察到 WFAN0 抓不起第一只碗的情况。",
+            "en": "After further training with demonstrations targeting the first grasp, the team saw no repeat of WFAN0’s earlier difficulty picking up the first bowl in this round of trials."
+          },
+          "scope": {
+            "zh": "五只碗全部叠好才算完成一局。允许机器人自主补抓，两组均排除机械臂故障。",
+            "en": "Completion requires stacking all five bowls. The robot may retry a grasp on its own. Both estimates exclude arm faults."
+          },
+          "evidence": {
+            "zh": "现场团队尚未逐局统计成败和剔除次数。两组使用的训练数据和训练步数不同，这一差距不能单独归因于双路径机制。",
+            "en": "The team has no episode-by-episode tally or count of excluded faults. The policies used different training data and step counts, so this gap cannot isolate the effect of the two pathways."
+          }
+        }
       }
     ]
   },

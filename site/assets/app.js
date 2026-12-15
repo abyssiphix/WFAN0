@@ -91,7 +91,7 @@
     const blob=new Blob([JSON.stringify(D,null,2)+'\n'],{type:'application/json;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='WFAN0-report-data.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }));
-  $$('[data-campaign-note]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)}<p>${esc(say('双臂 SO-101 已有两份 12k 检查点的离线记录。自主执行成绩仍待评测。','Both SO-101 policies have 12k validation logs. Autonomous comparisons are pending.'))} <a href="experiments.html#experiment-matrix">${say('查看实验矩阵','Open the experiment matrix')}</a></p>`;});
+  $$('[data-campaign-note]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)}<p>${esc(D.research_status.scope)} <a href="index.html#bowl-completion">${say('查看五碗现场估计','Five-bowl field estimates')}</a></p>`;});
 
   const metricStrip=$('#core-metrics');
   $$('[data-real-status]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)} <span class="technical-caption">SO-101 · ${esc(D.research_status.hardware)}</span>`;});
@@ -124,6 +124,22 @@
   const now=()=>{const lead=leader();if(lead)timeline=lead.currentTime;return timeline;};
   const chapters=()=>(activeTask?.chapters || activeVideo?.chapters || []).filter(c=>Number.isFinite(c.time)&&c.time>=0).sort((a,b)=>a.time-b.time);
   const validPercent=v=>typeof v==='number' && Number.isFinite(v) && v>=0 && v<=100;
+  // The operators estimated whole episodes. Never derive counts from launches or
+  // let those estimates populate the verified paired-trial slots.
+  const field = realTasks.find(t=>t.id==='five_bowls')?.fieldEstimate;
+  if(field?.status==='field_estimate' && ['wfan','pi05'].every(k=>validPercent(field[k]?.estimated_percent))){
+    const gap=field.wfan.estimated_percent-field.pi05.estimated_percent;
+    const bind=(name,value)=>$$('[data-field="'+name+'"]').forEach(el=>{el.textContent=text(value);});
+    for (const name of ['wfan','pi05']){
+      const row=field[name];
+      bind(name,'≈'+fmt(row.estimated_percent)+'%');
+      bind(name+'-step',fmt(row.checkpoint_step)+say(' 步',' steps'));
+      $$('[data-field-bar="'+name+'"]').forEach(el=>{el.style.width=row.estimated_percent+'%';});
+    }
+    bind('gap','≈'+fmt(Math.abs(gap)));
+    bind('leader',gap===0?say('两组持平','Even'):gap>0?say('WFAN0 高出','WFAN0 leads by'):say('π₀.₅ 高出','π₀.₅ leads by'));
+    for(const name of ['observation','scope','evidence'])bind(name,field[name]);
+  }
   function renderRobotMetric(label,wfanValue,pi05Value){
     return `<div class="robot-metric"><h5>${esc(label)}</h5>${[['ours','WFAN0',wfanValue],['baseline','π₀.₅',pi05Value]].map(([kind,name,value])=>`<div class="robot-metric-row ${kind}"><span class="metric-model">${name}</span><div class="robot-metric-track${validPercent(value)?'':' is-pending'}" aria-hidden="true">${validPercent(value)?`<i style="--value:${value}%"></i>`:''}</div><span class="metric-value">${validPercent(value)?fmt(value)+'%':say('待核验','Pending')}</span></div>`).join('')}</div>`;
   }
@@ -247,8 +263,11 @@
     else hideReplay();
   }
   const realBoard=$('#real-robot-board');
-  if(realBoard){
-    realBoard.innerHTML=renderRealRobotBoard(realTasks);
+  const scoredTasks=realTasks.filter(t=>t.status==='verified' && t.episodes>0 &&
+    ['wfan','pi05'].every(key=>validPercent(t[key]?.successRate)));
+  if(realBoard && scoredTasks.length){
+    realBoard.closest('details')?.removeAttribute('hidden');
+    realBoard.innerHTML=renderRealRobotBoard(scoredTasks);
     $$('[data-watch-task]',realBoard).forEach(b=>{
       const tab=$('#video-tab-'+b.dataset.watchTask);
       if(!tab){ b.hidden=true;return; }
@@ -648,7 +667,7 @@
   }
   function renderSystemsEvidence(){
     const z=D.step12000;if(!z)return '';const n5=z.z4.find(r=>r.n===5),n10=z.z4.find(r=>r.n===10);
-    return `<div class="evidence-detail system-gates"><div class="gate-heading">${badge('verified')}<h4>${say('Z3 数值一致性门禁已通过','Z3 numerical agreement gate passed')}</h4></div><p>${say('step12000 · 同输入、初始噪声与N=10：prepare_conditions + denoise_cached 对比非缓存 action_head.forward。标准32窗口及完整密集116窗口均为 Global max |ΔA| = 0、Mean |ΔA| = 0。密集集中12个部分动作时间掩码窗口已排除；两集合存在重叠。','step12000 · identical inputs, initial noise and N=10: prepare_conditions + denoise_cached versus uncached action_head.forward. Across 32 standard and 116 complete dense windows, Global max |ΔA| =0 and Mean |ΔA| =0. Twelve dense windows with partial action-time masks are excluded; the two sets overlap.')}</p><div class="gate-values"><span>Global max |ΔA| <strong>0</strong></span><span>Mean |ΔA| <strong>0</strong></span><span>${say('延迟计时','Latency timing')} ${badge('planned')}</span></div><div class="gate-heading">${badge('verified')}<h4>${say('Z4 Euler积分收敛','Z4 Euler integration convergence')}</h4></div><p>${say('128密集窗口、固定噪声。N=10相对N=50参考解的动作RMSE为','128 dense windows, fixed noise. Action RMSE for N=10 against the N=50 reference is')} <strong>${fmt(n10.vs_n50_rmse.estimate,{decimals:4})}</strong>；${say('N=5 / N=10相对示范动作MAE分别为','demonstration MAE for N=5 / N=10 is')} <strong>${fmt(n5.vs_gt_mae.estimate,{decimals:4})} / ${fmt(n10.vs_gt_mae.estimate,{decimals:4})}</strong>。</p><details class="evidence-more"><summary>${say('查看全部积分步数与95%区间','All integration counts and 95% intervals')}</summary>${evidenceTable(['N','RMSE vs N=50','RMSE vs demonstration','MAE vs demonstration'],z.z4.map(r=>[String(r.n),statText(r.vs_n50_rmse),statText(r.vs_gt_rmse),statText(r.vs_gt_mae)]))}</details><p>${say('N=50仅为数值参考，不是真实动作。当前没有独占GPU延迟测量，不填P50/P95、毫秒延迟或闭环成功率。','N=50 is a numerical reference, not ground truth. No exclusive-GPU latency measurements were run; P50/P95, millisecond latency and closed-loop success remain unpopulated.')}</p></div>`;
+    return `<div class="evidence-detail system-gates"><div class="gate-heading">${badge('verified')}<h4>${say('Z3 数值一致性门禁已通过','Z3 numerical agreement gate passed')}</h4></div><p>${say('step12000 · 同输入、初始噪声与N=10：prepare_conditions + denoise_cached 对比非缓存 action_head.forward。标准32窗口及完整密集116窗口均为 Global max |ΔA| = 0、Mean |ΔA| = 0。密集集中12个部分动作时间掩码窗口已排除；两集合存在重叠。','step12000 · identical inputs, initial noise and N=10: prepare_conditions + denoise_cached versus uncached action_head.forward. Across 32 standard and 116 complete dense windows, Global max |ΔA| =0 and Mean |ΔA| =0. Twelve dense windows with partial action-time masks are excluded; the two sets overlap.')}</p><div class="gate-values"><span>Global max |ΔA| <strong>0</strong></span><span>Mean |ΔA| <strong>0</strong></span><span>${say('延迟计时','Latency timing')} ${badge('planned')}</span></div><div class="gate-heading">${badge('verified')}<h4>${say('Z4 Euler积分收敛','Z4 Euler integration convergence')}</h4></div><p>${say('128密集窗口、固定噪声。N=10相对N=50参考解的动作RMSE为','128 dense windows, fixed noise. Action RMSE for N=10 against the N=50 reference is')} <strong>${fmt(n10.vs_n50_rmse.estimate,{decimals:4})}</strong>；${say('N=5 / N=10相对示范动作MAE分别为','demonstration MAE for N=5 / N=10 is')} <strong>${fmt(n5.vs_gt_mae.estimate,{decimals:4})} / ${fmt(n10.vs_gt_mae.estimate,{decimals:4})}</strong>。</p><details class="evidence-more"><summary>${say('查看全部积分步数与95%区间','All integration counts and 95% intervals')}</summary>${evidenceTable(['N','RMSE vs N=50','RMSE vs demonstration','MAE vs demonstration'],z.z4.map(r=>[String(r.n),statText(r.vs_n50_rmse),statText(r.vs_gt_rmse),statText(r.vs_gt_mae)]))}</details><p>${say('N=50仅为数值参考，不是真实动作。本表仅核验 12k 离线数值，未测独占 GPU 耗时或逐局完成率。','N=50 is a numerical reference, not ground truth. These 12k checks cover offline numerics only. They did not measure dedicated-GPU latency or episode completion.')}</p></div>`;
   }
   $$('[data-step12000-summary]').forEach(el=>{el.innerHTML=`<p>${badge('verified')} ${say('8条留出SO-101真机轨迹 · step12000 · 纯离线诊断。','8 held-out SO-101 real-robot trajectories · step12000 · offline diagnostics only.')}</p>${renderZ1Evidence()}${renderZ2Evidence()}`;});
   $$('[data-step12000-systems]').forEach(el=>{el.innerHTML=renderSystemsEvidence();});

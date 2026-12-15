@@ -14,6 +14,8 @@
 
 - [附录 A](https://abyssiphix.github.io/WFAN0/zh/technical-notes.html#lawam) 对照 WFAN0 和 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 的预测目标、动作读取和训练路径。旧首页的 `#lawam` 链接会跳转到附录。两套完整策略尚未在同一预算下重训对比。
 - [单终点与三时域干预](https://abyssiphix.github.io/WFAN0/zh/#forecast-study) 从 `report_study.libero_intervention.mse` 读取同一份 WFAN0 权重的测量值。109 条 LIBERO 示范共 128 个窗口，在流匹配时刻 u = 0.5 测得六轴速度场 MSE 为 0.1410 和 0.1171，相对下降 17.0%。该结果仅描述固定权重的输入干预。
+- [五碗整局完成率](https://abyssiphix.github.io/WFAN0/zh/#bowl-completion)单列现场估计。WFAN0 使用纠偏续训后的 12,200 步版本，π₀.₅ 使用 12,000 步版本。允许机器人自主补抓，两组均排除机械臂故障。缺少逐局成败和故障计数，保留原始估计口径。[A–E 真机消融](https://abyssiphix.github.io/WFAN0/zh/experiments.html#so101-ablation)使用同一份 WFAN0 权重，列出拟开展的配对试验与评分方式。
+- [首碗纠偏离线复核](https://abyssiphix.github.io/WFAN0/zh/#recovery-check)使用 `realRobot.correctionProbe`。8 条纠偏留出示范 × 每条 16 个窗口，分首次合爪指令前、后各 8 个起点。图中每列对应一条示范在 12,000 步与 12,200 步的归一化动作 MAE。另列 8 条原任务留出示范的 116 个完整窗口。
 - 开场的 `site/assets/media/so101-five-bowls.mp4` 记录一次真机执行。播放时将顶视画面与同期腕部特写交替呈现，剪去双臂回原点的片尾。热力图、三层图、滑动对照与四列图均取自同一段录像的顶视机位，位于 `site/assets/media/z5_step12000/so101-064115/`。两段视频可在同一帧之间跳转。桌面裁切和透视校正只影响展示。
 - 更换录像时，同步更新 `step12000.visualization`、`videos` 中的 `step12000_execution` 和两个首页的媒体路径。核对帧率、时间戳、色阶、章节与校验值。图集尺寸和取景偏移见 `comparison` 与 `review_panel`，`source_quad_xy` 按左上、右上、左下、右下记录原画面内的四角。
 
@@ -43,7 +45,7 @@ HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或
 
 **维护入口：`site/assets/report-data.js`。** 页面从 `window.WFAN_REPORT_DATA` 读取双语数据，无运行时网络请求。
 
-1. **真机视频及结果：** 更新 `realRobot.tasks[]`，为两模型填写 `videoSrc`、`poster`、实际 `fps`、`episodes`、`successRate` 和 `stageProgress`。百分比使用 0–100 数字，未测值保持 `null`，真实零值填 `0`。视频放入 `site/assets/media/`，路径从 `assets/` 开始且大小写准确。章节时间使用秒数。
+1. **真机视频及结果：** 更新 `realRobot.tasks[]`，为两模型填写 `videoSrc`、`poster`、实际 `fps`、`episodes`、`successRate` 和 `stageProgress`。百分比使用 0–100 数字，未测值保持 `null`，真实零值填 `0`。视频放入 `site/assets/media/`，路径从 `assets/` 开始且大小写准确。章节时间使用秒数。 `realRobot.tasks[].fieldEstimate` 只保存现场估计及来源。核验后再填正式成功率。不要把估计值、示范数量或启动次数写入逐局成败统计。
 2. **研究矩阵：** 更新 `ablations[].lines[]`。运行中为 `running`，尚未启动为 `planned`，两者 `metrics:null`；完成核验才设 `verified` 并填写指标来源。`metrics.decimals` 控制精度，`higher_better:false` 标明误差越低越好。Flow MSE 等误差指标保留四位小数。
 3. **step12000 核验：** `step12000` 保存 Z1–Z4 原始点估计与区间、样本范围、权重哈希和 Bootstrap 口径；`step12000.visualization` 保存 Z5 素材信息。更新时保持同一检查点与统计口径，不能将非部署后验混为因果预测。
 4. **新增离线结果**。comparison12k.series 存放 8k–12k 每 100 步的两模型验证均值，列顺序由 columns 标明。bend12k.points 仅含匿名的曲折度和动作 MAE，不带训练样本或示范索引。P90/P95 的阈值由 120 个训练窗口确定。两个数组均保留 SHA-256 摘要，按 JSON.stringify 的结果计算。

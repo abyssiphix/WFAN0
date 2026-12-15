@@ -3,10 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0a">
 <title>WFAN0 技术报告 · 多时域视觉预测与长程操作</title>
 <meta name="description" content="看双臂 SO-101 如何把五只碗叠到同一只盘子上。WFAN0 通过未来目标池和联合注意力两条路径，用三个时距的视觉预测引导 32 步动作。在 RoboSPA 已测的 14 个任务族里，10 项在 L3 超过公开 π₀.₅ 成绩，其中 8 项双档领先。">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=reading-1214"><link rel="stylesheet" href="../assets/technical.css?v=feature-map-1214">
-<script src="../assets/report-data.js?v=reading-1214" defer></script><script src="../assets/app.js?v=dual-1215" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
-<link rel="stylesheet" href="../assets/field-report.css?v=motion-1214">
-<script src="../assets/field-report.js?v=motion-1214" defer></script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=reading-1214"><link rel="stylesheet" href="../assets/technical.css?v=field-1215">
+<script src="../assets/report-data.js?v=field-1215" defer></script><script src="../assets/app.js?v=field-1215" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
+<link rel="stylesheet" href="../assets/field-report.css?v=field-1215">
+<script src="../assets/field-report.js?v=field-1215" defer></script>
 <link rel="stylesheet" href="../assets/attention.css?v=attention-1215">
 <script defer src="../assets/attention-12k.js?v=attention-1215"></script>
 <script defer src="../assets/attention.js?v=attention-1215"></script>
@@ -27,7 +27,7 @@
     <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
       <figcaption>
         <strong id="take-title">双臂五碗叠放</strong>
-        <span>SO-101 &nbsp; / &nbsp; 真机执行</span>
+        <span>SO-101 &nbsp; / &nbsp; 12k 真机实拍</span>
       </figcaption>
       <video id="foresight-video" width="768" height="432" src="../assets/media/so101-five-bowls.mp4?v=064115" poster="../assets/media/so101-five-bowls.jpg?v=064115" controls muted loop playsinline preload="metadata" aria-label="双臂将五只碗叠到中央盘子上，顶视与腕部视角，2.5 倍速" aria-describedby="take-note">
         <a href="../assets/media/so101-five-bowls.mp4?v=064115">打开五碗实拍</a>
@@ -42,7 +42,11 @@
       <p id="take-note"><span>顶视与腕部实拍 · 2.5 倍速 · 35.44 秒</span><a class="synced-link" id="to-heat" href="#heatmap-replay">看同一时刻的热力图 ↓</a></p>
     </figure>
     <div class="cover-actions">
-      <a class="cover-finding" href="#robospa-table"><span>ROBOSPA &nbsp; / &nbsp; 14 个长程任务族</span><strong>10 项在 L3 超过公开 π₀.₅ 成绩</strong>，其中 8 项在 L3、L5 均领先。 <i aria-hidden="true">↗</i></a>
+      <a class="cover-finding cover-completion" href="#bowl-completion">
+        <span>SO-101 &nbsp; / &nbsp; 五碗整局完成率 · 现场估计</span>
+        <b>WFAN0 <strong data-field="wfan"></strong></b> <b>π₀.₅ <strong data-field="pi05"></strong></b> <i aria-hidden="true">↗</i>
+        <small>允许自主补抓，两组均排除机械臂故障。</small>
+      </a>
       <div class="hero-links"><a class="button primary" href="#highlights">查看实测亮点 <span aria-hidden="true">↓</span></a><a class="text-link" href="#dual-path">探索双路径架构 &nbsp; ↓</a></div>
     </div>
   </div>
@@ -54,8 +58,8 @@
     </div>
     <div class="highlights">
       <a href="#visual-evaluation"><small>01 / 视觉预测</small><strong id="stat-reduction"></strong><span>+1.6 秒特征 MSE<br>相比沿用当前特征</span></a>
-      <a href="#pilot"><small>02 / SO-101</small><strong id="stat-handover"></strong><span>跨轮首目标差中位数<br>对比 π₀.₅ 运行记录</span></a>
-      <a href="#robospa-table"><small>03 / ROBOSPA</small><strong id="stat-families"></strong><span>L3 超过公开 π₀.₅<br>成绩的任务族</span></a>
+      <a href="#pilot"><small>02 / SO-101 · 12k</small><strong id="stat-handover"></strong><span>跨轮首目标差中位数<br>对比 π₀.₅ 运行记录</span></a>
+      <a href="#robospa-table"><small>03 / ROBOSPA</small><strong id="stat-families"></strong><span>L3 超过公开 π₀.₅ 的任务族<br>其中 8 项在 L3 和 L5 均领先</span></a>
     </div>
   </div>
 </section>
@@ -743,13 +747,69 @@
 </section>
 
 <section class="dark chapter" id="comparison">
-  <div class="shell-prose chapter-intro reveal"><span class="eyebrow">05 / SO-101 &nbsp; · &nbsp; 12,000 STEPS</span>
+  <div class="shell-prose chapter-intro reveal"><span class="eyebrow">05 / SO-101 &nbsp; · &nbsp; 双臂五碗叠放</span>
     <h2>WFAN0 <em>×</em> π₀.₅</h2>
-    <p class="lead">每一次重新规划，控制器都必须接起上一段动作。新目标和上一条指令相差多少？拿到新的规划又要等多久？在双臂 SO-101 的五碗任务中，两份 12k 检查点在这两个问题上各有优势。</p>
+    <p class="lead" data-field="observation"></p>
+    <p>首抓顺利之后，任务才刚开始。每放下一只碗，下一次落点的高度就会改变。机器人还要在抓空或滑脱后重新找到碗，直到五只碗叠在同一只盘子上。</p>
   </div>
+<figure class="completion-panel shell-stage reveal" id="bowl-completion" aria-labelledby="completion-title" aria-describedby="completion-scope completion-source">
+  <figcaption>
+    <h3 id="completion-title">五碗整局完成率</h3>
+    <span class="field-label">现场估计 &nbsp;·&nbsp; 2026.12.15</span>
+  </figcaption>
+  <p id="completion-scope" data-field="scope"></p>
+  <div class="completion-body">
+    <div class="completion-rates">
+      <div class="completion-rate">
+        <div><b>WFAN0</b><small data-field="wfan-step"></small></div>
+        <strong data-field="wfan"></strong>
+        <div class="completion-scale" aria-hidden="true"><i data-field-bar="wfan"></i></div>
+      </div>
+      <div class="completion-rate pi05">
+        <div><b>π₀.₅</b><small data-field="pi05-step"></small></div>
+        <strong data-field="pi05"></strong>
+        <div class="completion-scale" aria-hidden="true"><i data-field-bar="pi05"></i></div>
+      </div>
+    </div>
+    <div class="completion-gap"><span data-field="leader"></span><strong data-field="gap"></strong><span>个百分点</span></div>
+  </div>
+  <p id="completion-source" data-field="evidence"></p>
+  <div class="completion-links"><a href="technical-notes.html#so101-versions">查看训练数据与版本 ↗</a>
+    <a href="experiments.html#so101-ablation">查看同权重消融方案 ↗</a></div>
+</figure>
+<details class="shell-stage future-board" hidden><summary>按布局配对的逐局统计</summary><div class="shell-stage result-board reveal" id="real-robot-board"></div></details>
+<article class="shell-prose essay reveal" id="recovery-check">
+  <span class="issue study-tag">离线复核 &nbsp; / &nbsp; WFAN0 &nbsp; · &nbsp; 12,000 → 12,200</span>
+  <h3>首碗纠偏示范上的动作误差减半</h3>
+  <p>新增的 42 条纠偏示范中，34 条参与续训，8 条独立留出。我们让两版 WFAN0 在相同观测和初始噪声下生成动作，比较它们与留出示范的差距。8 条示范的平均误差都下降了。</p>
+  <figure class="recovery-chart" aria-labelledby="recovery-title">
+    <figcaption id="recovery-title">归一化动作 MAE · 越低越好</figcaption>
+    <div class="switches" role="group" aria-label="按动作窗口的起始时刻筛选">
+      <button type="button" data-recovery="recovery" aria-pressed="true">全部窗口</button>
+      <button type="button" data-recovery="before_close" aria-pressed="false">闭爪前</button>
+      <button type="button" data-recovery="carry_transition" aria-pressed="false">闭爪后</button>
+    </div>
+    <div class="recovery-values" aria-live="polite">
+      <div><span>12,000</span><b id="recovery-old"></b></div><div><span>12,200</span><b id="recovery-new"></b></div>
+      <div><span id="recovery-count"></span><b id="recovery-change"></b></div>
+    </div>
+    <div class="recovery-plot" role="group" aria-label="选择留出示范，查看两版模型的动作误差">
+      <div class="recovery-ticks" aria-hidden="true"></div>
+      <div id="recovery-series"></div>
+    </div>
+    <div class="recovery-detail" aria-live="polite" id="recovery-detail"></div>
+    <p class="recovery-note">每列是一条留出示范，按首次合爪指令前后的窗口起点分组。点选列可读数。</p>
+  </figure>
+  <p>全部 128 个纠偏窗口的动作 MAE 下降了 <strong data-recovery-total></strong>。在另外 8 条原任务留出示范的 116 个完整窗口上，同一指标从 <span data-original-old></span> 降至 <span data-original-new></span>，降幅为 <span data-original-change></span>。改善主要集中在这批首碗纠偏示范上。</p>
+  <details class="boundary"><summary>如何配对和计算动作误差？</summary>
+    <p>每条纠偏示范在首次合爪指令前、后各取 8 个起点。每个窗口用 4 份配对噪声做 10 步 Euler 积分，对 32 个动作位置、12 个有效控制维度计算归一化绝对误差，先在窗口内取均值，再按窗口平均。图中两点分别是该条示范所选窗口的平均值。</p>
+    <p>窗口可能重叠，128 个窗口来自 8 条示范。该比较同时包含新增数据与额外 200 步训练的影响，误差降幅不能换算为真机成功率的提升。</p>
+  </details>
+</article>
 <article class="shell-prose essay reveal" id="pilot">
-  <span class="issue study-tag">SO-101 / PILOT</span>
+  <span class="issue study-tag">SO-101 / 两份 12k 控制日志 &nbsp; · &nbsp; 2026.12.14</span>
   <h3>重规划时，关节目标变化多大？</h3>
+  <p>下面回到两份 12,000 步检查点，比较控制器怎样接续上一段动作。这里统计的是启动记录，不能用作上面整局完成率的分母。</p>
   <p>两套部署使用相同控制器和动作坐标。WFAN0 与 π₀.₅ 分别有 60 次和 13 次启动留下结束报告，其中 57 次和 13 次实际发出了指令。<strong>WFAN0 的跨轮首目标差中位数低约 <span data-handover-gap></span></strong>，但单次推理多用约 <span data-inference-gap></span> 毫秒。</p>
   <figure class="pilot-bars" aria-labelledby="pilot-caption">
     <figcaption id="pilot-caption">
@@ -768,9 +828,13 @@
 </article>
   <div class="study-plan shell-stage reveal">
     <div><span class="issue">NEXT &nbsp; / &nbsp; 评测设计</span>
-    <h3>如何评估叠碗表现？</h3>
-    <a class="text-link" href="experiments.html#comparison-plan">实验设计与计分方法 ↗</a></div>
-    <ol><li><strong>动作误差随时间如何变化？</strong><p>固定观测与初始噪声，分段比较前 8 步、中间 16 步与末 8 步的关节和夹爪误差，再单列实际执行前缀。</p></li><li><strong>哪一步开始失去进度？</strong><p>按相同初始布局配对，交替两模型的出场顺序。保留成功和失败视频，逐阶段统计完成比例，单列自主完成率与人工干预。</p></li><li><strong>同一推理预算下还能保留多少精度？</strong><p>同一硬件、精度和批量，比较 1、2、5、10 步积分的动作误差与端到端延迟，报告中位数和 P95。</p></li></ol>
+    <h3>同样叠好五只碗，谁补抓得更少？</h3>
+    <a class="text-link" href="experiments.html#so101-ablation">五组消融与计分规则 ↗</a></div>
+    <ol>
+      <li><strong>先固定权重，只换未来特征。</strong><p>用同一份 12,200 步权重比较 A 和 E。A 读取三个时距的预测，E 把三个时距都替换成当前特征。两组都保留目标池和联合注意力。</p></li>
+      <li><strong>把一次完成和补抓成功分开。</strong><p>同一布局下，记录五碗整局完成率、全程零补抓完成率和完成用时。一次抓空后自行补救的回合，能计入整局成功，却不能计入零补抓成功。</p></li>
+      <li><strong>再分开检验两条路径。</strong><p>分别关闭目标调制、屏蔽联合注意力中的动态信息，再同时关闭两者。对照每次失误发生在哪只碗、哪个阶段。</p></li>
+    </ol>
   </div>
 </section>
 
@@ -908,7 +972,7 @@
 </article>
 <div class="shell-stage diagnostics-grid reveal"><article class="diagnostic-card"><div class="eyebrow">ORDERED CLICK / L5</div><h3>任务越往后，<br>失效在哪里累积？</h3><div id="stage-funnel"></div><p class="technical-caption" id="funnel-note"></p></article><article class="diagnostic-card boundary-card"><div class="eyebrow">RETURN-TO-ORIGIN / PHYSICAL CRITERIA</div><h3>回到桌面，还未必归位。</h3><svg id="return-svg" viewBox="0 0 520 245" role="img" aria-label="水平误差小于四厘米的判据示意"><defs><pattern id="return-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#77846c" opacity=".2"/></pattern></defs><rect width="520" height="245" fill="url(#return-grid)"/><circle class="threshold-zone" cx="180" cy="121" r="80"/><circle cx="180" cy="121" r="5" fill="#354d2b"/><path d="M180 30V212M90 121H460" class="geometry-axis"/><path d="M180 121H280" id="return-distance"/><circle id="return-object" cx="280" cy="121" r="11"/><text x="104" y="229">初始位置</text><text x="254" y="48">r &lt; 4 cm</text><text id="return-distance-label" x="303" y="112">5.0 cm</text></svg><label class="boundary-slider" for="return-error">示意水平误差<span id="return-verdict"></span></label><input id="return-error" type="range" min="0" max="8" step="0.1" value="5"><div class="criterion-badges"><span>XY &lt; 4 cm</span><span>Z &lt; 5 mm</span><span>脱离托盘</span><span>张爪 · 无抓持接触</span></div><p class="technical-caption">示意图，不是实测轨迹。官方终局还要求先前放置与按铃完成；水平阈值满足并不等于整项任务成功。</p></article></div>
 
-<details class="shell-stage future-board"><summary>SO-101 闭环评测计划与数据状态</summary><div class="shell-stage result-board reveal" id="real-robot-board"></div></details>
+
 </section>
 
 <section class="dark chapter" id="conclusion">
@@ -917,7 +981,7 @@
     <h2>从下一次接触，到整段任务</h2>
     <p class="lead">回到开场的五只碗。第二只碗的落点取决于第一只放在哪里，右臂接手时又要适应新的高度。WFAN0 在每次重规划时重新预测未来，让近期的接触与稍后的放置共同参与当前动作的生成。</p>
     <p>三个实验分别回答了三个问题。冻结视觉语言骨干后，新训练的控制模块在 LIBERO 完成了 333/400 局。用五碗示范检验预测时，1.6 秒的全图特征误差比沿用当前特征低 28.47%。在另一组 LIBERO 动作窗口上，恢复两个近期预测后，六轴速度场误差低了 17.0%。这些结果分别检验了控制学习、视觉预测和预测信息的使用。</p>
-    <p>下一步要检验这些局部改善能否一直保留到任务结束。我们计划在相同训练预算下，分别训练单终点和多时域策略。在同一组叠碗布局中，逐次记录抓取、搬运和落位，直到双臂撤回，再检查前面叠好的碗有没有被碰动。</p>
+    <p>五碗任务的<a class="text-link" href="#bowl-completion">现场估计</a>记录了两套部署的表现。下一步，我们会在相同布局下区分直接完成与补抓后完成，并在相同训练预算下比较单终点和多时距策略。直到双臂撤回，再检查先前叠好的碗是否被碰动。</p>
     <div class="study-links"><a href="#five-bowls">回看五碗实拍 ↑</a><a href="#architecture">回到 WFAN0 架构 ↑</a><a href="experiments.html#e2">查看对照实验设计 →</a></div>
   </div>
 </section>

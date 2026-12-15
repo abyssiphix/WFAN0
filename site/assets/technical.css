@@ -177,3 +177,30 @@
 @media print{.site-header{position:static}.reading-track,.site-header nav,.language-switch,.showcase-tabs,.transport,.video-chapters,.button-group,.query-lab input{display:none}.shell-stage,.shell-prose{width:100%;max-width:none}.dark,.time-lab{background:white;color:black}.chapter{padding-block:30px}.reveal-ready .reveal{opacity:1;transform:none}.arch-scroll{overflow:visible}.architecture-svg{min-width:0}.notes-main{padding-top:20px}.technical-table-wrap{overflow:visible}.notes-article table{min-width:0}video{max-height:420px}.ablation-workspace,.architecture-stage,.cycle-lab{break-inside:avoid}}
 
 .query-scroll{overflow-x:auto;overscroll-behavior-inline:contain}.query-scroll>svg{display:block;min-width:760px}.query-scroll-hint{display:none}.site-header nav{scrollbar-width:none}.site-header nav::-webkit-scrollbar{display:none}@media(max-width:800px){.query-scroll-hint{display:block;padding:0 17px 12px;font-size:.75rem;color:var(--muted)}}
+
+/* Keep each inference intervention readable on a narrow screen. */
+.notes-article .robot-protocol{margin:42px 0 56px}
+.notes-article .robot-protocol h2{margin:18px 0 22px;text-wrap:balance}
+.notes-article .robot-protocol h3{margin:32px 0 12px;line-height:1.42}
+.robot-protocol p+p{margin-top:15px}
+.robot-protocol strong{color:#283e22}
+.robot-protocol .protocol-label{align-items:center;flex-wrap:wrap;gap:10px}
+.robot-protocol .mode-list{padding:6px 24px;margin:24px 0;background:#17261d;border-radius:10px}
+.mode-list>div{display:grid;grid-template-columns:2em minmax(8rem,1fr) 2.4fr;align-items:baseline;gap:16px;padding:16px 0}
+.mode-list>div+div{border-top:1px solid #394b41}
+.mode-list b{font:600 1rem/1.3 var(--mono);color:#ddff78}
+.mode-list>div:nth-child(2) b{color:#88d9ff}
+.robot-protocol .mode-list strong{color:#f0f7e9;line-height:1.48;font-weight:550}
+.mode-list span{font-size:.96rem;line-height:1.78;color:#c4d5c8}
+.robot-protocol .score-rules{font-size:1.01rem;line-height:1.88;margin:0 0 13px}
+.robot-protocol .score-rules strong{margin-right:.45em}
+.robot-protocol .boundary{margin:22px 0;border-block:1px solid #bbcbb0}
+.robot-protocol .boundary summary{padding:15px 0;cursor:pointer;color:#284619;font-weight:600}
+.robot-protocol .boundary p:last-child{margin-bottom:20px}
+@media(max-width:620px){
+  .notes-article .robot-protocol h2{font-size:1.66rem}
+  .robot-protocol .mode-list{padding-inline:16px}
+  .mode-list>div{grid-template-columns:1.3em 1fr;gap:5px 9px}
+  .mode-list span{grid-column:2}
+  .notes-article .robot-protocol :is(p,li){font-size:.97rem}
+}
