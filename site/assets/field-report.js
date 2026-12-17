@@ -1,11 +1,5 @@
 // The report runs from disk as well as GitHub Pages. Use only bundled media and report-data.js.
 (() => {
-  // Preserve previously shared links now that the comparison lives in the appendix.
-  function openAppendix(){
-    if(location.hash==='#lawam')location.replace('technical-notes.html#lawam');
-  }
-  window.addEventListener('hashchange',openAppendix);
-  openAppendix();
   'use strict';
   const data = window.WFAN_REPORT_DATA;
   const base = new URL('../',document.currentScript.src);
@@ -374,7 +368,7 @@
       tile($('#predicted-tile'),scene,delay,1);
       tile($('#observed-tile'),scene,delay,2);
       const {time,source_time}=frames[scene];
-      $('#scene-replay').href='index.html?frame='+Math.round(time*z.visualization.heatmap.fps)+'#five-bowls';
+      $('#scene-replay').href='#five-bowls';
       put('#frame-time',`${t('播放','Edit')} ${time.toFixed(1)} s · ${t('原片','Source')} ${source_time.toFixed(1)} → ${(source_time+horizons[delay]).toFixed(1)} s`);
       put('#frame-copy',[
         t('左臂靠近第一只碗。比较左腕附近的亮区与右侧静止的碗。','The left arm approaches the first bowl. Compare the wrist region with the stationary bowls on the right.'),

@@ -1,37 +1,10 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0a">
-<title>去噪路径越绕，动作误差越大吗？ · WFAN0</title>
-<meta name="description" content="追踪流匹配从噪声到动作块的十次更新。这里衡量模型内部的路径，机械臂末端的物理轨迹需要另外测量。">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=reading-1214"><link rel="stylesheet" href="../assets/technical.css?v=reader-1217">
-<script src="../assets/report-data.js?v=reader-1217" defer></script><script src="../assets/app.js?v=reader-1217" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=z5-v2">
-<link rel="stylesheet" href="../assets/field-report.css?v=reader-1217">
-<script src="../assets/field-report.js?v=reader-1217" defer></script>
-<link rel="stylesheet" href="../assets/reader.css?v=reader-1217">
-<script defer src="../assets/reader.js?v=reader-1217"></script>
-</head><body class="field-report reader reader-denoising">
-<a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="index.html">报告首页</a><a href="#difficulty">曲折度</a><a href="#tail-check">P90 与 P95</a><a href="#sampling">采样</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../denoising.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="denoising.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
-
- <div class="dark reader-mast"><div class="shell-stage"><a class="r-link" href="index.html#resources">← 返回报告目录</a>
- <div class="issue">WFAN0 &nbsp; / &nbsp; 研究笔记 03</div>
- <h1>去噪路径越绕，动作误差越大吗？</h1><p>追踪流匹配从噪声到动作块的十次更新。这里衡量模型内部的路径，机械臂末端的物理轨迹需要另外测量。</p></div></div>
-<section class="paper chapter note-chapter"><div id="difficulty" class="path-diagnostic">
-  <div class="shell-prose essay reveal">
-    <span class="issue study-tag">探索性分析 / 去噪轨迹</span>
-    <h2>从去噪路径里识别高误差动作</h2>
-    <p>把 32 步动作看成高维空间里的一个点。去噪时，这个点从随机噪声出发，经过十次更新抵达预测动作。路径越绕，起终点的直线距离占总路程的比例越低。我们用 1 减去这个比例，得到曲折度。</p>
-  <details class="boundary"><summary>为什么用两组独立噪声？</summary>
-      <p>这里跟踪的是模型内部的去噪过程。每个窗口独立采样八次，前四次给曲折度打分，后四次衡量最终动作与示范的平均绝对误差。两组噪声分开，避免同一次偶然偏差同时推高两个指标。</p>
-  </details>
-  </div>
-  <figure id="tail-check" class="shell-stage probe reveal">
-    <div><span class="issue">FIG. 01 &nbsp; / &nbsp; H32 · N=10</span><h3>哪些窗口会被选中？</h3>
-    <div class="switches" role="group" aria-label="训练集曲折度阈值"><button type="button" data-cut="p90" aria-pressed="true">P90</button><button type="button" data-cut="p95" aria-pressed="false">P95</button></div>
-    <output id="tail-readout"></output></div>
-    <div><div id="tail-plot"></div><figcaption>每个点代表一个完整验证窗口。横轴为去噪曲折度（对数刻度），纵轴为归一化动作 MAE。高亮点达到用 120 个训练窗口预先确定的阈值。</figcaption></div>
-  </figure>
-  <div id="sampling" class="shell-prose essay reveal"><h3>这些窗口值得多采样吗？</h3><p>在 8 条留出示范的 116 个完整窗口上，曲折度与动作 MAE 的 Spearman 相关系数为 <strong data-rho></strong>。按示范整条重采样，95% 区间为 <span data-rho-ci></span>。P95 选中的窗口误差更集中，却只涉及两条示范。若目的是发现更多高误差片段，P90 覆盖的示范更广。</p>
-    <p>可以把这些窗口按抓取、搬运和释放重新分组。如果高曲折度主要出现在夹爪切换的几个时刻，重点采样或许只是提高了开合动作的占比。若同一操作阶段内部仍出现稳定的误差差距，曲折度才更有希望提供超出阶段标签的信息。</p>
-<p>这是一项针对 WFAN0 的离线诊断。要判断这些窗口是否真的学得更慢，还需跨检查点跟踪，并在相同训练预算下比较均匀采样和重点采样。</p></div>
-</div></section><div class="shell-stage deep-back"><div class="r-links"><a class="r-link" href="index.html#resources">回到报告目录 <span aria-hidden="true">↗</span></a><a class="r-link" href="mechanism.html#control-cycle">查看去噪更新与机械臂执行 <span aria-hidden="true">↗</span></a></div></div></main><footer class="site-footer shell-stage"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>视觉预测与双臂长程操作</p><a href="technical-notes.html">技术说明</a><a href="experiments.html">实验协议</a></footer></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WFAN0 技术报告</title>
+  <link rel="canonical" href="./">
+  <script src="../assets/chapter-links.js?v=single-1217" data-fallback="difficulty"></script>
+</head>
+<body><a href="index.html#difficulty">查看完整报告 · WFAN0</a></body>
+</html>

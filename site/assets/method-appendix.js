@@ -64,15 +64,15 @@
     }
     return `<svg viewBox="0 0 400 135" aria-hidden="true">${fig}</svg>`;
   };
-  const buttons=all('[data-lens]');
+  const buttons=all('#lawam [data-design-lens]');
   function selectLens(k){
-    buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.lens===k)));
-    all('.track').forEach((track,i)=>{
+    buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.designLens===k)));
+    all('#lawam .track').forEach((track,i)=>{
       track.querySelector('.track-graphic').innerHTML=diagram(i,k);
       track.querySelector('h4').textContent=lenses[k][i][0];
       track.querySelector('p').textContent=lenses[k][i][1];
     });
   }
-  buttons.forEach(button=>button.addEventListener('click',()=>selectLens(+button.dataset.lens)));
+  buttons.forEach(button=>button.addEventListener('click',()=>selectLens(+button.dataset.designLens)));
   selectLens(0);
 })();

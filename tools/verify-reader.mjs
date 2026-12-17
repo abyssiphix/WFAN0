@@ -68,36 +68,65 @@ for (const [k,...expected] of [[-1,9.71,2.21],[6,8.15,-.23],[12,12.38,4.46]]) {
   const kept=families.filter((_,i)=>i!==k);
   expected.forEach((v,i)=>close(avg(kept.map(d=>d.wfan[i]-d.pi05[i])),v,.005));
 }
-const pages=['index','mechanism','evidence','denoising','experiments','technical-notes'];
+const tilted = data.realRobot.tasks.find(t => t.tiltedStart)?.tiltedStart;
+assert.equal(tilted.metric,'five_bowl_episode_completion');
+assert.equal(tilted.direction,'WFAN0 minus pi0.5');
+assert.equal(tilted.unit,'percentage_points');
+assert.equal(tilted.difference,20);
+assert.equal(tilted.trialsPerPolicy,10);
+assert.deepEqual(tilted.checkpoints,{wfan:12200, pi05:12000});
+assert.deepEqual([tilted.wfanAdditionalCorrectiveDemos,tilted.wfanAdditionalUpdates],[34,200]);
+assert.ok(data.realRobot.tasks.every(t=>!t.fieldEstimate));
+assert.doesNotMatch(JSON.stringify(data),/field estimates|operator estimates|现场估计/i);
+const chapters=['approach','comparison','architecture','foresight','time-lab','forecast-study','results','resources'];
+const legacy={
+  mechanism:'architecture', evidence:'forecast-study', denoising:'difficulty',
+  experiments:'study-protocol', 'technical-notes':'resources'
+};
 const byFile=new Map();
-for (const page of pages) {
-  let en;
-  for (const prefix of ['','zh/']) {
-    const file=prefix+page+'.html', doc=load(file);
-    const ids=[...doc.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
-    const unique=new Set(ids);
-    assert.equal(unique.size,ids.length,'Duplicate id in '+file);
-    if (!en) en=unique;
-    else assert.deepEqual(unique,en,'Language mismatch in '+file);
-    byFile.set(file,{doc,ids:unique});
-    assert.equal((doc.match(/<h1\b/g)||[]).length,1);
-    if (page==='index') {
-      const cover=doc.slice(0,doc.indexOf('<section id="architecture"'));
-      assert.doesNotMatch(cover,/99%|87%|data-field=|attention-12k\.js|tabletop\//);
-      assert.match(doc,/id="bowl-completion"/);
-      assert.match(doc,/data-robot-speed="1"/);
-      for (const id of ['normal','erase_future','zero_d','no_explicit_diff'])
-        assert.ok(doc.includes(data.step12000.z2[id].action_mae.estimate.toFixed(5)));
-      assert.ok(doc.includes(data.step12000.z1.dense.at(-1).reduction.estimate.toFixed(2)+'%'));
-      assert.ok(doc.includes('69.3%'));
-      assert.ok(doc.includes(pool.cosine[0][31].toFixed(6)));
-    }
-    if (page==='mechanism') {
-      for (const row of Object.values(pool.variants)) {
-        assert.ok(doc.includes(row.shift.toFixed(7)));
-        assert.ok(doc.includes(row.mae.toFixed(7)));
-      }
-    }
+for (const language of ['','zh/']) {
+  const file=language+'index.html', doc=load(file);
+  const allIds=[...doc.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+  const ids=new Set(allIds);
+  assert.equal(ids.size,allIds.length,'Duplicate id in '+file);
+  if (language) assert.deepEqual(ids,byFile.get('index.html').ids,'Translation anchors differ');
+  byFile.set(file,{doc,ids});
+  assert.equal((doc.match(/<h1\b/g)||[]).length,1);
+  assert.deepEqual(allIds.filter(id=>chapters.includes(id)),chapters);
+  assert.equal((doc.match(/<details class="inplace\b/g)||[]).length,23);
+  for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study',
+    'architecture-svg','heatmap-replay','goal-similarity','attention','joint-attention','stream-attention',
+    'prefix-check','pilot','control-cycle','task-mix','lawam','difficulty','sampling','study-protocol','experiment-matrix'])
+    assert.ok(ids.has(key),file+' lacks '+key);
+  const intro=doc.slice(doc.indexOf('id="approach"'),doc.indexOf('id="generalization"'));
+  assert.doesNotMatch(intro,/\b(?:50|70|87|99)(?:\.0)?%|\b[57]\s*\/\s*10\b|data-field=/);
+  assert.match(intro,/\+20\s*<small>/);
+  assert.ok(intro.includes(language?'20 个百分点':'20 percentage points'));
+  assert.ok(intro.includes(language?'10 局':'10 trials per policy'));
+  assert.ok(intro.includes('12,200') && intro.includes('12,000'));
+  assert.match(intro,/class="tilt-illustration"/);
+  assert.match(intro,/data-robot-speed="1"/);
+  assert.doesNotMatch(doc,/tabletop\/|(?:evidence|mechanism|experiments|technical-notes|denoising)\.html/);
+  const nav=doc.match(/<nav\b[^>]*>([\s\S]+?)<\/nav>/)[1];
+  assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),chapters.slice(1));
+  assert.equal((doc.match(/\sdata-design-lens=/g)||[]).length,3);
+  assert.equal((doc.match(/\sdata-lens=/g)||[]).length,4);
+  for (const id of ['normal','erase_future','zero_d','no_explicit_diff'])
+    assert.ok(doc.includes(data.step12000.z2[id].action_mae.estimate.toFixed(5)));
+  assert.ok(doc.includes(data.step12000.z1.dense.at(-1).reduction.estimate.toFixed(2)+'%'));
+  assert.ok(doc.includes('69.3%'));
+  assert.ok(doc.includes(pool.cosine[0][31].toFixed(6)));
+  for (const row of Object.values(pool.variants)) {
+    assert.ok(doc.includes(row.shift.toFixed(7)));
+    assert.ok(doc.includes(row.mae.toFixed(7)));
+  }
+  for (const [path,anchor] of Object.entries(legacy)) {
+    const url=language+path+'.html', stub=load(url);
+    assert.match(stub,/chapter-links\.js/);
+    assert.ok(stub.includes('data-fallback="'+anchor+'"') && ids.has(anchor));
+    assert.ok(stub.includes('href="index.html#'+anchor+'"'));
+    assert.doesNotMatch(stub,/<main\b/);
+    byFile.set(url,{doc:stub,ids:new Set()});
   }
 }
 for (const [file,{doc,ids}] of byFile) {
@@ -111,4 +140,4 @@ for (const [file,{doc,ids}] of byFile) {
   for (const [,labels] of doc.matchAll(/\s(?:for|aria-labelledby|aria-controls|aria-describedby)="([^"]+)"/g))
     for (const id of labels.split(/\s+/)) assert.ok(ids.has(id),file+' missing '+id);
 }
-console.log('Verified both languages, all internal links, 12k interventions, 12,200 goal summaries and RoboSPA means.');
+console.log('Verified the bilingual single report, legacy routes, tilted-start result, goal pool, 12k interventions and RoboSPA means.');

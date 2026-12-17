@@ -1,52 +1,44 @@
-# WFAN0 · 双语交互式技术报告
+# WFAN0 · 双语单页技术报告
 
 多时间尺度视觉预见、逐动作时间目标与三流动作生成。
 
 在线访问：[中文版](https://abyssiphix.github.io/WFAN0/zh/) · [English](https://abyssiphix.github.io/WFAN0/)。网页公开可读，访客无需 GitHub 账号。
 
-[五碗真机执行](https://abyssiphix.github.io/WFAN0/zh/#five-bowls) · [同步三时距热力图](https://abyssiphix.github.io/WFAN0/zh/#heatmap-replay) · [双臂抬锅回放](https://abyssiphix.github.io/WFAN0/zh/evidence.html#pot-replay) · [双摩卡壶落位](https://abyssiphix.github.io/WFAN0/zh/evidence.html#placement) · [四张 4K 图](https://abyssiphix.github.io/WFAN0/zh/mechanism.html#showcase) · [下载图集与短片（18 MB）](https://abyssiphix.github.io/WFAN0/assets/media/showcase/WFAN0-showcase.zip)
+[五碗真机执行](https://abyssiphix.github.io/WFAN0/zh/#five-bowls) · [同步三时距热力图](https://abyssiphix.github.io/WFAN0/zh/#heatmap-replay) · [双臂抬锅回放](https://abyssiphix.github.io/WFAN0/zh/#pot-replay) · [双摩卡壶落位](https://abyssiphix.github.io/WFAN0/zh/#placement) · [四张 4K 图](https://abyssiphix.github.io/WFAN0/zh/#showcase) · [下载图集与短片（18 MB）](https://abyssiphix.github.io/WFAN0/assets/media/showcase/WFAN0-showcase.zip)
 
 图集展示 SO-101 五碗任务的空间预测增益、逐窗口结果、后验重建对照与多时距记忆。合集含原图、短片、中文讲稿和两份 CSV。前两图中高变化区域由真实未来特征离线选定，预测误差相对沿用当前特征的基线计算。
 
-## 展示主页与学术子页
+## 单页阅读顺序
 
-主页以双臂 SO-101 五碗叠放实拍开篇。30 秒入口聚焦问题、录像与三项发现，3 分钟入口通向架构、干预和控制证据，深入阅读入口按主题连接五篇详解及数据。现场估计只出现在真机段落，纠偏留出集与配对闭环计划单独说明。
+中英文各用一篇完整报告。开场为 SO-101 常规五碗实拍，首个实验是独立的第二只碗翘起测试。随后依次展示模型结构、三时距预测、动作读取与滚动执行、同权重干预、长程仿真和附录。每节的详细图表、复核数据及实验方法可在原处展开。首个实验下方的“展开全部细节”可一次打开所有研究条目。
 
-- [目标向量与门控](https://abyssiphix.github.io/WFAN0/zh/mechanism.html#goal-similarity) 使用 12,200 步检查点。离线运行 `tools/build-goal-summary.py` 接受测量目录、18 个原始门控值的本地 JSON 数组文件和输出文件名。仅将汇总输出放入 `diagnostics1217.goalPool`，不提交输入文件。矩阵先在每个窗口内计算，按示范等权平均。门控加入量按公式复算。
+- [目标向量与门控](https://abyssiphix.github.io/WFAN0/zh/#goal-similarity) 使用 12,200 步检查点。离线运行 `tools/build-goal-summary.py` 接受测量目录、18 个原始门控值的本地 JSON 数组文件和输出文件名。仅将汇总输出放入 `diagnostics1217.goalPool`，不提交输入文件。矩阵先在每个窗口内计算，按示范等权平均。门控加入量按公式复算。
 - [动作前缀](https://abyssiphix.github.io/WFAN0/zh/#prefix-check) 使用公开 12k 干预的双路径结果，按动作位置截取。独立控制记录决定参考范围，不能推出实测关节改变量。
 - [任务构成](https://abyssiphix.github.io/WFAN0/zh/#task-mix) 以 14 个公开任务族等权计算平均值，支持逐项留出。逐项差值和平均差距均在显示前才舍入。
 
-- [附录 A](https://abyssiphix.github.io/WFAN0/zh/technical-notes.html#lawam) 对照 WFAN0 和 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 的预测目标、动作读取和训练路径。旧首页的 `#lawam` 链接会跳转到附录。两套完整策略尚未在同一预算下重训对比。
-- [单终点与三时域干预](https://abyssiphix.github.io/WFAN0/zh/evidence.html#forecast-study) 从 `report_study.libero_intervention.mse` 读取同一份 WFAN0 权重的测量值。109 条 LIBERO 示范共 128 个窗口，在流匹配时刻 u = 0.5 测得六轴速度场 MSE 为 0.1410 和 0.1171，相对下降 17.0%。该结果仅描述固定权重的输入干预。
-- [五碗整局完成率](https://abyssiphix.github.io/WFAN0/zh/#bowl-completion)单列现场估计。WFAN0 使用纠偏续训后的 12,200 步版本，π₀.₅ 使用 12,000 步版本。允许机器人自主补抓，两组均排除机械臂故障。缺少逐局成败和故障计数，保留原始估计口径。[A–E 真机消融](https://abyssiphix.github.io/WFAN0/zh/experiments.html#so101-ablation)使用同一份 WFAN0 权重，列出拟开展的配对试验与评分方式。
-- [首碗纠偏离线复核](https://abyssiphix.github.io/WFAN0/zh/evidence.html#recovery-check)使用 `realRobot.correctionProbe`。8 条纠偏留出示范 × 每条 16 个窗口，分首次合爪指令前、后各 8 个起点。图中每列对应一条示范在 12,000 步与 12,200 步的归一化动作 MAE。另列 8 条原任务留出示范的 116 个完整窗口。
+- [附录 B](https://abyssiphix.github.io/WFAN0/zh/#lawam) 对照 WFAN0 和 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 的预测目标、动作读取和训练路径。访问 `#lawam` 时自动展开附录 B。两套完整策略尚未在同一预算下重训对比。
+- [单终点与三时域干预](https://abyssiphix.github.io/WFAN0/zh/#forecast-study) 从 `report_study.libero_intervention.mse` 读取同一份 WFAN0 权重的测量值。109 条 LIBERO 示范共 128 个窗口，在流匹配时刻 u = 0.5 测得六轴速度场 MSE 为 0.1410 和 0.1171，相对下降 17.0%。该结果仅描述固定权重的输入干预。
+- [第二只碗翘起](https://abyssiphix.github.io/WFAN0/zh/#bowl-completion)的五碗整局完成率，WFAN0 较 π₀.₅ 高 **20 个百分点**，每套策略各 10 局。WFAN0 使用 12,200 步版本，额外用 34 条纠偏示范续训了 200 步，π₀.₅ 使用 12,000 步版本。这是小样本部署对比，无法单独判断主动恢复或模型结构的贡献。侧视图为起始状态示意，开场录像另取自 12k 常规演示。
+- [四种起始状态与计分规则](https://abyssiphix.github.io/WFAN0/zh/#generalization-plan)和 [A–E 真机消融](https://abyssiphix.github.io/WFAN0/zh/#so101-ablation)列出完整对照方案。计划中的配对和计分规则与已报告的整局完成率差值分开说明。
+- [首碗纠偏离线复核](https://abyssiphix.github.io/WFAN0/zh/#recovery-check)使用 `realRobot.correctionProbe`。8 条纠偏留出示范 × 每条 16 个窗口，分首次合爪指令前、后各 8 个起点。图中每列对应一条示范在 12,000 步与 12,200 步的归一化动作 MAE。另列 8 条原任务留出示范的 116 个完整窗口。
 - 开场的 `site/assets/media/so101-five-bowls.mp4` 记录一次真机执行。播放时将顶视画面与同期腕部特写交替呈现，剪去双臂回原点的片尾。热力图、三层图、滑动对照与四列图均取自同一段录像的顶视机位，位于 `site/assets/media/z5_step12000/so101-064115/`。两段视频可在同一帧之间跳转。桌面裁切和透视校正只影响展示。
-- 更换录像时，同步更新 `step12000.visualization`、`videos` 中的 `step12000_execution` 和两个首页的媒体路径。核对帧率、时间戳、色阶、章节与校验值。图集尺寸和取景偏移见 `comparison` 与 `review_panel`，`source_quad_xy` 按左上、右上、左下、右下记录原画面内的四角。
+- 更换录像时，同步更新 `step12000.visualization`、`videos` 中的 `step12000_execution` 和中英文正文的媒体路径。核对帧率、时间戳、色阶、章节与校验值。图集尺寸和取景偏移见 `comparison` 与 `review_panel`，`source_quad_xy` 按左上、右上、左下、右下记录原画面内的四角。
 
-- [真机滚动控制](https://abyssiphix.github.io/WFAN0/zh/mechanism.html#control-cycle)展示双臂 SO-101 的 32 个预测目标、10 次流匹配积分与 16 个控制周期。首轮的指令序号来自一次 12k 真机运行，完整 80 轮汇总见 `so101_control`。目标计数按下发指令值计算。仿真执行前缀在各自协议中保留。
+- [真机滚动控制](https://abyssiphix.github.io/WFAN0/zh/#control-cycle)展示双臂 SO-101 的 32 个预测目标、10 次流匹配积分与 16 个控制周期。首轮的指令序号来自一次 12k 真机运行，完整 80 轮汇总见 `so101_control`。目标计数按下发指令值计算。仿真执行前缀在各自协议中保留。
 - SO-101 五碗实拍提供三张预测与实测对照图。Z1 的误差统计和空间增益图使用独立的 8 条留出示范，因果 Cosine 与使用真实未来的后验参考分开标注。
 - `pot_replay` 记录 RoboSPA L5 双臂抬锅的同一回合。`pot-horizons.mp4` 展示三个时距，`pot-arms.mp4` 展示锅与机械臂的分区，两者均为 15 FPS、322 帧。切换时保留播放位置。区域掩码只用于展示。
 - `report_study.libero_moka` 记录另一项 LIBERO 双摩卡壶实验。40 组配对场景中有 22 组满足双方都抬起两只壶的条件。图中两行分别汇总终局落位数。两种策略每次重规划前执行的动作数不同。
-- **实验子页：** 完整保留 E0–E6 协议、离线诊断表与四类交互研究矩阵。未完成的消融与延迟计时放在此处，不在展示主页占用空框。
-
-| 内容 | 英文 | 中文 |
-|---|---|---|
-| 展示主页 | `site/index.html` | `site/zh/index.html` |
-| 模型、注意力与执行 | `site/mechanism.html` | `site/zh/mechanism.html` |
-| 真机数据、仿真与失败分析 | `site/evidence.html` | `site/zh/evidence.html` |
-| 去噪曲折度研究笔记 | `site/denoising.html` | `site/zh/denoising.html` |
-| 方法、梯度与完整核验表 | `site/technical-notes.html` | `site/zh/technical-notes.html` |
-| E0–E6 协议与交互实验矩阵 | `site/experiments.html` | `site/zh/experiments.html` |
+- [技术附录](https://abyssiphix.github.io/WFAN0/zh/#resources)包含训练细节、方法对照、轨迹曲折度、核验表、E0–E6 协议和交互实验矩阵。
 
 ## 本地打开与修改
 
-直接双击 `site/zh/index.html` 或 `site/index.html`，保存源码后刷新即可。六个页面使用相对路径、普通脚本和本地媒体，无需安装依赖或构建。顶部语言切换保留当前章节。
+直接打开 `site/zh/index.html` 或 `site/index.html`。网页使用相对路径、普通脚本和本地媒体，保存后刷新即可。顶部导航在报告内跳转，切换语言保留当前章节。
 
-HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或 `http://127.0.0.1:4173/`；完成后按 Ctrl+C 停止。VS Code Live Server 也可使用。
+运行 `node preview.mjs` 后，可预览[本地中文版](http://127.0.0.1:4173/zh/)和[本地英文版](http://127.0.0.1:4173/)。完成后按 Ctrl+C 停止。
 
-旧组件由 `app.js` 与 `field-report.js` 支持。新版阅读入口、速度控制、前缀曲线、目标池图表和逐项留出比较由 `site/assets/reader.css` 和 `reader.js` 支持。正文保留静态文字与关键数字。更新源数据时须同步核对两种语言的显示值。
+`site/assets/single-report.css` 与 `single-report.js` 负责单页排版、旧锚点兼容和批量展开。`app.js`、`field-report.js` 和 `reader.js` 管理架构图、播放控制、前缀曲线、目标池图表及逐项留出比较。正文保留静态文字与关键数字。更新源数据时同步核对两种语言的显示值。
 
-`chapter-links.js` 兼容旧主页深链接。移动图表时更新章节映射和导航。原速播放沿用 25 fps 剪辑的帧顺序，播放速率为 0.4，两个画面统一使用剪辑内的帧号跳转。
+`mechanism.html`、`evidence.html`、`denoising.html`、`technical-notes.html` 和 `experiments.html` 及其中文入口只为兼容旧链接保留。`chapter-links.js` 将旧地址中的查询参数和章节锚点带入同语言的完整报告。新链接请直接使用 `/WFAN0/zh/#章节ID` 或 `/WFAN0/#章节ID`。原速播放沿用 25 fps 剪辑的帧顺序，播放速率为 0.4，两个画面统一使用剪辑内的帧号跳转。
 
 ## 数据维护
 
@@ -54,11 +46,11 @@ HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或
 
 **维护入口：`site/assets/report-data.js`。** 页面从 `window.WFAN_REPORT_DATA` 读取双语数据，无运行时网络请求。
 
-1. **真机视频及结果：** 更新 `realRobot.tasks[]`，为两模型填写 `videoSrc`、`poster`、实际 `fps`、`episodes`、`successRate` 和 `stageProgress`。百分比使用 0–100 数字，未测值保持 `null`，真实零值填 `0`。视频放入 `site/assets/media/`，路径从 `assets/` 开始且大小写准确。章节时间使用秒数。 `realRobot.tasks[].fieldEstimate` 只保存现场估计及来源。核验后再填正式成功率。不要把估计值、示范数量或启动次数写入逐局成败统计。
+1. **真机测试与视频**使用 `realRobot.tasks[].tiltedStart` 记录翘碗测试的条件、检查点、样本量和完成率差值。单位使用百分点，方向为 WFAN0 减 π₀.₅。保持整局完成率、首抓、翘碗恢复和控制日志分开统计。媒体路径从 `assets/` 开始，章节时间以秒计。
 2. **研究矩阵：** 更新 `ablations[].lines[]`。运行中为 `running`，尚未启动为 `planned`，两者 `metrics:null`；完成核验才设 `verified` 并填写指标来源。`metrics.decimals` 控制精度，`higher_better:false` 标明误差越低越好。Flow MSE 等误差指标保留四位小数。
 3. **step12000 核验：** `step12000` 保存 Z1–Z4 原始点估计与区间、样本范围、权重哈希和 Bootstrap 口径；`step12000.visualization` 保存 Z5 素材信息。更新时保持同一检查点与统计口径，不能将非部署后验混为因果预测。
 4. **新增离线结果**。comparison12k.series 存放 8k–12k 每 100 步的两模型验证均值，列顺序由 columns 标明。bend12k.points 仅含匿名的曲折度和动作 MAE，不带训练样本或示范索引。P90/P95 的阈值由 120 个训练窗口确定。两个数组均保留 SHA-256 摘要，按 JSON.stringify 的结果计算。
-5. **同步归档：** 运行 `node tools/sync-report-data.mjs` 更新 `site/results.json`。网页“导出当前数据”下载当前对象，不能自行覆盖磁盘文件。
+5. **同步归档：** 运行 `node tools/sync-report-data.mjs` 更新 `site/results.json`。网页“下载报告汇总数据”下载当前对象，不能自行覆盖磁盘文件。
 
 `videos[]` 包含 RoboSPA L5 仿真叠碗和 SO-101 真机执行。带 `placement: "cover"` 的视频只在开场出现。真机自主执行的任务成功率须由独立的闭环试验统计。
 
@@ -80,7 +72,7 @@ LIBERO 1,943/2,000 = 97.15% 与 RoboSPA 历史结果来自归档聚合；不能�
 
 ## 校验与发布
 
-运行 `node tools/verify-reader.mjs`，核对两种语言、内部链接、数据同步、目标矩阵与门控、动作改变量和任务族均值。发布前通过本地 HTTP 和 `file://` 检查 12 个页面、浏览器控制台、录像解码与阶段跳转、图表及语言切换，再核对线上版本。
+运行 `node tools/verify-reader.mjs`，核对两种语言、内部链接、数据同步、目标矩阵与门控、动作改变量和任务族均值。发布前通过本地 HTTP 和 `file://` 检查中英文报告、十个旧地址的跳转、浏览器控制台、录像解码与阶段跳转、图表及语言切换，再核对线上版本。
 
 `.github/workflows/pages.yml` 将 `site/` 发布到 GitHub Pages。推送到 `main` 后自动部署，部署成功后核验中英文线上页面。分享顶部的 `github.io` 链接即可。
 

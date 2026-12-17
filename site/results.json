@@ -1,7 +1,7 @@
 {
   "project": "WFAN0",
   "status": "technical report",
-  "evidence_scope": "Archived simulation, a 14-family comparison, LIBERO interventions, SO-101 held-out diagnostics, 12k control logs and separate operator estimates of five-bowl completion. Paired robot success rates remain open.",
+  "evidence_scope": "Archived simulation, a 14-family comparison, LIBERO interventions, SO-101 held-out diagnostics, 12k control logs and a separate tilted-start five-bowl completion difference. Full matched-layout comparisons remain open.",
   "report_study": {
     "edition": "2026-12-14",
     "sources": {
@@ -630,8 +630,8 @@
     "confirmed_by": "project owner",
     "confirmed_on": "2026-12-09",
     "scope": {
-      "zh": "五碗整局完成率已有现场估计。两份 12k 控制日志单独汇总，按布局配对的逐局评测仍待完成。",
-      "en": "Field estimates are available for five-bowl completion. The two 12k control logs are separate. Matched trials with episode counts are pending."
+      "zh": "第二只碗翘起的条件下，每套策略各 10 局。比较整局完成率差值，12k 控制日志及纠偏示范另计。",
+      "en": "The tilted-bowl test covers ten trials per policy. Its completion gap is separate from 12k controller logs and corrective demonstrations."
     }
   },
   "model": {
@@ -1011,8 +1011,8 @@
             "fast_food"
           ],
           "description": {
-            "zh": "两份 12k 检查点已完成五碗离线验证，前 2k 步数据范围不同。五碗整局完成率已有现场估计，三项任务的配对结果仍待核验。",
-            "en": "The two 12k policies have offline validation for five bowls. Data coverage differed over the first 2k steps. Field estimates cover five bowls, with paired results still pending for all three tasks."
+            "zh": "两份 12k 检查点的五碗离线验证已完成，前 2k 步数据范围不同。翘碗测试另用 WFAN0 12,200 步与 π₀.₅ 12,000 步，三项任务的完整配对结果仍待核验。",
+            "en": "The two 12k policies have offline validation for five bowls. Data coverage differed over the first 2k steps. The tilted-start test used WFAN0 at 12,200 steps and π₀.₅ at 12,000. Full paired results across the three tasks remain open."
           }
         }
       ]
@@ -1537,8 +1537,8 @@
           "hardware": "8 × RTX 4090",
           "metrics": null,
           "description": {
-            "zh": "五碗整局完成率已在真机章节单列现场估计。按相同布局配对的完成率仍待逐局计分。",
-            "en": "The robot section reports field estimates for five bowls. Completion on matched layouts still requires episode-level scoring."
+            "zh": "真机章节报告了第二只碗翘起时的五碗整局完成率差值。各布局的配对结果仍需逐局核验。",
+            "en": "The robot section reports the five-bowl completion gap for a tilted second bowl. Matched layouts still require trial-level verification."
           }
         }
       ]
@@ -1802,8 +1802,8 @@
           "en": "Sequential precision stacking"
         },
         "protocolNote": {
-          "zh": "现场估计与两份 12k 控制日志分别记录。正式对照按初始布局配对，保留所有失败回合并记录故障剔除原因。",
-          "en": "Field estimates are separate from the two 12k controller logs. Match initial layouts for formal trials, retain failures and document any excluded hardware faults."
+          "zh": "翘碗测试的整局完成率差值与两份 12k 控制日志分别记录。正式对照按初始布局配对，保留所有失败回合并记录故障剔除原因。",
+          "en": "The tilted-start completion gap is separate from the two 12k controller logs. Match initial layouts for formal trials, retain failures and document any excluded hardware faults."
         },
         "episodes": null,
         "wfan": {
@@ -1833,49 +1833,23 @@
           "fps": null
         },
         "chapters": [],
-        "fieldEstimate": {
-          "status": "field_estimate",
-          "as_of": "2026-12-15",
-          "source": "Operator estimates from SO-101 trials. No episode-level tally or count of exclusions was supplied.",
+        "tiltedStart": {
+          "id": "tilted_second_bowl",
+          "source": "Reported trial aggregate, 2026-12-17",
+          "status": "observed_aggregate",
+          "condition": "Two bowls start on the plate with the upper bowl tipped onto the rim. Three bowls remain on the table.",
           "metric": "five_bowl_episode_completion",
-          "unit": "percent",
-          "all_bowls_required": 5,
-          "autonomous_retries_allowed": true,
-          "arm_faults_excluded_for_both": true,
-          "paired_by_layout": null,
-          "wfan": {
-            "checkpoint_step": 12200,
-            "estimated_percent": 99,
-            "successful_episodes": null,
-            "eligible_episodes": null,
-            "excluded_arm_faults": null
+          "unit": "percentage_points",
+          "direction": "WFAN0 minus pi0.5",
+          "difference": 20,
+          "trialsPerPolicy": 10,
+          "checkpoints": {
+            "wfan": 12200,
+            "pi05": 12000
           },
-          "pi05": {
-            "checkpoint_step": 12000,
-            "estimated_percent": 87,
-            "successful_episodes": null,
-            "eligible_episodes": null,
-            "excluded_arm_faults": null
-          },
-          "wfan_training": {
-            "resumed_from_step": 12000,
-            "original_train": 120,
-            "original_held_out": 8,
-            "added_train": 34,
-            "added_held_out": 8
-          },
-          "observation": {
-            "zh": "补充首碗抓取示范并继续训练后，现场团队在这轮试跑中没有再观察到 WFAN0 抓不起第一只碗的情况。",
-            "en": "After further training with demonstrations targeting the first grasp, the team saw no repeat of WFAN0’s earlier difficulty picking up the first bowl in this round of trials."
-          },
-          "scope": {
-            "zh": "五只碗全部叠好才算完成一局。允许机器人自主补抓，两组均排除机械臂故障。",
-            "en": "Completion requires stacking all five bowls. The robot may retry a grasp on its own. Both estimates exclude arm faults."
-          },
-          "evidence": {
-            "zh": "现场团队尚未逐局统计成败和剔除次数。两组使用的训练数据和训练步数不同，这一差距不能单独归因于双路径机制。",
-            "en": "The team has no episode-by-episode tally or count of excluded faults. The policies used different training data and step counts, so this gap cannot isolate the effect of the two pathways."
-          }
+          "wfanAdditionalCorrectiveDemos": 34,
+          "wfanAdditionalUpdates": 200,
+          "interpretation": "Descriptive deployment comparison. No trial-level matching or recovery strategy inferred."
         }
       }
     ]

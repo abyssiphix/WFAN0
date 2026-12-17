@@ -34,7 +34,9 @@
   const updateHeader=()=>{
     if(!header?.getBoundingClientRect)return;
     const edge=header.getBoundingClientRect().bottom;
-    const paper=$$('.paper, .notes-article, .method-appendix').some(el=>{const r=el.getBoundingClientRect();return r.top<=edge && r.bottom>edge;});
+    const entry=document.elementFromPoint(innerWidth/2,Math.min(innerHeight-1,edge+1));
+    const surface=entry?.closest('.paper,.dark,.notes-main,.method-appendix,.dark-inset .fold-body,.paper-inset .fold-body');
+    const paper=surface?.matches('.paper,.notes-main,.method-appendix,.paper-inset .fold-body');
     header.classList.toggle('is-on-paper',paper);
     const readingLine=Math.max(edge+60,innerHeight*.23);
     chaptersInNav.forEach(({link,section})=>{
@@ -44,15 +46,20 @@
   };
   const progress=()=>{progressFrame=0;updateHeader();const el=$('#reading-progress');if(!el)return;const full=document.documentElement.scrollHeight-innerHeight;el.style.width=`${full>0?clamp(scrollY/full*100,0,100):0}%`;};
   window.addEventListener('scroll',()=>{if(!progressFrame)progressFrame=requestAnimationFrame(progress);},{passive:true});window.addEventListener('resize',progress);progress();
+  document.addEventListener('toggle',progress,true);
   const sectionsToReveal=$$('.reveal');
   let reveal;
   function showAnchor(event){
     const target=document.getElementById(location.hash.slice(1));
     if (location.hash && !target) return;
+    const wasClosed=target?.closest('details:not([open])');
     if (target?.matches('details')) target.open=true;
     for(let parent=target?.parentElement;parent;parent=parent.parentElement){
       if(parent.matches('details'))parent.open=true;
     }
+    if (wasClosed) requestAnimationFrame(()=>{
+      if (target.id===location.hash.slice(1)) target.scrollIntoView({behavior:'instant',block:'start'});
+    });
     // The hash can change before a smooth scroll reaches the destination.
     // Reveal the route and both viewports in one pass, including tall siblings.
     const top=target?.getBoundingClientRect().top||0;
@@ -93,7 +100,7 @@
     const blob=new Blob([JSON.stringify(D,null,2)+'\n'],{type:'application/json;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='WFAN0-report-data.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }));
-  $$('[data-campaign-note]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)}<p>${esc(D.research_status.scope)} <a href="index.html#bowl-completion">${say('查看五碗现场估计','Five-bowl field estimates')}</a></p>`;});
+  $$('[data-campaign-note]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)}<p>${esc(D.research_status.scope)} <a href="#bowl-completion">${say('查看翘碗测试','Tilted-start results')}</a></p>`;});
 
   const metricStrip=$('#core-metrics');
   $$('[data-real-status]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)} <span class="technical-caption">SO-101 · ${esc(D.research_status.hardware)}</span>`;});
@@ -126,22 +133,6 @@
   const now=()=>{const lead=leader();if(lead)timeline=lead.currentTime;return timeline;};
   const chapters=()=>(activeTask?.chapters || activeVideo?.chapters || []).filter(c=>Number.isFinite(c.time)&&c.time>=0).sort((a,b)=>a.time-b.time);
   const validPercent=v=>typeof v==='number' && Number.isFinite(v) && v>=0 && v<=100;
-  // The operators estimated whole episodes. Never derive counts from launches or
-  // let those estimates populate the verified paired-trial slots.
-  const field = realTasks.find(t=>t.id==='five_bowls')?.fieldEstimate;
-  if(field?.status==='field_estimate' && ['wfan','pi05'].every(k=>validPercent(field[k]?.estimated_percent))){
-    const gap=field.wfan.estimated_percent-field.pi05.estimated_percent;
-    const bind=(name,value)=>$$('[data-field="'+name+'"]').forEach(el=>{el.textContent=text(value);});
-    for (const name of ['wfan','pi05']){
-      const row=field[name];
-      bind(name,'≈'+fmt(row.estimated_percent)+'%');
-      bind(name+'-step',fmt(row.checkpoint_step)+say(' 步',' steps'));
-      $$('[data-field-bar="'+name+'"]').forEach(el=>{el.style.width=row.estimated_percent+'%';});
-    }
-    bind('gap','≈'+fmt(Math.abs(gap)));
-    bind('leader',gap===0?say('两组持平','Even'):gap>0?say('WFAN0 高出','WFAN0 leads by'):say('π₀.₅ 高出','π₀.₅ leads by'));
-    for(const name of ['observation','scope','evidence'])bind(name,field[name]);
-  }
   function renderRobotMetric(label,wfanValue,pi05Value){
     return `<div class="robot-metric"><h5>${esc(label)}</h5>${[['ours','WFAN0',wfanValue],['baseline','π₀.₅',pi05Value]].map(([kind,name,value])=>`<div class="robot-metric-row ${kind}"><span class="metric-model">${name}</span><div class="robot-metric-track${validPercent(value)?'':' is-pending'}" aria-hidden="true">${validPercent(value)?`<i style="--value:${value}%"></i>`:''}</div><span class="metric-value">${validPercent(value)?fmt(value)+'%':say('待核验','Pending')}</span></div>`).join('')}</div>`;
   }
@@ -348,7 +339,7 @@
     $('#inspector-note').textContent=item.note;
     const link=$('#inspector-evidence');
     if(link){
-      link.href=item.link||'technical-notes.html#representation';
+      link.href=item.link||'#representation';
       link.textContent=(item.label||say('查看特征表示','See feature details'))+' ↗';
     }
   }
@@ -690,13 +681,13 @@
     const rows=z.z1.dense,axisMax=40,percent=v=>fmt(v,{decimals:2});
     const bars=rows.map(r=>`<div class="forecast-row" data-horizon="${r.horizon}"><span class="forecast-horizon">+${r.horizon.toFixed(1)}s</span><div class="forecast-plot"><div class="forecast-rail"><span class="forecast-fill" style="width:${r.reduction.estimate/axisMax*100}%"></span><span class="forecast-ci" style="left:${r.reduction.ci95[0]/axisMax*100}%;width:${(r.reduction.ci95[1]-r.reduction.ci95[0])/axisMax*100}%" aria-hidden="true"></span></div><small>95% CI [${r.reduction.ci95.map(percent).join(', ')}]%</small></div><strong class="forecast-value">${percent(r.reduction.estimate)}<span>%</span></strong></div>`).join('');
     const cosineCells=key=>rows.map(r=>`<div><strong>${fmt(r[key].estimate,{decimals:3})}</strong><small>95% CI [${r[key].ci95.map(v=>fmt(v,{decimals:3})).join(', ')}]</small></div>`).join('');
-    return `<div class="forecast-card"><div class="showcase-evidence-heading"><div><span class="eyebrow">Z1 · STEP 12000</span><h3>${say('预见，看得见的精度。','Foresight, quantified.')}</h3><p>${say('三时点因果预测，相对维持当前特征 C 的 DINOv3 特征 MSE 下降。','Causal forecasts at three horizons: DINOv3 feature MSE reduction versus holding the current features C.')}</p></div>${badge('verified')}</div><div class="forecast-chart" role="group" aria-label="${say('三时点特征预测误差下降与95%置信区间，横轴0至40%','Three-horizon feature error reduction and 95% confidence intervals; axis 0 to 40 percent')}"><div class="forecast-chart-label"><span>${say('特征 MSE 下降 · 越高越好','Feature MSE reduction · higher is better')}</span><span>${say('横线：95% 轨迹簇区间','Whiskers: 95% trajectory-cluster CI')}</span></div>${bars}<div class="forecast-axis" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div></div><div class="forecast-cosines"><div class="cosine-head"><span>${say('特征 Cosine 相似度','Feature cosine similarity')}</span>${rows.map(r=>`<span>+${r.horizon.toFixed(1)}s</span>`).join('')}</div><div class="cosine-row causal-cosines"><div><b>${say('因果预测','Causal forecast')}</b><small>${say('仅使用当前及历史观测','Current and past observations only')}</small></div>${cosineCells('causal_cosine')}</div><div class="cosine-row posterior-cosines"><div><b>${say('LAM 后验参考 · 非部署','LAM posterior · non-deployment')}</b><small>${say('读取真实未来，仅作重建参考','Sees the true future; reconstruction reference only')}</small></div>${cosineCells('posterior_cosine')}</div></div><div class="forecast-footnote"><p>${say('8 条留出 SO-101 轨迹，128 个密集窗口，轨迹等权；未来有效掩码后各时距为 120 / 120 / 116 个窗口。95% 区间来自 20,000 次配对轨迹簇 Bootstrap，为逐项区间。','8 held-out SO-101 trajectories, 128 dense windows, equal trajectory weights; 120 / 120 / 116 valid windows after future masking. Pointwise 95% intervals use 20,000 paired trajectory-cluster bootstrap resamples.')}</p><p>${say('标准 32 窗口复核：','Standard 32-window cross-check: ')}<strong>${z.z1.standard.map(r=>percent(r.reduction.estimate)+'%').join(' / ')}</strong>${say('。两集合共享轨迹，并非独立重复实验。特征预测精度不等同于闭环控制增益。','. The sets share trajectories and are not independent replications. Forecast accuracy does not establish closed-loop control gains.')}</p><a class="text-link" href="technical-notes.html#step12000-audit">${say('查看完整误差表与核验口径','Read the full error tables and verification scope')} <span aria-hidden="true">↗</span></a></div></div>`;
+    return `<div class="forecast-card"><div class="showcase-evidence-heading"><div><span class="eyebrow">Z1 · STEP 12000</span><h3>${say('预见，看得见的精度。','Foresight, quantified.')}</h3><p>${say('三时点因果预测，相对维持当前特征 C 的 DINOv3 特征 MSE 下降。','Causal forecasts at three horizons: DINOv3 feature MSE reduction versus holding the current features C.')}</p></div>${badge('verified')}</div><div class="forecast-chart" role="group" aria-label="${say('三时点特征预测误差下降与95%置信区间，横轴0至40%','Three-horizon feature error reduction and 95% confidence intervals; axis 0 to 40 percent')}"><div class="forecast-chart-label"><span>${say('特征 MSE 下降 · 越高越好','Feature MSE reduction · higher is better')}</span><span>${say('横线：95% 轨迹簇区间','Whiskers: 95% trajectory-cluster CI')}</span></div>${bars}<div class="forecast-axis" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div></div><div class="forecast-cosines"><div class="cosine-head"><span>${say('特征 Cosine 相似度','Feature cosine similarity')}</span>${rows.map(r=>`<span>+${r.horizon.toFixed(1)}s</span>`).join('')}</div><div class="cosine-row causal-cosines"><div><b>${say('因果预测','Causal forecast')}</b><small>${say('仅使用当前及历史观测','Current and past observations only')}</small></div>${cosineCells('causal_cosine')}</div><div class="cosine-row posterior-cosines"><div><b>${say('LAM 后验参考 · 非部署','LAM posterior · non-deployment')}</b><small>${say('读取真实未来，仅作重建参考','Sees the true future; reconstruction reference only')}</small></div>${cosineCells('posterior_cosine')}</div></div><div class="forecast-footnote"><p>${say('8 条留出 SO-101 轨迹，128 个密集窗口，轨迹等权；未来有效掩码后各时距为 120 / 120 / 116 个窗口。95% 区间来自 20,000 次配对轨迹簇 Bootstrap，为逐项区间。','8 held-out SO-101 trajectories, 128 dense windows, equal trajectory weights; 120 / 120 / 116 valid windows after future masking. Pointwise 95% intervals use 20,000 paired trajectory-cluster bootstrap resamples.')}</p><p>${say('标准 32 窗口复核：','Standard 32-window cross-check: ')}<strong>${z.z1.standard.map(r=>percent(r.reduction.estimate)+'%').join(' / ')}</strong>${say('。两集合共享轨迹，并非独立重复实验。特征预测精度不等同于闭环控制增益。','. The sets share trajectories and are not independent replications. Forecast accuracy does not establish closed-loop control gains.')}</p><a class="text-link" href="#step12000-audit">${say('查看完整误差表与核验口径','Read the full error tables and verification scope')} <span aria-hidden="true">↗</span></a></div></div>`;
   }
   function renderMechanismEvidence(){
     const z=D.step12000;if(z?.status!=='verified')return '';
     const n5=z.z4.find(r=>r.n===5),n10=z.z4.find(r=>r.n===10),f=v=>fmt(v,{decimals:4});
     const max=Math.max(z.z3.standard.max_action_error,z.z3.dense.max_action_error),mean=Math.max(z.z3.standard.mean_action_error,z.z3.dense.mean_action_error);
-    return `<div class="mechanism-grid"><article class="mechanism-card"><div class="mechanism-card-top"><span class="eyebrow">Z3 · STEP 12000</span>${badge('verified')}</div><h3>${say('复用条件，数值一致。','Reuse conditions. Preserve outputs.')}</h3><div class="mechanism-number"><strong>${fmt(max)}</strong><span>Global max |ΔA|</span></div><div class="mechanism-pair"><span>Mean |ΔA| <b>${fmt(mean)}</b></span><span>N = 10</span></div><p>${say('同输入、同初始噪声，缓存与非缓存动作路径逐项一致。标准 32 窗口与完整密集 116 窗口均通过。','With identical inputs and initial noise, cached and uncached action paths agree elementwise. Verified on 32 standard and 116 complete dense windows.')}</p><small>${say('密集集中 12 个部分动作时间掩码窗口排除；两集合存在重叠。','12 dense windows with partial action-time masks are excluded; the sets overlap.')}</small></article><article class="mechanism-card"><div class="mechanism-card-top"><span class="eyebrow">Z4 · EULER</span>${badge('verified')}</div><h3>${say('十步积分，接近参考解。','Ten steps, close to the reference.')}</h3><div class="mechanism-number"><strong>${f(n10.vs_n50_rmse.estimate)}</strong><span>RMSE · N=10 vs N=50</span></div><div class="mechanism-pair"><span>N=5 MAE <b>${f(n5.vs_gt_mae.estimate)}</b></span><span>N=10 MAE <b>${f(n10.vs_gt_mae.estimate)}</b></span></div><p>${say('128 个密集窗口，固定初始噪声。MAE 对比真实示范动作，使用有效动作维与时间掩码。','128 dense windows with fixed initial noise. MAE is measured against demonstrated actions, with valid-dimension and action-time masks.')}</p><small>${say('训练归一化动作坐标；N=50 是数值参考，不是真实动作。','Training-normalized action coordinates; N=50 is a numerical reference, not ground truth.')}</small></article></div><div class="mechanism-footer"><p>${say('数值门禁已通过；独占环境延迟计时仍待执行。','Numerical gates passed; latency timing in an exclusive environment is still pending.')}</p><a class="text-link" href="technical-notes.html#step12000-audit">${say('核验细节与完整积分曲线','Verification details and integration results')} <span aria-hidden="true">↗</span></a></div>`;
+    return `<div class="mechanism-grid"><article class="mechanism-card"><div class="mechanism-card-top"><span class="eyebrow">Z3 · STEP 12000</span>${badge('verified')}</div><h3>${say('复用条件，数值一致。','Reuse conditions. Preserve outputs.')}</h3><div class="mechanism-number"><strong>${fmt(max)}</strong><span>Global max |ΔA|</span></div><div class="mechanism-pair"><span>Mean |ΔA| <b>${fmt(mean)}</b></span><span>N = 10</span></div><p>${say('同输入、同初始噪声，缓存与非缓存动作路径逐项一致。标准 32 窗口与完整密集 116 窗口均通过。','With identical inputs and initial noise, cached and uncached action paths agree elementwise. Verified on 32 standard and 116 complete dense windows.')}</p><small>${say('密集集中 12 个部分动作时间掩码窗口排除；两集合存在重叠。','12 dense windows with partial action-time masks are excluded; the sets overlap.')}</small></article><article class="mechanism-card"><div class="mechanism-card-top"><span class="eyebrow">Z4 · EULER</span>${badge('verified')}</div><h3>${say('十步积分，接近参考解。','Ten steps, close to the reference.')}</h3><div class="mechanism-number"><strong>${f(n10.vs_n50_rmse.estimate)}</strong><span>RMSE · N=10 vs N=50</span></div><div class="mechanism-pair"><span>N=5 MAE <b>${f(n5.vs_gt_mae.estimate)}</b></span><span>N=10 MAE <b>${f(n10.vs_gt_mae.estimate)}</b></span></div><p>${say('128 个密集窗口，固定初始噪声。MAE 对比真实示范动作，使用有效动作维与时间掩码。','128 dense windows with fixed initial noise. MAE is measured against demonstrated actions, with valid-dimension and action-time masks.')}</p><small>${say('训练归一化动作坐标；N=50 是数值参考，不是真实动作。','Training-normalized action coordinates; N=50 is a numerical reference, not ground truth.')}</small></article></div><div class="mechanism-footer"><p>${say('数值门禁已通过；独占环境延迟计时仍待执行。','Numerical gates passed; latency timing in an exclusive environment is still pending.')}</p><a class="text-link" href="#step12000-audit">${say('核验细节与完整积分曲线','Verification details and integration results')} <span aria-hidden="true">↗</span></a></div>`;
   }
   $$('[data-forecast-accuracy]').forEach(el=>{el.innerHTML=renderForecastAccuracy();});
   $$('[data-mechanism-evidence]').forEach(el=>{el.innerHTML=renderMechanismEvidence();});
