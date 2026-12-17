@@ -280,7 +280,7 @@
       copy:say('以第 1 步为例，目标池按预定的 0.05 秒查询全部预测，得到 g₁。去噪过程中，g₁ 保持不变。每层门控把它加入去噪条件，调制第 1 步的动作特征。联合注意力再用更新后的特征发起查询，因此每轮可以读出不同的内容。','For the first action, the goal pool uses its scheduled time of 0.05 s to query all three forecasts. The resulting g₁ stays fixed. Each layer gates g₁ into the denoising condition, modulating the action features. Joint attention can then retrieve different content as those features change.'),
       formula:'Pool(D | S, H, tᵢ) → gᵢ   ·   Q(Aᵤ | cℓ,ᵢ) → [S, D, H, Aᵤ]',
       note:say('tᵢ 标记动作在序列中的计划时刻，u 标记流匹配的去噪进度。两条路径在动作专家内相互作用。','tᵢ locates the action in the plan. The flow variable u tracks denoising progress. Both paths interact inside the expert.'),
-      link:'#time-lab',label:say('对照两条路径的实测权重','Compare the measured weights')
+      link:'#readout-study',label:say('对照两条路径的实测权重','Compare the measured weights')
     },
     goal:{
       shape:'01 · 4 heads × 32 → 32 × 1024',

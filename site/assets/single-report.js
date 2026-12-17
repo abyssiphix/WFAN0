@@ -6,8 +6,8 @@
   const blocks = [...document.querySelectorAll('main details')];
   function reflect() {
     const expanded = blocks.every(d => d.open);
-    expand.textContent = expanded ? (zh ? '收起全部细节' : 'Collapse all details')
-      : (zh ? '展开全部细节' : 'Expand all details');
+    expand.textContent = expanded ? (zh ? '收起全文所有细节' : 'Collapse all details')
+      : (zh ? '展开全文所有细节' : 'Expand all details');
     expand.setAttribute('aria-pressed', String(expanded));
   }
   expand.hidden = false;

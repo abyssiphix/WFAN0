@@ -10,7 +10,9 @@
 
 ## 单页阅读顺序
 
-中英文各用一篇完整报告。开场为 SO-101 常规五碗实拍，首个实验是独立的第二只碗翘起测试。随后依次展示模型结构、三时距预测、动作读取与滚动执行、同权重干预、长程仿真和附录。每节的详细图表、复核数据及实验方法可在原处展开。首个实验下方的“展开全部细节”可一次打开所有研究条目。
+中英文各有一篇完整报告。开场使用 SO-101 常规五碗实拍，第一节直接展示 [WFAN0 模型框架](https://abyssiphix.github.io/WFAN0/zh/#architecture)。交互图下方可展开各组件的权重来源、训练方法与计算公式，也可一次展开全文细节。
+
+接着用[三时距热力图](https://abyssiphix.github.io/WFAN0/zh/#foresight)对照预期与实拍，结合[控制回放](https://abyssiphix.github.io/WFAN0/zh/#time-lab)解释 32 个动作目标、10 次积分与 16 条控制指令。任务结果先看 [RoboSPA 仿真](https://abyssiphix.github.io/WFAN0/zh/#results)，再看[真机中的目标衔接与起始状态变化](https://abyssiphix.github.io/WFAN0/zh/#comparison)。翘碗测试仅在真机部分报告差值，摆法示意图随计分规则展开。最后是[消融与机制分析](https://abyssiphix.github.io/WFAN0/zh/#forecast-study)和技术附录。
 
 - [目标向量与门控](https://abyssiphix.github.io/WFAN0/zh/#goal-similarity) 使用 12,200 步检查点。离线运行 `tools/build-goal-summary.py` 接受测量目录、18 个原始门控值的本地 JSON 数组文件和输出文件名。仅将汇总输出放入 `diagnostics1217.goalPool`，不提交输入文件。矩阵先在每个窗口内计算，按示范等权平均。门控加入量按公式复算。
 - [动作前缀](https://abyssiphix.github.io/WFAN0/zh/#prefix-check) 使用公开 12k 干预的双路径结果，按动作位置截取。独立控制记录决定参考范围，不能推出实测关节改变量。

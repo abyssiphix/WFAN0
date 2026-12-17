@@ -78,7 +78,10 @@ assert.deepEqual(tilted.checkpoints,{wfan:12200, pi05:12000});
 assert.deepEqual([tilted.wfanAdditionalCorrectiveDemos,tilted.wfanAdditionalUpdates],[34,200]);
 assert.ok(data.realRobot.tasks.every(t=>!t.fieldEstimate));
 assert.doesNotMatch(JSON.stringify(data),/field estimates|operator estimates|现场估计/i);
-const chapters=['approach','comparison','architecture','foresight','time-lab','forecast-study','results','resources'];
+const pilot=data.report_study.so101_pilot;
+const handoverDrop=(100*(1-pilot.wfan.handover_p50/pilot.pi05.handover_p50)).toFixed(1)+'%';
+const delayCost=pilot.wfan.inference_ms-pilot.pi05.inference_ms;
+const chapters=['approach','architecture','foresight','time-lab','results','comparison','forecast-study','resources'];
 const legacy={
   mechanism:'architecture', evidence:'forecast-study', denoising:'difficulty',
   experiments:'study-protocol', 'technical-notes':'resources'
@@ -93,19 +96,37 @@ for (const language of ['','zh/']) {
   byFile.set(file,{doc,ids});
   assert.equal((doc.match(/<h1\b/g)||[]).length,1);
   assert.deepEqual(allIds.filter(id=>chapters.includes(id)),chapters);
-  assert.equal((doc.match(/<details class="inplace\b/g)||[]).length,23);
-  for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study',
+  assert.equal((doc.match(/<details class="inplace\b/g)||[]).length,25);
+  for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study','handover-observation','robot-logs','goal-profile',
     'architecture-svg','heatmap-replay','goal-similarity','attention','joint-attention','stream-attention',
     'prefix-check','pilot','control-cycle','task-mix','lawam','difficulty','sampling','study-protocol','experiment-matrix'])
     assert.ok(ids.has(key),file+' lacks '+key);
-  const intro=doc.slice(doc.indexOf('id="approach"'),doc.indexOf('id="generalization"'));
-  assert.doesNotMatch(intro,/\b(?:50|70|87|99)(?:\.0)?%|\b[57]\s*\/\s*10\b|data-field=/);
-  assert.match(intro,/\+20\s*<small>/);
-  assert.ok(intro.includes(language?'20 个百分点':'20 percentage points'));
-  assert.ok(intro.includes(language?'10 局':'10 trials per policy'));
-  assert.ok(intro.includes('12,200') && intro.includes('12,000'));
-  assert.match(intro,/class="tilt-illustration"/);
+  const fragment = (from,to) => {
+    const first = doc.indexOf('id="'+from+'"');
+    const last = doc.indexOf('id="'+to+'"');
+    assert.ok(first>=0 && last>first, file+' expected '+from+' before '+to);
+    return doc.slice(first,last);
+  };
+  const intro=fragment('approach','architecture');
+  assert.match(intro,/class="model-jump" href="#architecture"/);
+  assert.match(intro,/class="results-jump" href="#results"/);
   assert.match(intro,/data-robot-speed="1"/);
+  assert.doesNotMatch(intro,/bowl-completion|tilted|翘起|倾斜|20 个百分点|20 percentage points|lead-test/i);
+  const model=fragment('architecture','foresight');
+  assert.match(model,/id="dual-path"/);
+  assert.match(fragment('architecture','initialization'),/id="architecture-svg"/);
+  assert.match(fragment('initialization','architecture-math'),/class="r-lineage"/);
+  assert.match(fragment('time-lab','rollout-study'),/id="control-cycle"/);
+  assert.match(fragment('results','comparison'),/id="task-mix"/);
+  const robot=fragment('comparison','forecast-study');
+  const tilt=fragment('bowl-completion','robot-logs');
+  assert.doesNotMatch(tilt,/\b(?:50|70|87|99)(?:\.0)?%|\b[57]\s*\/\s*10\b|data-field=/);
+  assert.ok(tilt.includes(language?'20 个百分点':'20 percentage points'));
+  assert.ok(tilt.includes(language?'10 局':'10 trials per policy'));
+  assert.ok(tilt.includes('12,200') && tilt.includes('12,000'));
+  assert.ok(robot.includes(handoverDrop) && robot.includes(delayCost+(language?' 毫秒':' ms')));
+  assert.match(fragment('generalization','correction-study'),/class="tilt-illustration"/);
+  assert.match(fragment('goal-profile','velocity-test'),/id="goal-similarity"/);
   assert.doesNotMatch(doc,/tabletop\/|(?:evidence|mechanism|experiments|technical-notes|denoising)\.html/);
   const nav=doc.match(/<nav\b[^>]*>([\s\S]+?)<\/nav>/)[1];
   assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),chapters.slice(1));
@@ -140,4 +161,4 @@ for (const [file,{doc,ids}] of byFile) {
   for (const [,labels] of doc.matchAll(/\s(?:for|aria-labelledby|aria-controls|aria-describedby)="([^"]+)"/g))
     for (const id of labels.split(/\s+/)) assert.ok(ids.has(id),file+' missing '+id);
 }
-console.log('Verified the bilingual single report, legacy routes, tilted-start result, goal pool, 12k interventions and RoboSPA means.');
+console.log('Verified bilingual chapter order, model-first layout, legacy routes, controller and task comparisons, goal pool, interventions and RoboSPA means.');
