@@ -43,6 +43,8 @@ HTTP 预览：运行 `node preview.mjs`，打开 `http://127.0.0.1:4173/zh/` 或
 
 ## 数据维护
 
+[三流注意力](https://abyssiphix.github.io/WFAN0/zh/#stream-attention)与[英文版](https://abyssiphix.github.io/WFAN0/#stream-attention)共用 `site/assets/streams-12200.js`。这组离线读数来自 12,200 步检查点。前一幅双路径图保留 12,000 步的结果。持有测量文件时，可用 NumPy 和 `python tools/build-stream-attention.py /path/to/joint_12200_244.npz --check` 核对发布数据，去掉 `--check` 可重新生成。脚本仅汇总 8 条原任务留出示范的 116 个窗口，示范等权。2.34 倍比较第 32 步与第 1 步的平均动态注意力，116/116 比较每窗后 8 步和前 8 步的均值。
+
 **维护入口：`site/assets/report-data.js`。** 页面从 `window.WFAN_REPORT_DATA` 读取双语数据，无运行时网络请求。
 
 1. **真机视频及结果：** 更新 `realRobot.tasks[]`，为两模型填写 `videoSrc`、`poster`、实际 `fps`、`episodes`、`successRate` 和 `stageProgress`。百分比使用 0–100 数字，未测值保持 `null`，真实零值填 `0`。视频放入 `site/assets/media/`，路径从 `assets/` 开始且大小写准确。章节时间使用秒数。 `realRobot.tasks[].fieldEstimate` 只保存现场估计及来源。核验后再填正式成功率。不要把估计值、示范数量或启动次数写入逐局成败统计。

@@ -14,6 +14,9 @@
 <script defer src="assets/joint-attention-12k.js?v=joint-1215"></script>
 <script defer src="assets/joint-attention.js?v=joint-1215"></script>
 <link rel="stylesheet" href="assets/dual-path.css?v=dual-1215">
+<link rel="stylesheet" href="assets/stream-attention.css?v=sdh-1217">
+<script defer src="assets/streams-12200.js?v=sdh-1217"></script>
+<script defer src="assets/stream-attention.js?v=sdh-1217"></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="Sections"><a href="#approach">Overview</a><a href="#architecture">Model</a><a href="#foresight">Forecasts</a><a href="#time-lab">Actions</a><a href="#forecast-study">Tests</a><a href="#comparison">Robot</a><a href="#results">Sim</a><a href="technical-notes.html#lawam">Appendix</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -446,6 +449,7 @@
   <p class="lead">Every action can read all three forecasts. <strong>If the goal pool concentrates on the nearest horizon, can a distant forecast still affect the action?</strong> We traced both paths at WFAN0 step 12,000 on 116 complete windows from eight held-out SO-101 five-bowl demonstrations.</p>
   <p>Among weights assigned to dynamic memory, the 1.6 s partition accounts for <strong>0.00042%</strong> on average in <a class="path-jump" data-lane="goal" href="#attention">01 · FutureGoalPool</a> and <strong>13.25%</strong> in <a class="path-jump" data-lane="joint" href="#joint-attention">02 · joint attention</a>. Looking only at the goal pool would miss how the expert reads the far horizon.</p>
   <p>We held the observation and initial noise fixed and replaced the 1.6 s forecast with current features. In this <a class="path-jump" href="#route-test">path-specific test</a>, updating only the joint attention cache changed actions by <strong>9.06×</strong> as much on average as updating only the goal pool. This ratio measures offline output sensitivity. It cannot establish an improvement in task success.</p>
+  <a class="sdh-jump" href="#stream-attention"><span>Step 12,200 · Three streams ↓</span><span>Last vs. first D share <strong>2.34×</strong></span><span>Higher late mean in <strong>116/116</strong> windows</span></a>
 </div>
 <figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
   <header class="attention-heading">
@@ -613,6 +617,75 @@
           <tbody id="ja-rows"></tbody>
         </table>
       </div>
+    </details>
+  </figcaption>
+</figure>
+<figure class="shell-stage reveal" id="stream-attention" aria-labelledby="sdh-title">
+  <header class="sdh-head">
+    <div class="sdh-title">
+      <span class="eyebrow">SO-101　/　STEP 12,200　·　OFFLINE ANALYSIS</span>
+      <h3 id="sdh-title">Later actions give more weight to dynamics</h3>
+      <p>Across eight held-out five-bowl demonstrations, we measured the share of joint attention assigned to dynamics (D) at each of 32 positions in a plan.</p>
+    </div>
+    <div class="sdh-stat">
+      <strong>2.34×</strong>
+      <b>Mean D share at position 32 vs. 1</b>
+      <span>6.34% → 14.87%</span>
+    </div>
+    <div class="sdh-stat">
+      <strong>116/116</strong>
+      <b>Windows with higher mean D in the last eight vs. the first eight</b>
+      <span>7.18% → 13.38%</span>
+    </div>
+  </header>
+  <div class="sdh-lab" hidden>
+    <div class="sdh-nav">
+      <div role="group" aria-label="Choose a stream analysis">
+        <button type="button" aria-pressed="true" aria-controls="sdh-positions" data-sdh-view="positions"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M1 17L8 10L14 13L23 2M1 5L8 7L14 5L23 12"/></svg>Positions</button>
+        <button type="button" aria-pressed="false" aria-controls="sdh-heads" data-sdh-view="heads"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 2H22V18H2ZM2 10H22M9 2V18M16 2V18"/></svg>Head map</button>
+        <button type="button" aria-pressed="false" aria-controls="sdh-tokens" data-sdh-view="tokens"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 3H22M2 7H15M2 13H9M2 17H19"/></svg>Tokens</button>
+      </div>
+      <button type="button" id="sdh-play"></button>
+    </div>
+    <div class="sdh-stage">
+      <div class="sdh-plots">
+        <div id="sdh-positions">
+          <div class="sdh-caption"><span>Share of joint attention</span><span>Separate vertical scales</span></div>
+          <svg id="sdh-traces" role="img" aria-label="Mean curves across 32 positions. S falls from 76.55% to 66.02%, D rises from 6.34% to 14.87% and H falls from 10.93% to 9.57%."></svg>
+          <input type="range" id="sdh-position" min="1" max="32" step="1" value="1" aria-label="Choose an action position">
+        </div>
+        <div id="sdh-heads" hidden>
+          <div class="sdh-map-top">
+            <div class="sdh-keys" role="group" aria-label="Stream shown in the heatmap"></div>
+            <span class="sdh-scale">0% <i></i> 100%</span>
+          </div>
+          <div id="sdh-grid" role="group" aria-label="18 layers with 8 attention heads each" aria-describedby="sdh-axes"></div>
+          <div class="sdh-caption" id="sdh-axes"></div>
+        </div>
+        <div id="sdh-tokens" hidden>
+          <div class="sdh-caption"><span>Shares within S, D and H</span><span>0 – 100%</span></div>
+          <div id="sdh-pairs" role="group" aria-label="Select a stream to compare valid tokens and attention"></div>
+        </div>
+      </div>
+      <div class="sdh-reader">
+        <div id="sdh-current"></div>
+        <div id="sdh-values"></div>
+        <p id="sdh-finding"></p>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    <p>The 32 positions belong to a single plan generated in parallel. D contains current features, predictions and their differences. These charts cover joint attention. FutureGoalPool reads the same memory through a separate path.</p>
+    <details class="boundary" id="sdh-method">
+      <summary>How we compared 116 windows across eight demonstrations</summary>
+      <p>Each of eight held-out demonstrations contributes 14 or 15 complete windows. Windows within a demonstration can overlap. We use eight fixed noise draws per window and ten denoising updates per draw. For each action query we apply a single softmax over valid keys, then sum the weights for S, D, H and the action keys A.</p>
+      <p>The curves retain action position. The heatmap retains layer and head. Other axes are averaged equally, then we average windows within each demonstration and weight the eight demonstrations equally. The 2.34× ratio uses the unrounded means at positions 32 and 1 (14.86841% ÷ 6.34135%). The token comparison normalizes mean valid key counts and mean attention separately over S, D and H.</p>
+      <p>We compare mean D at positions 25–32 with positions 1–8 within each window. All 116 windows have a higher late mean. In 46 windows, D increases strictly at every position. Attention measures how queries weight key groups. It cannot quantify each stream’s contribution to task success.</p>
+      <table id="sdh-audit" hidden>
+        <caption>D as a share of joint attention · windows with a higher late mean / total</caption>
+        <thead><tr><th scope="col">Demo</th><th scope="col">1–8</th><th scope="col">25–32</th><th scope="col">Windows</th></tr></thead>
+        <tbody></tbody>
+      </table>
     </details>
   </figcaption>
 </figure>

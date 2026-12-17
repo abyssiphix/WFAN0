@@ -14,6 +14,9 @@
 <script defer src="../assets/joint-attention-12k.js?v=joint-1215"></script>
 <script defer src="../assets/joint-attention.js?v=joint-1215"></script>
 <link rel="stylesheet" href="../assets/dual-path.css?v=dual-1215">
+<link rel="stylesheet" href="../assets/stream-attention.css?v=sdh-1217">
+<script defer src="../assets/streams-12200.js?v=sdh-1217"></script>
+<script defer src="../assets/stream-attention.js?v=sdh-1217"></script>
 </head><body class="field-report">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="章节导航"><a href="#approach">概览</a><a href="#architecture">架构</a><a href="#foresight">预见</a><a href="#time-lab">动作</a><a href="#forecast-study">验证</a><a href="#comparison">真机</a><a href="#results">仿真</a><a href="technical-notes.html#lawam">附录</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -446,6 +449,7 @@
   <p class="lead">每一步动作都能读取三个时距的预测。<strong>如果未来目标池主要看向近端，远端预测还能影响动作吗？</strong> 我们在 WFAN0 的 12k 检查点上，用 8 条 SO-101 五碗叠放留出示范中的 116 个完整窗口，分别记录两条路径的注意力。</p>
   <p>只看分给动态记忆的注意力，1.6 秒分区在<a class="path-jump" data-lane="goal" href="#attention">路径 01 · 未来目标池</a>中平均占 <strong>0.00042%</strong>，在<a class="path-jump" data-lane="joint" href="#joint-attention">路径 02 · 联合注意力</a>中占 <strong>13.25%</strong>。这说明只看目标池会漏掉动作专家对远端预测的读取。</p>
   <p>在同一观测和初始噪声下，我们用当前特征替换 1.6 秒的预测。<a class="path-jump" href="#route-test">分路径对照</a>显示，只更新联合注意力的条件缓存，平均动作改变量是只更新目标池时的 <strong>9.06 倍</strong>。这个比值衡量离线动作输出对替换的敏感度，不能据此推断任务成功率。</p>
+  <a class="sdh-jump" href="#stream-attention"><span>12,200 步 · 三流注意力 ↓</span><span>末步动态权重为首步的 <strong>2.34 倍</strong></span><span><strong>116/116</strong> 个窗口后段均值更高</span></a>
 </div>
 <figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
   <header class="attention-heading">
@@ -613,6 +617,75 @@
           <tbody id="ja-rows"></tbody>
         </table>
       </div>
+    </details>
+  </figcaption>
+</figure>
+<figure class="shell-stage reveal" id="stream-attention" aria-labelledby="sdh-title">
+  <header class="sdh-head">
+    <div class="sdh-title">
+      <span class="eyebrow">SO-101　/　STEP 12,200　·　离线分析</span>
+      <h3 id="sdh-title">动作序列后段，动态流占比更高</h3>
+      <p>在 8 条五碗叠放留出示范上，我们比较了同一轮规划中 32 个动作位置分给动态流 D 的联合注意力。</p>
+    </div>
+    <div class="sdh-stat">
+      <strong>2.34×</strong>
+      <b>末步相对首步的 D 权重</b>
+      <span>6.34% → 14.87%</span>
+    </div>
+    <div class="sdh-stat">
+      <strong>116/116</strong>
+      <b>后 8 步均值高于前 8 步的窗口</b>
+      <span>7.18% → 13.38%</span>
+    </div>
+  </header>
+  <div class="sdh-lab" hidden>
+    <div class="sdh-nav">
+      <div role="group" aria-label="选择三流分析图">
+        <button type="button" aria-pressed="true" aria-controls="sdh-positions" data-sdh-view="positions"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M1 17L8 10L14 13L23 2M1 5L8 7L14 5L23 12"/></svg>动作曲线</button>
+        <button type="button" aria-pressed="false" aria-controls="sdh-heads" data-sdh-view="heads"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 2H22V18H2ZM2 10H22M9 2V18M16 2V18"/></svg>注意力头</button>
+        <button type="button" aria-pressed="false" aria-controls="sdh-tokens" data-sdh-view="tokens"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 3H22M2 7H15M2 13H9M2 17H19"/></svg>Token 对照</button>
+      </div>
+      <button type="button" id="sdh-play"></button>
+    </div>
+    <div class="sdh-stage">
+      <div class="sdh-plots">
+        <div id="sdh-positions">
+          <div class="sdh-caption"><span>联合注意力占比</span><span>上下图纵轴不同</span></div>
+          <svg id="sdh-traces" role="img" aria-label="32 步平均曲线。语义流从 76.55% 降至 66.02%，动态流从 6.34% 升至 14.87%，历史流从 10.93% 降至 9.57%。"></svg>
+          <input type="range" id="sdh-position" min="1" max="32" step="1" value="1" aria-label="选择动作位置">
+        </div>
+        <div id="sdh-heads" hidden>
+          <div class="sdh-map-top">
+            <div class="sdh-keys" role="group" aria-label="热图中的信息流"></div>
+            <span class="sdh-scale">0% <i></i> 100%</span>
+          </div>
+          <div id="sdh-grid" role="group" aria-label="18 层，每层 8 个注意力头" aria-describedby="sdh-axes"></div>
+          <div class="sdh-caption" id="sdh-axes"></div>
+        </div>
+        <div id="sdh-tokens" hidden>
+          <div class="sdh-caption"><span>三流内部占比</span><span>0 – 100%</span></div>
+          <div id="sdh-pairs" role="group" aria-label="选择信息流，比较有效 token 和注意力"></div>
+        </div>
+      </div>
+      <div class="sdh-reader">
+        <div id="sdh-current"></div>
+        <div id="sdh-values"></div>
+        <p id="sdh-finding"></p>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    <p>这里的“步”指同一轮规划中同时生成的 32 个动作位置。动态流 D 同时包含当前特征、预测特征和差分。图中只统计联合注意力，未来目标池另有一条读取路径。</p>
+    <details class="boundary" id="sdh-method">
+      <summary>按示范核对 116 个窗口与计算方法</summary>
+      <p>8 条留出示范各提供 14 或 15 个完整窗口。同一示范中的窗口可能重叠。每窗用 8 份固定初始噪声，分别运行 10 轮去噪。每个动作查询在全部有效键上统一归一化后，按 S、D、H 和动作自身 A 分区求和。</p>
+      <p>曲线保留动作位置，热图保留层和头，其余维度等权平均。先在每条示范内平均窗口，再对示范等权平均。2.34 倍用第 32 步和第 1 步未舍入的 D 均值相除得到（14.86841% ÷ 6.34135%）。Token 对照图仅在 S、D、H 中分别归一化平均有效键数和平均注意力。</p>
+      <p>逐窗比较第 25–32 步与第 1–8 步的 D 均值，116 个窗口的后段都更高。其中 46 个窗口在全部 32 个位置上逐步严格递增。注意力描述对各组键的读取权重，无法直接推算各流对任务成功率的贡献。</p>
+      <table id="sdh-audit" hidden>
+        <caption>动态流占联合注意力的比例 · 后段更高的窗口数 / 总窗口数</caption>
+        <thead><tr><th scope="col">示范</th><th scope="col">1–8</th><th scope="col">25–32</th><th scope="col">窗口</th></tr></thead>
+        <tbody></tbody>
+      </table>
     </details>
   </figcaption>
 </figure>
