@@ -10,9 +10,18 @@
 
 ## 单页阅读顺序
 
-中英文各有一篇完整报告。开场用 SO-101 五碗实拍引出[为什么做 WFAN0](https://abyssiphix.github.io/WFAN0/zh/#motivation)，说明短时视觉预测如何支持长程操作。第一节展示 [WFAN0 模型框架](https://abyssiphix.github.io/WFAN0/zh/#architecture)。交互图下方可展开各组件的权重来源、训练方法与计算公式，也可一次展开全文细节。
+中英文报告都以 SO-101 五碗实拍开场。[研究动机](https://abyssiphix.github.io/WFAN0/zh/#motivation)解释为什么用短时视觉预测做长程操作。六章正文可连续阅读，每章提供页内链接。展开补充材料可查看推导、逐帧对照、评测细则和实验协议。
 
-接着用[三时距热力图](https://abyssiphix.github.io/WFAN0/zh/#foresight)对照预期与实拍，结合[控制回放](https://abyssiphix.github.io/WFAN0/zh/#time-lab)解释 32 个动作目标、10 次积分与 16 条控制指令。任务结果先看 [RoboSPA 仿真](https://abyssiphix.github.io/WFAN0/zh/#results)，再看[真机中的目标衔接与起始状态变化](https://abyssiphix.github.io/WFAN0/zh/#comparison)。翘碗测试仅在真机部分报告差值，摆法示意图随计分规则展开。最后是[消融与机制分析](https://abyssiphix.github.io/WFAN0/zh/#forecast-study)和技术附录。
+1. [模型框架](https://abyssiphix.github.io/WFAN0/zh/#architecture)沿两条读取路径解释语义、动态和历史信息，随后介绍[模型来源](https://abyssiphix.github.io/WFAN0/zh/#expert-training)、[联合训练](https://abyssiphix.github.io/WFAN0/zh/#training)与梯度路径。
+2. [视觉预测](https://abyssiphix.github.io/WFAN0/zh/#foresight)对照预测和实拍，用[留出示范](https://abyssiphix.github.io/WFAN0/zh/#visual-evaluation)比较特征误差与高变化区域。
+3. [动作控制](https://abyssiphix.github.io/WFAN0/zh/#time-lab)区分 32 个目标、10 次积分与 16 条控制指令，结合真机日志和[去噪曲折度](https://abyssiphix.github.io/WFAN0/zh/#difficulty)分析控制过程。
+4. [仿真评测](https://abyssiphix.github.io/WFAN0/zh/#results)比较 RoboSPA 的 [14 个任务族](https://abyssiphix.github.io/WFAN0/zh/#robospa-table)，分析阶段失效和 [LIBERO 跨任务表现](https://abyssiphix.github.io/WFAN0/zh/#libero-analysis)。
+5. [真机测试](https://abyssiphix.github.io/WFAN0/zh/#comparison)分别报告控制衔接、起始状态变化、[首碗纠偏结果](https://abyssiphix.github.io/WFAN0/zh/#recovery-check)与[训练开销](https://abyssiphix.github.io/WFAN0/zh/#scale)。翘碗对照只报告这批试验的完成率差值。
+6. [机制分析](https://abyssiphix.github.io/WFAN0/zh/#forecast-study)按输入内容、动作位置和读取路径解释干预结果，最后给出[讨论与结论](https://abyssiphix.github.io/WFAN0/zh/#discussion)。
+
+[技术附录](https://abyssiphix.github.io/WFAN0/zh/#resources)保留证据索引、[LaWAM 详细对照](https://abyssiphix.github.io/WFAN0/zh/#lawam)与研究协议。
+
+## 计算口径与辅助工具
 
 - [目标向量与门控](https://abyssiphix.github.io/WFAN0/zh/#goal-similarity) 使用 12,200 步检查点。离线运行 `tools/build-goal-summary.py` 接受测量目录、18 个原始门控值的本地 JSON 数组文件和输出文件名。仅将汇总输出放入 `diagnostics1217.goalPool`，不提交输入文件。矩阵先在每个窗口内计算，按示范等权平均。门控加入量按公式复算。
 - [动作前缀](https://abyssiphix.github.io/WFAN0/zh/#prefix-check) 使用公开 12k 干预的双路径结果，按动作位置截取。独立控制记录决定参考范围，不能推出实测关节改变量。
@@ -30,7 +39,7 @@
 - SO-101 五碗实拍提供三张预测与实测对照图。Z1 的误差统计和空间增益图使用独立的 8 条留出示范，因果 Cosine 与使用真实未来的后验参考分开标注。
 - `pot_replay` 记录 RoboSPA L5 双臂抬锅的同一回合。`pot-horizons.mp4` 展示三个时距，`pot-arms.mp4` 展示锅与机械臂的分区，两者均为 15 FPS、322 帧。切换时保留播放位置。区域掩码只用于展示。
 - `report_study.libero_moka` 记录另一项 LIBERO 双摩卡壶实验。40 组配对场景中有 22 组满足双方都抬起两只壶的条件。图中两行分别汇总终局落位数。两种策略每次重规划前执行的动作数不同。
-- [技术附录](https://abyssiphix.github.io/WFAN0/zh/#resources)包含训练细节、方法对照、轨迹曲折度、核验表、E0–E6 协议和交互实验矩阵。
+- [消融实验矩阵](https://abyssiphix.github.io/WFAN0/zh/#experiment-matrix)随第六章的机制研究展开，列出已完成的输入干预和计划中的训练对照。
 
 ## 本地打开与修改
 

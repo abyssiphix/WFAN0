@@ -96,7 +96,28 @@ for (const language of ['','zh/']) {
   byFile.set(file,{doc,ids});
   assert.equal((doc.match(/<h1\b/g)||[]).length,1);
   assert.deepEqual(allIds.filter(id=>chapters.includes(id)),chapters);
-  assert.equal((doc.match(/<details class="inplace\b/g)||[]).length,25);
+  // The research narrative must remain accessible when every disclosure is closed.
+  const inlineStudies=['inputs','time-bridge','expert-training','adaptation','training','gradient-routes',
+    'heatmap-reading','patch-budget','visual-evaluation','patch-errors','execution-progress','solver-check',
+    'difficulty','visible-progress','robospa-table','failure-stages','libero-analysis','placement',
+    'so101-versions','pilot','recovery-check','grasp-phases','scale','vision-controls','influence-paths',
+    'goal-similarity','velocity-comparison','discussion'];
+  let depth=0, bodyIds=[];
+  for (const el of doc.matchAll(/<\/?[a-zA-Z][^>]*>/g)) {
+    if (el[0]==='</details>') depth--;
+    if (el[0].startsWith('<details ')||el[0]==='<details>') depth++;
+    assert.ok(depth>=0, file+' extra disclosure closing tag');
+    const id=el[0].match(/\sid="([^"]+)"/)?.[1];
+    if (depth===0 && id && inlineStudies.includes(id)) bodyIds.push(id);
+  }
+  assert.equal(depth,0);
+  assert.deepEqual(bodyIds,inlineStudies,file+' main study order or visibility changed');
+  const resources=doc.slice(doc.indexOf('id="resources"'));
+  assert.deepEqual([...resources.matchAll(/<details class="inplace[^"]*" id="([^"]+)"/g)].map(m=>m[1]),
+    ['audit','compare-lawam','study-protocol']);
+  assert.equal((doc.match(/class="chapter-topics"/g)||[]).length,6);
+  assert.ok(doc.includes('single-report.css?v=longform-1217'));
+
   for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study','handover-observation','robot-logs','goal-profile',
     'architecture-svg','heatmap-replay','goal-similarity','attention','joint-attention','stream-attention',
     'prefix-check','pilot','control-cycle','task-mix','lawam','difficulty','sampling','study-protocol','experiment-matrix'])
@@ -121,6 +142,27 @@ for (const language of ['','zh/']) {
   for (const value of [data.model.chunk,data.model.flow_steps,forecast.horizon,forecast.reduction.estimate.toFixed(2)+'%'])
     assert.ok(rationale.includes(String(value)),file+' intro lacks '+value);
   const model=fragment('architecture','foresight');
+  assert.ok(model.includes('0.05 L<sub>dyn</sub> + 0.01 L<sub>z</sub>'));
+  const visual=fragment('visual-evaluation','frames');
+  for (const f of [data.step12000.z1.dense[0],forecast]) {
+    for (const m of ['causal_mse','current_mse'])
+      assert.ok(visual.includes(f[m].estimate.toFixed(5)),file+' feature loss mismatch');
+    assert.ok(visual.includes(f.reduction.estimate.toFixed(2)+'%'));
+  }
+  const solver=fragment('solver-check','command-protocol');
+  for (const p of data.step12000.z4.filter(r=>[5,10].includes(r.n)))
+    for (const m of ['vs_n50_rmse','vs_gt_mae'])
+      assert.ok(solver.includes(p[m].estimate.toFixed(5)),file+' integration mismatch');
+  const corrections=fragment('grasp-phases','scale');
+  for (const key of ['before_close','carry_transition','original']) {
+    const {mae_12000:a,mae_12200:b}=data.realRobot.correctionProbe[key];
+    assert.ok(corrections.includes((100*(1-b/a)).toFixed(2)+'%'),file+' '+key+' MAE mismatch');
+  }
+  const paths=fragment('influence-paths','readout-study');
+  for (const row of prefix.byPosition)
+    for (const part of [row.slice(0,8),row.slice(16)])
+      assert.ok(paths.includes(avg(part).toFixed(5)),file+' temporal sensitivity mismatch');
+
   assert.match(model,/id="dual-path"/);
   assert.match(fragment('architecture','initialization'),/id="architecture-svg"/);
   assert.match(fragment('initialization','architecture-math'),/class="r-lineage"/);
@@ -169,4 +211,4 @@ for (const [file,{doc,ids}] of byFile) {
   for (const [,labels] of doc.matchAll(/\s(?:for|aria-labelledby|aria-controls|aria-describedby)="([^"]+)"/g))
     for (const id of labels.split(/\s+/)) assert.ok(ids.has(id),file+' missing '+id);
 }
-console.log('Verified bilingual chapter order, model-first layout, legacy routes, controller and task comparisons, goal pool, interventions and RoboSPA means.');
+console.log('Verified visible bilingual chapters, appendix boundaries, forecast and intervention figures, legacy routes, controller and task comparisons, goal pool, interventions and RoboSPA means.');
