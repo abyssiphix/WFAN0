@@ -10,7 +10,7 @@
 
 ## 单页阅读顺序
 
-中英文各有一篇完整报告。开场使用 SO-101 常规五碗实拍，第一节直接展示 [WFAN0 模型框架](https://abyssiphix.github.io/WFAN0/zh/#architecture)。交互图下方可展开各组件的权重来源、训练方法与计算公式，也可一次展开全文细节。
+中英文各有一篇完整报告。开场用 SO-101 五碗实拍引出[为什么做 WFAN0](https://abyssiphix.github.io/WFAN0/zh/#motivation)，说明短时视觉预测如何支持长程操作。第一节展示 [WFAN0 模型框架](https://abyssiphix.github.io/WFAN0/zh/#architecture)。交互图下方可展开各组件的权重来源、训练方法与计算公式，也可一次展开全文细节。
 
 接着用[三时距热力图](https://abyssiphix.github.io/WFAN0/zh/#foresight)对照预期与实拍，结合[控制回放](https://abyssiphix.github.io/WFAN0/zh/#time-lab)解释 32 个动作目标、10 次积分与 16 条控制指令。任务结果先看 [RoboSPA 仿真](https://abyssiphix.github.io/WFAN0/zh/#results)，再看[真机中的目标衔接与起始状态变化](https://abyssiphix.github.io/WFAN0/zh/#comparison)。翘碗测试仅在真机部分报告差值，摆法示意图随计分规则展开。最后是[消融与机制分析](https://abyssiphix.github.io/WFAN0/zh/#forecast-study)和技术附录。
 

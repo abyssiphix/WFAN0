@@ -107,11 +107,19 @@ for (const language of ['','zh/']) {
     assert.ok(first>=0 && last>first, file+' expected '+from+' before '+to);
     return doc.slice(first,last);
   };
-  const intro=fragment('approach','architecture');
-  assert.match(intro,/class="model-jump" href="#architecture"/);
+  const intro=fragment('approach','motivation');
+  assert.match(intro,/class="motivation-jump" href="#motivation"/);
   assert.match(intro,/class="results-jump" href="#results"/);
   assert.match(intro,/data-robot-speed="1"/);
   assert.doesNotMatch(intro,/bowl-completion|tilted|翘起|倾斜|20 个百分点|20 percentage points|lead-test/i);
+  const rationale=fragment('motivation','architecture');
+  assert.ok(rationale.includes(language?'为什么做 WFAN0？':'Why WFAN0?'));
+  assert.match(rationale,/class="model-jump" href="#architecture"/);
+  assert.match(rationale,/href="#visual-evaluation"/);
+  assert.doesNotMatch(rationale,/<details\b|tilted|翘起|倾斜|lead-test/i);
+  const forecast=data.step12000.z1.dense.at(-1);
+  for (const value of [data.model.chunk,data.model.flow_steps,forecast.horizon,forecast.reduction.estimate.toFixed(2)+'%'])
+    assert.ok(rationale.includes(String(value)),file+' intro lacks '+value);
   const model=fragment('architecture','foresight');
   assert.match(model,/id="dual-path"/);
   assert.match(fragment('architecture','initialization'),/id="architecture-svg"/);

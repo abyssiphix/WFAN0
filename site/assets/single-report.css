@@ -21,8 +21,8 @@
 .reader .cover-copy .issue {letter-spacing:.05em}
 .reader .cover-actions#highlights {display:flex;align-items:center;gap:17px 28px;margin-top:26px;flex-wrap:wrap}
 .reader .cover-actions#highlights a {display:inline-flex;align-items:center;justify-content:space-between;gap:12px;font-size:.97rem;line-height:1.5;font-weight:560}
-.reader .cover-actions .model-jump {background:var(--accent);color:#12210f;border-radius:6px;padding:12px 20px}
-.reader .cover-actions .model-jump:hover {background:#e5ffa4}
+.reader .cover-actions .motivation-jump {background:var(--accent);color:#12210f;border-radius:6px;padding:12px 20px}
+.reader .cover-actions .motivation-jump:hover {background:#e5ffa4}
 .reader .cover-actions .results-jump {color:#e3ebdf;border-bottom:1px solid #70816e;padding-block:5px}
 .reader .cover-actions .results-jump:hover {color:var(--accent);border-color:var(--accent)}
 .reader .cover-actions a span {transition:transform .15s ease}
@@ -146,7 +146,7 @@
   .reader .model-opening:lang(en) h2 br {display:none}
   .reader .cover-actions#highlights {gap:14px}
   .reader .cover-actions#highlights a {font-size:.9rem;gap:7px}
-  .reader .cover-actions .model-jump {padding:11px 14px}
+  .reader .cover-actions .motivation-jump {padding:11px 14px}
   .reader .hero-subject {font-size:clamp(1.32rem,2.74vw,2rem)}
   .reader .cover:lang(en) .hero-subject {font-size:clamp(1.44rem,2.8vw,2rem)}
   .reader .cover-actions#highlights:lang(en) a {font-size:.83rem}
@@ -244,4 +244,75 @@
 }
 @media screen and (min-width:360px) and (max-width:760px) {
   .reader .model-opening:lang(zh) h2 br {display:none}
+}
+
+/* Unnumbered opening essay. The framework keeps its own direct link. */
+.reader .model-rationale {
+  padding-block:clamp(40px,4.25vw,70px);
+  border-block:1px solid #d6dfd1;
+  scroll-margin-block-start:var(--anchor-offset,88px);
+}
+.reader .rationale-layout {
+  display:grid;
+  grid-template-columns:minmax(240px, .84fr) minmax(0, 1.95fr);
+  grid-template-rows:auto 1fr;
+  grid-template-areas:"heading text" "jump text";
+  align-items:start;
+  gap:24px clamp(32px,5.1vw,78px);
+}
+.rationale-layout header {grid-area:heading}
+.reader .rationale-layout .issue {color:#3a642e}
+.reader .rationale-layout h2 {
+  margin:16px 0 0;
+  color:#142219;
+  font-weight:640;
+  font-size:clamp(1.72rem,2.7vw,2.48rem);
+  line-height:1.24;
+  letter-spacing:-.045em;
+  text-wrap:balance;
+}
+.rationale-copy {grid-area:text}
+.reader .rationale-copy p {
+  margin:0;
+  color:#2b4034;
+  font-size:clamp(1.04rem,1.23vw,1.15rem);
+  line-height:1.87;
+  text-wrap:pretty;
+}
+.reader .rationale-copy p+p {margin-top:18px}
+.reader .rationale-copy:lang(en) p {line-height:1.69}
+.reader .rationale-copy strong {color:#193d2b;font-weight:640}
+.reader .rationale-copy .rationale-evidence {
+  margin-top:23px;
+  border-top:1px solid #c4d1c2;
+  padding-top:15px;
+  color:#415948;
+  font-size:.93rem;
+  line-height:1.75;
+}
+.reader .rationale-copy a,.reader .rationale-layout .model-jump {
+  color:#275f3c;
+  text-decoration:underline;
+  text-decoration-color:#90ac91;
+  text-underline-offset:5px;
+}
+.reader .rationale-copy a {font-weight:640;white-space:nowrap}
+.reader .rationale-layout .model-jump {
+  grid-area:jump;display:inline-flex;gap:10px;justify-self:start;align-items:center;
+  font-size:.97rem;line-height:1.6;font-weight:540;
+}
+.reader .rationale-layout a:hover {color:#153d24;text-decoration-color:currentColor}
+@media(max-width:930px) {
+  .reader .rationale-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"heading" "text" "jump";gap:20px;max-width:750px}
+  .reader .rationale-layout h2 {margin-top:10px;font-size:clamp(1.86rem,5.55vw,2.34rem)}
+  .reader .rationale-copy p {font-size:1.02rem;line-height:1.8}
+  .reader .rationale-copy p+p {margin-top:15px}
+  .reader .rationale-copy .rationale-evidence {font-size:.89rem;line-height:1.7}
+  .reader .model-rationale {padding-block:34px}
+}
+@media print {
+  .reader .model-rationale {break-inside:avoid;padding-block:18px}
+  .reader .rationale-layout {display:block}
+  .reader .rationale-layout header {margin-bottom:16px}
+  .reader .rationale-layout .model-jump {display:none}
 }

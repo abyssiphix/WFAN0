@@ -21,7 +21,7 @@
 <script src="../assets/method-appendix.js?v=framework-1217" defer></script>
 <link rel="stylesheet" href="../assets/reader.css?v=framework-1217">
 <script defer src="../assets/reader.js?v=framework-1217"></script>
-<link rel="stylesheet" href="../assets/single-report.css?v=framework-1217">
+<link rel="stylesheet" href="../assets/single-report.css?v=motivation-1217">
 <script defer src="../assets/single-report.js?v=framework-1217"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">跳到正文</a>
@@ -33,7 +33,7 @@
     <div class="cover-copy">
       <div class="issue"><i></i> 视觉语言动作模型 &nbsp; / &nbsp; 技术报告</div>
       <h1 id="hero-title"><span class="hero-name">WFAN<em>0</em></span> <span class="hero-subject">从视觉预测到双臂操作</span></h1>
-      <p>五碗叠放的任务指令始终不变，每次放下碗，下一只碗的落点却跟着变。WFAN0 预测 <strong>0.4、0.8 和 1.6 秒</strong>后的视觉特征，结合眼前的画面规划双臂动作。</p>
+      <p>WFAN0 是面向长程操作的视觉语言动作模型。它结合任务指令与当前画面，预测 <strong>0.4、0.8 和 1.6 秒</strong>后的视觉特征，用这些预测规划双臂的下一段动作。</p>
     </div>
         <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
       <figcaption>
@@ -55,11 +55,27 @@
       <small class="film-note">常规五碗演示 · WFAN0 12k。顶视与腕部画面同步切换，保留 88.6 秒操作，略去片尾回位。</small>
     </figure>
     <div class="cover-actions" id="highlights">
-      <a class="model-jump" href="#architecture">查看模型框架 <span aria-hidden="true">↓</span></a>
+      <a class="motivation-jump" href="#motivation">设计思路与框架 <span aria-hidden="true">↓</span></a>
       <a class="results-jump" href="#results">长程任务结果 <span aria-hidden="true">↓</span></a>
     </div>
   </div>
 </section>
+
+<article id="motivation" class="paper model-rationale" aria-labelledby="motivation-title">
+  <div class="shell-stage rationale-layout">
+    <header>
+      <div class="issue">研究动机</div>
+      <h2 id="motivation-title">为什么做 WFAN0？</h2>
+    </header>
+    <div class="rationale-copy">
+      <p>在长程操作中，<strong>任务目标始终不变，每一步动作却都在改变下一步的条件。</strong>第一只碗可以直接放到盘面上。放第二只时，机械臂得根据第一只的落点，越过碗沿，再对准开口下降。我们设计 WFAN0，是为了让机器人能预判场景的变化，并据此规划双臂的下一段动作。</p>
+      <p>WFAN0 的核心设计是<strong>让动作专家用两种方式读取同一份视觉预测</strong>。世界模型预测三个未来时刻各区域的视觉特征。动作专家先按预定执行时间，为 32 步动作各提取一个目标向量。每次去噪时，它还会结合指令和近期关节状态，重新关注与当前动作有关的区域。</p>
+      <p>开场实拍记录了 88.6 秒的连续操作，WFAN0 每次最远只预测 1.6 秒。<strong>一轮规划中，10 次去噪共享一组预测。</strong>执行一段动作后，机器人用新画面更新计划。这样既省去了重复运行世界模型的计算，也能把碗的实际落点和新的堆叠高度纳入下一轮决策。</p>
+      <p class="rationale-evidence">在 8 条留出示范上，WFAN0 对 1.6 秒后全图特征的预测均方误差比沿用当前特征低 <a href="#visual-evaluation" aria-label="查看预测误差降低 28.47% 的实验与区间">28.47%</a>。</p>
+    </div>
+    <a class="model-jump" href="#architecture">查看模型框架 <span aria-hidden="true">↓</span></a>
+  </div>
+</article>
 
 <section class="dark chapter network-section one-chapter" id="architecture">
   <header id="dual-path" class="shell-stage model-opening">
@@ -68,7 +84,7 @@
       <h2>一份动态记忆，<br>两条读取路径</h2>
     </div>
     <div class="model-intro">
-      <p>当前视觉特征、三个时距的预测特征及其差分组成动态记忆。动作专家用它为每步生成目标，并在去噪时反复读取局部变化。</p>
+      <p>当前特征、预测特征及其差分组成动态记忆 D。绿色路径为每步提取目标，蓝色路径通过联合注意力读取这份记忆。</p>
       <a href="#temporal">语义、动态与历史的计算公式 <span aria-hidden="true">↓</span></a>
     </div>
   </header>

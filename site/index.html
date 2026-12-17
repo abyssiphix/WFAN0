@@ -21,7 +21,7 @@
 <script src="assets/method-appendix.js?v=framework-1217" defer></script>
 <link rel="stylesheet" href="assets/reader.css?v=framework-1217">
 <script defer src="assets/reader.js?v=framework-1217"></script>
-<link rel="stylesheet" href="assets/single-report.css?v=framework-1217">
+<link rel="stylesheet" href="assets/single-report.css?v=motivation-1217">
 <script defer src="assets/single-report.js?v=framework-1217"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -33,7 +33,7 @@
     <div class="cover-copy">
       <div class="issue"><i></i> VLA &nbsp; / &nbsp; Technical report</div>
       <h1 id="hero-title"><span class="hero-name">WFAN<em>0</em></span> <span class="hero-subject">Visual forecasts for dual-arm control</span></h1>
-      <p>The instruction stays the same, but each bowl changes where the next one should land. The WFAN0 vision-language-action model plans both arms’ movements using the current view and visual forecasts <strong>0.4, 0.8 and 1.6 seconds</strong> ahead.</p>
+      <p>WFAN0 is a vision-language-action model for long-horizon manipulation. It uses the instruction and current view to forecast visual features <strong>0.4, 0.8 and 1.6 seconds</strong> ahead, then plans the next movements of both arms.</p>
     </div>
         <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
       <figcaption>
@@ -55,11 +55,27 @@
       <small class="film-note">Standard five-bowl run · WFAN0 12k. Synchronized overhead and wrist views show 88.6 s of manipulation. The return to rest is trimmed.</small>
     </figure>
     <div class="cover-actions" id="highlights">
-      <a class="model-jump" href="#architecture">Explore the model <span aria-hidden="true">↓</span></a>
+      <a class="motivation-jump" href="#motivation">Why WFAN0? <span aria-hidden="true">↓</span></a>
       <a class="results-jump" href="#results">Task results <span aria-hidden="true">↓</span></a>
     </div>
   </div>
 </section>
+
+<article id="motivation" class="paper model-rationale" aria-labelledby="motivation-title">
+  <div class="shell-stage rationale-layout">
+    <header>
+      <div class="issue">Motivation</div>
+      <h2 id="motivation-title">Why WFAN0?</h2>
+    </header>
+    <div class="rationale-copy">
+      <p>In a long task, <strong>the goal stays the same while each move changes what the next one requires.</strong> The arm can lower the first bowl straight onto the plate. To place the second, the arm must account for where the first landed, clear its rim and lower the bowl into the opening. We built WFAN0 to anticipate these changes and use them to plan how both arms should move.</p>
+      <p>WFAN0 gives the action expert <strong>two ways to use the same visual forecasts</strong>. The world model predicts visual features at three future times, preserving where changes are likely to occur. The expert uses the planned time of each of the 32 actions to extract a goal vector for that step. During denoising, it revisits relevant regions at each iteration, guided by the instruction and recent joint states.</p>
+      <p>The opening video covers 88.6 seconds of manipulation, yet WFAN0 looks only 1.6 seconds ahead at a time. <strong>One pass through the world model supplies forecasts for all 10 denoising steps.</strong> After executing part of the plan, the robot updates it from a fresh view. This avoids repeated computation while letting each new plan account for the position and height of the stack.</p>
+      <p class="rationale-evidence">Across eight held-out demonstrations, WFAN0 predicted full-frame features 1.6 seconds ahead with <a href="#visual-evaluation" aria-label="Inspect the 28.47% error reduction and interval">28.47% less</a> mean squared error than a baseline that reused the current features.</p>
+    </div>
+    <a class="model-jump" href="#architecture">See the architecture <span aria-hidden="true">↓</span></a>
+  </div>
+</article>
 
 <section class="dark chapter network-section one-chapter" id="architecture">
   <header id="dual-path" class="shell-stage model-opening">
@@ -68,7 +84,7 @@
       <h2>One shared memory, <br>two ways to read it</h2>
     </div>
     <div class="model-intro">
-      <p>WFAN0 combines current visual features, forecasts at three horizons and their differences into a shared memory. The action expert draws a goal for each step and revisits local changes as it denoises the action sequence.</p>
+      <p>Current features, forecasts and their differences form memory D. The green path extracts a goal per step. The blue path reads D through joint attention.</p>
       <a href="#temporal">Equations for the three streams <span aria-hidden="true">↓</span></a>
     </div>
   </header>
