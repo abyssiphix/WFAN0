@@ -1,0 +1,114 @@
+// Dependency-free release checks. Browser controls and video playback need a browser test too.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../site/', import.meta.url));
+const load = file => fs.readFileSync(path.resolve(root, file), 'utf8');
+const script = (file, key) => {
+  const env = {window:{}};
+  vm.runInNewContext(load('assets/'+file), env, {filename:file,timeout:3000});
+  return JSON.parse(JSON.stringify(env.window[key]));
+};
+const close = (x,y,tol=1e-8) => assert.ok(Math.abs(x-y)<tol, x+' vs '+y);
+const avg = arr => arr.reduce((x,y)=>x+y,0) / arr.length;
+const data = script('report-data.js','WFAN_REPORT_DATA');
+assert.deepEqual(data, JSON.parse(load('results.json')));
+const joint = script('joint-attention-12k.js','WFAN_JOINT');
+const {goalPool:pool,prefix,training} = data.diagnostics1217;
+const intervention = joint.intervention;
+assert.equal(prefix.step, joint.step);
+assert.equal(prefix.pairs, intervention.checks.nPaired);
+assert.deepEqual(prefix.horizons, intervention.horizons);
+const both = intervention.routes.indexOf('both');
+assert.deepEqual(prefix.byPosition, intervention.byAction.map(a=>a[both]));
+for (const [i,values] of prefix.byPosition.entries()) {
+  assert.equal(values.length, 32);
+  close(avg(values), intervention.change[i][both]);
+}
+const [near,mid,far] = prefix.byPosition;
+assert.ok(far.every((x,i)=>x<near[i] && x<mid[i]));
+close(50*avg(far.slice(16))/avg(far),69.2855274,1e-6);
+close(25*avg(far.slice(0,8))/avg(far),12.0795082,1e-6);
+
+assert.equal(pool.step,12200);
+assert.equal(pool.demos,8);
+assert.equal(pool.windows*pool.drawsPerWindow,928);
+assert.equal(pool.cosine.length,32);
+for (const [i,row] of pool.cosine.entries()) {
+  assert.equal(row.length,32);
+  close(row[i],1);
+  row.forEach((value,j)=>{
+    assert.ok(value<=1 && value>-1);
+    close(value,pool.cosine[j][i]);
+  });
+}
+close(pool.cosine[0][31],0.9999970527);
+assert.equal(pool.gates.length,18);
+for (const [gate,amplitude,diff] of pool.gates) {
+  close(Math.abs(gate)*pool.meanNorm,amplitude,8e-6);
+  close(Math.abs(gate)*pool.firstLastL2,diff,1e-7);
+}
+const {native,constant_080,no_pool}=pool.variants;
+close(no_pool.shift/constant_080.shift,8.71,.005);
+for (const [key,row] of Object.entries(pool.variants)) {
+  close(row.mae-native.mae,row.deltaMAE);
+  assert.ok(row.demoBootstrap95[0]<=row.deltaMAE && row.deltaMAE<=row.demoBootstrap95[1]);
+  if (key!=='no_pool') assert.ok(Math.abs(row.deltaMAE)<.000005);
+}
+assert.equal(training.trainable+training.frozenLAM, training.countedOnce);
+assert.deepEqual(data.model.horizons.map(n=>n*1000-data.report_study.so101_pilot.wfan.frame_age_ms),[-245,155,955]);
+const families=data.report_study.robospa.rows;
+assert.equal(families.length,14);
+assert.equal(families[6].task.zh,'重复双臂抬锅');
+assert.equal(families[12].task.zh,'薯条面包分区');
+for (const [k,...expected] of [[-1,9.71,2.21],[6,8.15,-.23],[12,12.38,4.46]]) {
+  const kept=families.filter((_,i)=>i!==k);
+  expected.forEach((v,i)=>close(avg(kept.map(d=>d.wfan[i]-d.pi05[i])),v,.005));
+}
+const pages=['index','mechanism','evidence','denoising','experiments','technical-notes'];
+const byFile=new Map();
+for (const page of pages) {
+  let en;
+  for (const prefix of ['','zh/']) {
+    const file=prefix+page+'.html', doc=load(file);
+    const ids=[...doc.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+    const unique=new Set(ids);
+    assert.equal(unique.size,ids.length,'Duplicate id in '+file);
+    if (!en) en=unique;
+    else assert.deepEqual(unique,en,'Language mismatch in '+file);
+    byFile.set(file,{doc,ids:unique});
+    assert.equal((doc.match(/<h1\b/g)||[]).length,1);
+    if (page==='index') {
+      const cover=doc.slice(0,doc.indexOf('<section id="architecture"'));
+      assert.doesNotMatch(cover,/99%|87%|data-field=|attention-12k\.js|tabletop\//);
+      assert.match(doc,/id="bowl-completion"/);
+      assert.match(doc,/data-robot-speed="1"/);
+      for (const id of ['normal','erase_future','zero_d','no_explicit_diff'])
+        assert.ok(doc.includes(data.step12000.z2[id].action_mae.estimate.toFixed(5)));
+      assert.ok(doc.includes(data.step12000.z1.dense.at(-1).reduction.estimate.toFixed(2)+'%'));
+      assert.ok(doc.includes('69.3%'));
+      assert.ok(doc.includes(pool.cosine[0][31].toFixed(6)));
+    }
+    if (page==='mechanism') {
+      for (const row of Object.values(pool.variants)) {
+        assert.ok(doc.includes(row.shift.toFixed(7)));
+        assert.ok(doc.includes(row.mae.toFixed(7)));
+      }
+    }
+  }
+}
+for (const [file,{doc,ids}] of byFile) {
+  for (const [,link] of doc.matchAll(/\s(?:src|href|poster)="([^"]*)"/g)) {
+    const u=new URL(link,'https://local.invalid/'+file);
+    if (u.origin!=='https://local.invalid') continue;
+    const dest=decodeURIComponent(u.pathname.slice(1));
+    assert.ok(fs.existsSync(path.join(root,dest)),file+' → '+link);
+    if (u.hash) assert.ok(byFile.get(dest)?.ids.has(u.hash.slice(1)), file+' → '+link);
+  }
+  for (const [,labels] of doc.matchAll(/\s(?:for|aria-labelledby|aria-controls|aria-describedby)="([^"]+)"/g))
+    for (const id of labels.split(/\s+/)) assert.ok(ids.has(id),file+' missing '+id);
+}
+console.log('Verified both languages, all internal links, 12k interventions, 12,200 goal summaries and RoboSPA means.');

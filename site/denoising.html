@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0a">
+<title>Do winding denoising paths flag difficult actions? · WFAN0</title>
+<meta name="description" content="Track ten flow-matching updates from noise to an action chunk. This path lives in the model’s action space. End-effector motion needs a separate measurement.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=reading-1214"><link rel="stylesheet" href="assets/technical.css?v=reader-1217">
+<script src="assets/report-data.js?v=reader-1217" defer></script><script src="assets/app.js?v=reader-1217" defer></script><link rel="stylesheet" href="assets/step12000.css?v=z5-v2">
+<link rel="stylesheet" href="assets/field-report.css?v=reader-1217">
+<script src="assets/field-report.js?v=reader-1217" defer></script>
+<link rel="stylesheet" href="assets/reader.css?v=reader-1217">
+<script defer src="assets/reader.js?v=reader-1217"></script>
+</head><body class="field-report reader reader-denoising">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="Chapters"><a href="index.html">Report</a><a href="#difficulty">Bend</a><a href="#tail-check">P90 and P95</a><a href="#sampling">Sampling</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="denoising.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/denoising.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
+
+ <div class="dark reader-mast"><div class="shell-stage"><a class="r-link" href="index.html#resources">← All chapters</a>
+ <div class="issue">WFAN0 &nbsp; / &nbsp; Research note 03</div>
+ <h1>Do winding denoising paths flag difficult actions?</h1><p>Track ten flow-matching updates from noise to an action chunk. This path lives in the model’s action space. End-effector motion needs a separate measurement.</p></div></div>
+<section class="paper chapter note-chapter"><div id="difficulty" class="path-diagnostic">
+  <div class="shell-prose essay reveal">
+    <span class="issue study-tag">EXPLORATORY ANALYSIS / DENOISING PATHS</span>
+    <h2>Can the denoising path flag difficult predictions?</h2>
+    <p>Think of all 32 commands as one point in a high-dimensional action space. It takes ten updates to get from noise to a prediction. We measure bend as one minus the straight-line distance between endpoints divided by the total distance traveled.</p>
+  <details class="boundary"><summary>Why use independent noise samples?</summary>
+      <p>The path belongs to the solver, separate from the physical arm trajectory. Four noise draws score each window and another four independently estimate mean absolute action error against the demonstration.</p>
+  </details>
+  </div>
+  <figure id="tail-check" class="shell-stage probe reveal">
+    <div><span class="issue">FIG. 01 &nbsp; / &nbsp; H32 · N=10</span><h3>Which windows qualify?</h3>
+    <div class="switches" role="group" aria-label="Training bend cutoff"><button type="button" data-cut="p90" aria-pressed="true">P90</button><button type="button" data-cut="p95" aria-pressed="false">P95</button></div>
+    <output id="tail-readout"></output></div>
+    <div><div id="tail-plot"></div><figcaption>Each point is a complete validation window. Horizontal axis shows bend on a log scale. Vertical axis shows normalized action MAE. Highlighted windows meet the threshold fitted on 120 training windows.</figcaption></div>
+  </figure>
+  <div id="sampling" class="shell-prose essay reveal"><h3>Should training sample these windows more often?</h3><p>Across 116 full windows from eight demonstrations, the Spearman correlation with action MAE is <strong data-rho></strong>. Resampling whole demonstrations gives a 95% interval of <span data-rho-ci></span>. P95 concentrates errors in only two demonstrations. P90 covers a broader set.</p>
+    <p>Grouping windows by grasp, transport and release would reveal whether the upper tail mainly contains gripper transitions. Extra sampling could simply increase the weight of opening and closing. A persistent error gap within a phase would give curvature information beyond a phase label.</p>
+<p>This is a WFAN0 diagnostic. Establishing slower learning or a sampling benefit would require tracking these windows across checkpoints and testing uniform versus targeted sampling at equal budgets.</p></div>
+</div></section><div class="shell-stage deep-back"><div class="r-links"><a class="r-link" href="index.html#resources">All chapters <span aria-hidden="true">↗</span></a><a class="r-link" href="mechanism.html#control-cycle">See denoising and execution <span aria-hidden="true">↗</span></a></div></div></main><footer class="site-footer shell-stage"><a class="wordmark" href="index.html" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>Visual prediction for long-horizon manipulation</p><a href="technical-notes.html">Technical notes</a><a href="experiments.html">Experiment protocols</a></footer></body></html>

@@ -26,7 +26,7 @@
 
   // Shared navigation and reading progress; no localStorage permission is required.
   $$('[data-language]').forEach(link => { link.dataset.baseHref=link.getAttribute('href'); });
-  const languageLinks = () => $$('[data-language]').forEach(link=>link.setAttribute('href',link.dataset.baseHref+location.hash));
+  const languageLinks = () => $$('[data-language]').forEach(link=>link.setAttribute('href',link.dataset.baseHref+location.search+location.hash));
   languageLinks();window.addEventListener('hashchange',languageLinks);
   let progressFrame=0;
   const header=$('.site-header');
@@ -48,6 +48,8 @@
   let reveal;
   function showAnchor(event){
     const target=document.getElementById(location.hash.slice(1));
+    if (location.hash && !target) return;
+    if (target?.matches('details')) target.open=true;
     for(let parent=target?.parentElement;parent;parent=parent.parentElement){
       if(parent.matches('details'))parent.open=true;
     }
@@ -523,8 +525,9 @@
     if(points)points.innerHTML=chapters.map(c=>`<button type="button" data-replay-time="${c.time}" aria-controls="${video.id}"><span>${timeLabel(Math.round(c.time))}</span>${esc(c.label)}</button>`).join('');
     const marks=points?$$('button',points):[];
     const showTime=seconds=>{
-      const label=timeLabel(seconds)+' / '+timeLabel(id==='pot'? Math.ceil(+range.max) : +range.max)
-        +(sourceSpeed?' · '+recordingLabel(seconds):'');
+      const rate = id==='pot' ? 1 : video.playbackRate;
+      const label=timeLabel(seconds/rate)+' / '+timeLabel(id==='pot'? Math.ceil(+range.max) : +range.max/rate)
+        +(sourceSpeed && rate===1?' · '+recordingLabel(seconds):'');
       range.setAttribute('aria-valuetext',label);
       time.textContent=label;
     };
@@ -573,6 +576,10 @@
     video.addEventListener('click',()=>{if(!video.controls)flip();});
     video.addEventListener('play',pauseDemo);
     ['loadedmetadata','timeupdate','play','pause','seeked','ended'].forEach(event=>video.addEventListener(event,refresh));
+    video.addEventListener('ratechange',()=>{
+      marks.forEach((b,i)=>{b.querySelector('span').textContent=timeLabel(Math.round(chapters[i].time/video.playbackRate));});
+      refresh();
+    });
     if(!video.requestFullscreen && !video.webkitEnterFullscreen)expand.hidden=true;
     expand.addEventListener('click',async()=>{
       video.controls=true;
@@ -604,6 +611,11 @@
   const seekTake=take && clip && bindRecording(take,'take',clip.chapters,true,clip.source_speed);
   const seekHeat=heat && bindRecording(heat,'heat');
   if(seekTake && seekHeat){
+    // The two 25 fps edits preserve the same 886 consecutive 10 Hz frames.
+    const targetFrame = new URLSearchParams(location.search).get('frame');
+    if (targetFrame!==null && /^\d+$/.test(targetFrame) && +targetFrame<clip.encoding.frames) {
+      seekTake(+targetFrame/clip.fps);
+    }
     // Both edits use one frame clock, including the three wrist-camera inserts.
     const sync=(from,seek)=>{
       from.pause();

@@ -17,6 +17,7 @@
   const fmt = (n,k=4) => n.toFixed(k);
   const group = (key,init,change) => {
     const buttons=all('[data-'+key+']');
+    if (!buttons.length) return;
     const choose = v => {
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute('data-'+key)===String(v))));
       change(v);
@@ -102,28 +103,30 @@
   put('#stat-handover','−'+handoverDrop);
   put('[data-handover-gap]',handoverDrop);
   put('[data-inference-gap]',fmt(pilot.wfan.inference_ms-pilot.pi05.inference_ms,0));
-  const measures=[
-    ['handover_p50',t('跨轮首目标差 P50','Target change, P50'),4,''],
-    ['handover_p95',t('跨轮首目标差 P95','Target change, P95'),4,''],
-    ['inference_ms',t('模型推理 P50','Inference, P50'),0,' ms'],
-    ['frame_age_ms',t('取像至首次下发 P50','Frame to first command, P50'),0,' ms'],
-    ['request_interval_s',t('相邻请求间隔 P50','Request interval, P50'),3,' s']
-  ];
-  const pilotSeries=[['wfan','WFAN0'],['pi05','π₀.₅']];
-  const targetMax=Math.max(...pilotSeries.flatMap(([key])=>[pilot[key].handover_p50,pilot[key].handover_p95]));
-  const inferenceMax=Math.max(...pilotSeries.map(([key])=>pilot[key].inference_ms));
-  const pilotValue=([key,,k,unit],name)=>fmt(pilot[name][key],k)+unit;
-  $('#pilot-metrics').innerHTML=measures.map(row=>
-    `<tr><th scope="row">${row[1]}</th>${pilotSeries.map(([name])=>`<td>${pilotValue(row,name)}</td>`).join('')}</tr>`
-  ).join('');
-  $('#pilot-chart').innerHTML=measures.slice(0,3).map(row=>{
-    const [key,label]=row;
-    const max=key==='inference_ms'?inferenceMax:targetMax;
-    return `<div class="pilot-measure" data-metric="${key}"><div class="pilot-name">${label}</div>
-      ${pilotSeries.map(([name,title])=>`<div class="pilot-value ${name}"><span>${title}</span>
-        <i aria-hidden="true"><b style="width:${100*pilot[name][key]/max}%"></b></i>
-        <strong>${pilotValue(row,name)}</strong></div>`).join('')}</div>`;
-  }).join('');
+  if ($('#pilot-chart')) {
+    const measures=[
+      ['handover_p50',t('跨轮首目标差 P50','Target change, P50'),4,''],
+      ['handover_p95',t('跨轮首目标差 P95','Target change, P95'),4,''],
+      ['inference_ms',t('模型推理 P50','Inference, P50'),0,' ms'],
+      ['frame_age_ms',t('取像至首次下发 P50','Frame to first command, P50'),0,' ms'],
+      ['request_interval_s',t('相邻请求间隔 P50','Request interval, P50'),3,' s']
+    ];
+    const pilotSeries=[['wfan','WFAN0'],['pi05','π₀.₅']];
+    const targetMax=Math.max(...pilotSeries.flatMap(([key])=>[pilot[key].handover_p50,pilot[key].handover_p95]));
+    const inferenceMax=Math.max(...pilotSeries.map(([key])=>pilot[key].inference_ms));
+    const pilotValue=([key,,k,unit],name)=>fmt(pilot[name][key],k)+unit;
+    $('#pilot-metrics').innerHTML=measures.map(row=>
+      `<tr><th scope="row">${row[1]}</th>${pilotSeries.map(([name])=>`<td>${pilotValue(row,name)}</td>`).join('')}</tr>`
+    ).join('');
+    $('#pilot-chart').innerHTML=measures.slice(0,3).map(row=>{
+      const [key,label]=row;
+      const max=key==='inference_ms'?inferenceMax:targetMax;
+      return `<div class="pilot-measure" data-metric="${key}"><div class="pilot-name">${label}</div>
+        ${pilotSeries.map(([name,title])=>`<div class="pilot-value ${name}"><span>${title}</span>
+          <i aria-hidden="true"><b style="width:${100*pilot[name][key]/max}%"></b></i>
+          <strong>${pilotValue(row,name)}</strong></div>`).join('')}</div>`;
+    }).join('');
+  }
 
   const mse=study.libero_intervention.mse;
   const labels={
@@ -362,36 +365,38 @@
     cap.dataset.layer=mode;
     all('[data-plane]').forEach(el=>tile(el.querySelector('.tile'),coverScene,+el.dataset.plane,+mode));
   });
-  const actions=(key,labels)=>labels.map((v,i)=>`<button type="button" data-${key}="${i}">${v}</button>`).join('');
-  $('#scene-jumps').innerHTML=actions('scene',frames.map(f=>f.label[t('zh','en')]));
-  $('#time-jumps').innerHTML=actions('delay',horizons.map(h=>'+'+h.toFixed(1)+' s'));
-  let scene=coverScene,delay=2;
-  const drawReview=()=>{
-    tile($('#predicted-tile'),scene,delay,1);
-    tile($('#observed-tile'),scene,delay,2);
-    const {time,source_time}=frames[scene];
-    $('#scene-replay').dataset.replayTime=time;
-    put('#frame-time',`${t('播放','Edit')} ${time.toFixed(1)} s · ${t('原片','Source')} ${source_time.toFixed(1)} → ${(source_time+horizons[delay]).toFixed(1)} s`);
-    put('#frame-copy',[
-      t('左臂靠近第一只碗。比较左腕附近的亮区与右侧静止的碗。','The left arm approaches the first bowl. Compare the wrist region with the stationary bowls on the right.'),
-      t('第一只碗移向盘子。拖动分界线，比较两侧亮区在左臂和盘沿附近的范围。','The first bowl moves over the plate. Drag the divider to compare the bright areas near the left arm and the rim of the plate.'),
-      t('右臂从下方提起第三只碗。注意夹爪后面露出的桌面，以及碗与中央堆叠区域之间的变化。','The right arm lifts the third bowl. Look at the newly exposed table and the space between the bowl and the stack.')
-    ][scene]);
-  };
-  group('scene',scene,v=>{scene=+v;drawReview();});
-  const chooseDelay=group('delay',delay,v=>{delay=+v;drawReview();});
-  all('[data-plane]').forEach(a=>a.addEventListener('click',()=>chooseDelay(a.dataset.plane)));
-  const wipe=$('#wipe-range');
-  function slide(){
-    $('#wipe').style.setProperty('--cut',wipe.value+'%');
-    wipe.setAttribute('aria-valuetext',t('预测 ','Forecast ')+wipe.value+'% · '+t('实测 ','Observed ')+(100-+wipe.value)+'%');
+  if ($('#scene-jumps')) {
+    const actions=(key,labels)=>labels.map((v,i)=>`<button type="button" data-${key}="${i}">${v}</button>`).join('');
+    $('#scene-jumps').innerHTML=actions('scene',frames.map(f=>f.label[t('zh','en')]));
+    $('#time-jumps').innerHTML=actions('delay',horizons.map(h=>'+'+h.toFixed(1)+' s'));
+    let scene=coverScene,delay=2;
+    const drawReview=()=>{
+      tile($('#predicted-tile'),scene,delay,1);
+      tile($('#observed-tile'),scene,delay,2);
+      const {time,source_time}=frames[scene];
+      $('#scene-replay').href='index.html?frame='+Math.round(time*z.visualization.heatmap.fps)+'#five-bowls';
+      put('#frame-time',`${t('播放','Edit')} ${time.toFixed(1)} s · ${t('原片','Source')} ${source_time.toFixed(1)} → ${(source_time+horizons[delay]).toFixed(1)} s`);
+      put('#frame-copy',[
+        t('左臂靠近第一只碗。比较左腕附近的亮区与右侧静止的碗。','The left arm approaches the first bowl. Compare the wrist region with the stationary bowls on the right.'),
+        t('第一只碗移向盘子。拖动分界线，比较两侧亮区在左臂和盘沿附近的范围。','The first bowl moves over the plate. Drag the divider to compare the bright areas near the left arm and the rim of the plate.'),
+        t('右臂从下方提起第三只碗。注意夹爪后面露出的桌面，以及碗与中央堆叠区域之间的变化。','The right arm lifts the third bowl. Look at the newly exposed table and the space between the bowl and the stack.')
+      ][scene]);
+    };
+    group('scene',scene,v=>{scene=+v;drawReview();});
+    const chooseDelay=group('delay',delay,v=>{delay=+v;drawReview();});
+    all('[data-plane]').forEach(a=>a.addEventListener('click',()=>chooseDelay(a.dataset.plane)));
+    const wipe=$('#wipe-range');
+    function slide(){
+      $('#wipe').style.setProperty('--cut',wipe.value+'%');
+      wipe.setAttribute('aria-valuetext',t('预测 ','Forecast ')+wipe.value+'% · '+t('实测 ','Observed ')+(100-+wipe.value)+'%');
+    }
+    wipe.addEventListener('input',slide);slide();
   }
-  wipe.addEventListener('input',slide);slide();
 
   // Swap only the two measured conditions. All scores use the same LIBERO windows.
   const test=$('#endpoint-test');
   const endpointLabel=t('基准','Reference');
-  const initialCaption=$('#test-caption').textContent;
+  const initialCaption=$('#test-caption')?.textContent;
   const reduction=fmt(100*(mse.endpoint-mse.full)/mse.endpoint,1);
   put('[data-mse-endpoint]',fmt(mse.endpoint));
   group('condition-choice','endpoint',key=>{
@@ -407,11 +412,14 @@
     ):initialCaption);
   });
   group('budget','mixed',mode=>{
-    const sizes=model.grids.map(n=>mode==='mixed'?n:grid), counts=sizes.map(n=>n*n);
+    const fine={mixed:2,near:0,middle:1}[mode];
+    const sizes=model.grids.map((_,i)=>mode==='full'||i===fine?grid:Math.min(...model.grids));
+    const counts=sizes.map(n=>n*n);
     $('#budget-grids').innerHTML=sizes.map((n,i)=>`<div><div class="cell-box"><i style="--grid-size:${100/n}%;width:${n/grid*100}%"></i></div><span>+${horizons[i]} s</span><b>${n} × ${n}</b></div>`).join('');
     put('#budget-result',counts.join(' + ')+' = '+counts.reduce((a,b)=>a+b)+' tokens');
   });
 
+  if (!$('#tail-plot')) return;
   // Use screen-space coordinates to keep the bend plot legible on phones.
   const draw=(el,label,content)=>{
     const width=Math.max(225,el.clientWidth),height=width<550?245:300;
