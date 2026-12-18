@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="../assets/reader.css?v=framework-1217">
 <script defer src="../assets/reader.js?v=framework-1217"></script>
 <link rel="stylesheet" href="../assets/single-report.css?v=longform-1217">
-<script defer src="../assets/single-report.js?v=longform-1217"></script>
+<script defer src="../assets/single-report.js?v=equations-1218"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="报告章节"><a href="#architecture">框架</a><a href="#foresight">预测</a><a href="#time-lab">控制</a><a href="#results">仿真</a><a href="#comparison">真机</a><a href="#forecast-study">消融</a><a href="#resources">附录</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
@@ -307,7 +307,7 @@
 <article class="shell-prose narrative" id="time-bridge">
   <div class="study-kicker">01.2　视觉预测</div>
   <h3>三个未来时刻，共用一个观测起点</h3>
-  <p>先看预测分支的输入。视觉语言骨干使用 224 × 224 的多视角图像，冻结的 DINOv3 ViT-B/16 单独处理 256 × 256 的顶视图。后者把画面切成 16 × 16 个图像块，每块产生一个 768 维向量。保留全部 256 个向量，就得到当前视觉特征 C。这样，模型可以分别描述碗口、夹爪和桌面所在的区域。</p>
+  <p>先看预测分支的输入。视觉语言骨干使用 224 × 224 的多视角图像，冻结的 <a href="https://arxiv.org/abs/2508.10104">DINOv3</a> ViT-B/16 单独处理 256 × 256 的顶视图。后者把画面切成 16 × 16 个图像块，每块产生一个 768 维向量。保留全部 256 个向量，就得到当前视觉特征 C。这样，模型可以分别描述碗口、夹爪和桌面所在的区域。</p>
   <p>对每个时距 τ，时间桥（Bridge）根据 S 和 τ 预测一个 32 维潜动作 z<sub>τ</sub>。它描述从当前观测到未来观测之间的潜在变化。冻结的潜动作模型（LAM）解码器再把它与 C 结合，输出与 C 同形状的未来特征 P<sub>τ</sub>。机械臂实际接收的关节目标由后面的动作专家生成。</p>
   <p>三个时距都从同一个 C 出发。以名义上每步 50 毫秒计算，0.4、0.8 和 1.6 秒落在动作块的第 8、16 和 32 步，覆盖四分之一、二分之一和整个动作窗口。计算最远一帧时可以直接使用当前特征，近端预测的偏差不会经由逐帧解码累积到远端。三个时距共享当前观测和模型参数，因此仍可能一起判断失误。</p>
   <p>这里的世界模型预测的是<strong>给定当前任务和观测时，接下来可能出现的视觉状态</strong>。同一次规划中，即使换一份动作初始噪声，预测分支看到的条件也保持相同。若要比较“现在松爪”和“再平移一点才松爪”分别会怎样，还需要把两个候选动作作为不同输入来检验。当前框架没有执行这类分支推演。</p>
@@ -322,7 +322,7 @@
 <article class="shell-prose narrative" id="expert-training">
   <div class="study-kicker">01.4　模型初始化</div>
   <h3>从已有的视觉表征学会控制</h3>
-  <p>WFAN0 的模型实现名为 WFANVLA。初始化时，我们从 π₀.₅ 迁入视觉语言骨干，时间桥与 18 层动作专家从随机参数开始训练。这一选择把两个问题分开了。骨干已经能为图像和指令提供表征，新模块仍要从示范中学习，哪些视觉变化与抓放有关，以及如何把它们转成连续的关节目标。</p>
+  <p>WFAN0 的模型实现名为 WFANVLA。初始化时，我们从 <a href="https://arxiv.org/abs/2504.16054">π₀.₅</a> 迁入视觉语言骨干，时间桥与 18 层动作专家从随机参数开始训练。这一选择把两个问题分开了。骨干已经能为图像和指令提供表征，新模块仍要从示范中学习，哪些视觉变化与抓放有关，以及如何把它们转成连续的关节目标。</p>
   <p>在一项独立的 LIBERO 实验中，我们将视觉语言骨干与 LAM 全程冻结，训练新桥和动作专家 25,000 步。每轮生成并执行完整的 32 步动作。四个套件各测 100 局，空间、物体、目标和长程任务分别完成 84、87、90 和 72 局，合计 <strong>333/400（83.25%）</strong>。这说明固定已有表征时，新控制模块也能从示范中学会完成任务。后文的<a href="#libero-analysis">四套件 2,000 局评测</a>采用另一份权重与执行周期，两次实验的差距包含多项变化。</p>
 </article>
 <article class="shell-prose narrative" id="adaptation">
@@ -359,7 +359,7 @@
   <div class="fold-body paper">
 <div class="shell-prose architecture-footnote"><details class="boundary"><summary>注意力方向与冻结参数</summary><div class="attention-explainer"><table class="attention-matrix"><caption>行读取列；有效性掩码另行生效</caption><thead><tr><th>↓ / →</th><th>S</th><th>D</th><th>H</th><th>A</th></tr></thead><tbody><tr><th>S</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>D</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>H</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>A</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td></tr></tbody></table><p>冻结解码器权重不等于阻断梯度：世界损失仍可穿过解码器训练 Bridge；预测特征在进入 D 读取器时 detach，动作损失不沿此路径回传。S 语义路径是否更新 VLM 由训练阶段决定。</p></div></details></div>
 <div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="positioning"><h2>技术基础与待验证贡献</h2><p>WFAN0 研究如何将多个未来时刻的视觉变化用于动作生成。已检查的中期训练、RoboSPA 与随附 LIBERO 配置均选择 <code>WFANVLATemporal</code>，启用目标调制，并按动作结束时刻进行查询。这能支持实现层面的描述，但每份历史评测与准确配置之间的绑定仍未完全补齐。</p><div class="technical-table-wrap"><table><thead><tr><th scope="col">技术基础</th><th scope="col">在 WFAN0 中的作用</th><th scope="col">贡献边界</th></tr></thead><tbody><tr><th scope="row"><a href="https://arxiv.org/abs/2504.16054">π<sub>0.5</sub></a></th><td>初始化 VLM；动作专家从头初始化。</td><td>继承预训练语义知识。</td></tr><tr><th scope="row"><a href="https://arxiv.org/html/2606.15768v2">LaWAM</a></th><td>预训练潜动作模型与前向解码器。</td><td><a href="#lawam">附录 B · 预测、读取与训练的设计对照</a></td></tr><tr><th scope="row"><a href="https://arxiv.org/abs/2508.10104">DINOv3</a></th><td>为预测路径提供冻结的视觉特征空间。</td><td>视觉表示来自已有基础模型。</td></tr><tr><th scope="row"><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a></th><td>相关研究背景：潜空间预测与机器人规划。</td><td>WFAN0 通过学习到的策略，在预测条件下生成动作块；当前实现没有在测试时搜索候选动作计划。</td></tr></tbody></table></div><p>这些参考工作用于说明研究背景，不能自动证明创新性，也不构成公平基准对比。主要研究问题是：在训练与评测条件匹配时，多时间尺度、按动作时间读取的条件信息，能否改善闭环控制。</p></section><section id="temporal">
+<section id="temporal">
 <h2>双路径未来信息注入机制</h2>
 <p>区分两个时间变量就能看懂<a href="#dual-path">架构图中的两条路径</a>。动作时刻 t<sub>i</sub> 给出序列中第 i 步的预定时间，流匹配时间 u 描述整段动作的去噪进度。前者参与目标查询，后者随积分更新。两条路径共享同一份 384 个 token 的动态记忆 D。</p>
 <h3>01　未来目标池与逐层门控</h3>
