@@ -62,7 +62,6 @@
 .reader #forecast-study .mechanism-bridge {margin:37px 0 0;padding-top:30px;border-top:1px solid var(--rule);max-width:none}
 .reader #forecast-study .mechanism-bridge p {max-width:920px}
 .reader #forecast-study .prefix-panel {margin-top:22px}
-.reader #causal-study .priority-row {margin:0 0 24px}
 .reader .one-chapter #goal-profile .goal-study {margin-block:0;padding-block:5px;border-top:0}
 .reader #forecast-study .inplace>summary {grid-template-columns:minmax(126px,15%) minmax(0,1fr) 30px}
 .reader .one-chapter .r-head h2 {text-wrap:balance}
@@ -107,39 +106,29 @@
 .reader .one-chapter .gate-panel {margin-block:25px 35px}
 .reader .one-chapter .mix {margin-top:12px}
 
-.reader .in-report .layout-examples {grid-template-columns:repeat(2,1fr)}
-.reader .in-report .layout-examples span {color:var(--blue-700)}
-.reader .inplace .notes-article .layout-examples figcaption {font-size:.9rem}
 .reader .inplace .essay a {text-decoration-thickness:1px}
 .reader .inplace .technical-caption {line-height:1.8}
 .reader .one-chapter .inplace .chapter-intro h2 {font-size:clamp(1.65rem,2.5vw,2.5rem)}
-.reader .one-chapter #difficulty {margin:0;padding:0;border:0}
-.reader .one-chapter #difficulty .shell-prose {margin-block:30px}
 .reader .one-chapter .appendix-start {margin-bottom:0}
 .reader .one-chapter .appendix-start .r-details:last-child {border-bottom:0}
 .reader .download-zone {display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:32px}
 .reader .download-zone a {color:var(--blue-700);border-bottom:1px solid var(--navy-550);font-size:1rem}
 .reader .field-report .boundary {max-width:100%}
 .reader .one-chapter #lawam {padding-block:20px 10px}
-.reader .one-chapter #experiment-matrix {padding:24px 0 12px}
 .reader #lawam .track-graphic svg {display:block;width:100%}
 .reader .site-footer {flex-wrap:wrap}
 
 /* An inset can have the opposite background from the surrounding chapter. */
-.reader .one-chapter .protocol-label {color:var(--navy-700)}
-.reader :is(#correction-study,#robot-logs) .essay p,.reader #ablation-matrix .chapter-intro p {color:var(--body-copy)}
+
+.reader :is(#correction-study,#robot-logs) .essay p {color:var(--body-copy)}
 .reader :is(#correction-study,#robot-logs) .essay strong,.reader #correction-study .boundary summary,
-.reader :is(#correction-study,#robot-logs) .study-tag,.reader #ablation-matrix .chapter-intro .eyebrow {color:var(--blue-300)}
+.reader :is(#correction-study,#robot-logs) .study-tag {color:var(--blue-300)}
 .reader #correction-study .boundary {border-color:var(--navy-750)}
-.reader #correction-study .essay .recovery-note,.reader #ablation-matrix .ablation-panel .eyebrow {color:var(--navy-400)}
-.reader #ablation-matrix .status-badge.verified {color:var(--cyan-300)}
-.reader #ablation-matrix .status-badge.running {color:var(--amber)}
-.reader #ablation-matrix .status-badge.planned {color:var(--navy-350)}
+.reader #correction-study .essay .recovery-note {color:var(--navy-400)}
 .reader #memory .foresight-readout {padding:22px;background:var(--paper-card);color:var(--paper-title);border:1px solid var(--paper-line);box-shadow:var(--paper-shadow);border-radius:8px;margin-block:12px}
 .reader #memory .foresight-readout p,.reader #memory .foresight-readout small {color:var(--body-copy)}
 .reader #memory :is(#feature-grid-shape,#feature-readout-title) {color:var(--paper-strong)}
 .reader #memory .allocation {background-color:var(--navy-925)}
-.reader .one-chapter .paper-inset .fold-body .diagnostic-card p {color:var(--body-copy)}
 .reader #per-family .study-board .issue {color:var(--navy-750)}
 
 @media(max-width:1000px){
@@ -406,17 +395,7 @@
 .reader #foresight #allocation .budget-copy p {color:var(--navy-350)}
 .reader #foresight #allocation strong {color:var(--navy-200)}
 .reader #foresight #forecast-accuracy {margin-block:30px 36px}
-.reader #time-lab #difficulty {margin-top:0}
-.reader #time-lab #difficulty .narrative {margin-top:0}
-.reader #time-lab #bend-note {margin-top:28px}
-.reader #time-lab #difficulty .shell-prose:last-child {margin-bottom:0}
-.reader #time-lab #bend-note .fold-body {padding-bottom:var(--text-gap)}
 .reader #results #per-family {margin-top:32px}
-.reader .ablation-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:540px) {
-  .reader .ablation-tabs {grid-template-columns:1fr}
-  .reader .ablation-tabs button {border-right:0;padding:12px}
-}
 .reader #results .open-study.paper-inset+.open-study.paper-inset {border-top:1px solid var(--navy-250)}
 .reader #results .open-study:last-child .fold-body {padding-bottom:var(--text-gap)}
 .reader #results #scope {width:auto;max-width:875px;margin:24px 0 30px}

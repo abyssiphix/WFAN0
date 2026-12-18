@@ -2,32 +2,6 @@
 (() => {
   'use strict';
   const t=document.documentElement.lang.startsWith('zh') ? (zh,en)=>zh : (zh,en)=>en;
-  const patchIndex=document.getElementById('patch-index');
-  if(patchIndex){
-    const grid=document.querySelector('.patch-grid');
-    const position=document.getElementById('patch-position');
-    const label=document.getElementById('patch-row-label');
-    const side=Math.sqrt(Number(patchIndex.max));
-    function readPatch(){
-      const n=patchIndex.valueAsNumber;
-      const row=Math.floor((n-1)/side), col=(n-1)%side;
-      grid.style.setProperty('--row',row);
-      grid.style.setProperty('--col',col);
-      position.textContent=t(`第 ${row+1} 行，第 ${col+1} 列`,`Row ${row+1}, column ${col+1}`);
-      label.textContent=t(`第 ${n} 个向量`,`Vector ${n}`);
-      patchIndex.setAttribute('aria-valuetext',position.textContent+' · '+label.textContent);
-    }
-    grid.addEventListener('click',event=>{
-      const rect=grid.getBoundingClientRect();
-      const cell=ratio=>Math.max(0,Math.min(side-1,Math.floor(ratio*side)));
-      const row=cell((event.clientY-rect.top)/rect.height);
-      const col=cell((event.clientX-rect.left)/rect.width);
-      patchIndex.value=row*side+col+1;
-      readPatch();
-    });
-    patchIndex.addEventListener('input',readPatch);
-    readPatch();
-  }
   const root=document.getElementById('lawam');
   if(!root) return;
   const all=s=>[...root.querySelectorAll(s)];
@@ -44,7 +18,7 @@
     [[t('第二阶段继续训练前向解码器','Stage 2 updates the forward decoder'),
       t('后验编码器提供教师信号。未来特征损失可以更新解码器，动作损失在预测特征处停止回传。','The posterior encoder supplies targets. Future-feature supervision can update the decoder. Action gradients stop at the forecast.')],
      [t('固定解码器，学习时间条件映射','A fixed decoder and a learned time mapping'),
-      t('在 12k 配方中，预测损失穿过冻结的解码器训练 Bridge。可以在固定解码映射下研究不同时间条件。动作损失同样在预测特征处截断。','In our 12k recipe, forecast gradients flow through a frozen decoder to train the Bridge. This keeps the decoder mapping fixed across horizons. The forecast also stops action gradients.')]]
+      t('在 WFAN0 中，预测损失穿过冻结的解码器训练时间桥。可以在固定解码映射下研究不同时间条件。动作损失同样在预测特征处截断。','In WFAN0, forecast gradients flow through a frozen decoder to train the Bridge. This keeps the decoder mapping fixed across horizons. The forecast also stops action gradients.')]]
   ];
   const diagram=(i,k)=>{
     const stroke=i?'var(--accent)':'var(--baseline)';

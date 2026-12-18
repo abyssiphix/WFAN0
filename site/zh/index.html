@@ -3,29 +3,42 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081121">
 <title>WFAN0 技术报告 · 从视觉预测到双臂操作</title>
 <meta name="description" content="WFAN0 如何把三时距视觉预测用于双臂控制？查看交互式模型框架、五碗实拍、滚动控制过程、RoboSPA 长程任务与消融分析。">
-<link rel="icon" href="../assets/favicon.svg?v=midnight-1218" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=midnight-1218"><link rel="stylesheet" href="../assets/technical.css?v=midnight-1218">
-<script src="../assets/report-data.js?v=framework-1217" defer></script><script src="../assets/app.js?v=midnight-1218" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=midnight-1218">
-<link rel="stylesheet" href="../assets/field-report.css?v=midnight-1218">
-<script src="../assets/field-report.js?v=midnight-1218" defer></script>
-<link rel="stylesheet" href="../assets/attention.css?v=midnight-1218">
+<link rel="icon" href="../assets/favicon.svg?v=focus-1218" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=focus-1218"><link rel="stylesheet" href="../assets/technical.css?v=focus-1218">
+<script src="../assets/report-data.js?v=framework-1217" defer></script><script src="../assets/app.js?v=focus-1218" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=focus-1218">
+<link rel="stylesheet" href="../assets/field-report.css?v=focus-1218">
+<script src="../assets/field-report.js?v=focus-1218" defer></script>
+<link rel="stylesheet" href="../assets/attention.css?v=focus-1218">
 <script defer src="../assets/attention-12k.js?v=attention-1215"></script>
-<script defer src="../assets/attention.js?v=midnight-1218"></script>
-<link rel="stylesheet" href="../assets/joint-attention.css?v=midnight-1218">
+<script defer src="../assets/attention.js?v=focus-1218"></script>
+<link rel="stylesheet" href="../assets/joint-attention.css?v=focus-1218">
 <script defer src="../assets/joint-attention-12k.js?v=joint-1215"></script>
-<script defer src="../assets/joint-attention.js?v=midnight-1218"></script>
-<link rel="stylesheet" href="../assets/dual-path.css?v=midnight-1218">
-<link rel="stylesheet" href="../assets/stream-attention.css?v=midnight-1218">
+<script defer src="../assets/joint-attention.js?v=focus-1218"></script>
+<link rel="stylesheet" href="../assets/dual-path.css?v=focus-1218">
+<link rel="stylesheet" href="../assets/stream-attention.css?v=focus-1218">
 <script defer src="../assets/streams-12200.js?v=sdh-1217"></script>
 <script defer src="../assets/stream-attention.js?v=sdh-1217"></script>
-<link rel="stylesheet" href="../assets/method-appendix.css?v=midnight-1218">
-<script src="../assets/method-appendix.js?v=midnight-1218" defer></script>
-<link rel="stylesheet" href="../assets/reader.css?v=midnight-1218">
-<script defer src="../assets/reader.js?v=midnight-1218"></script>
-<link rel="stylesheet" href="../assets/single-report.css?v=midnight-1218">
-<script defer src="../assets/single-report.js?v=control-1218"></script>
+<link rel="stylesheet" href="../assets/method-appendix.css?v=focus-1218">
+<script src="../assets/method-appendix.js?v=focus-1218" defer></script>
+<link rel="stylesheet" href="../assets/reader.css?v=focus-1218">
+<script defer src="../assets/reader.js?v=focus-1218"></script>
+<link rel="stylesheet" href="../assets/single-report.css?v=focus-1218">
+<script defer src="../assets/single-report.js?v=focus-1218"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header"><div class="header-inner"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><nav aria-label="报告章节"><a href="#architecture">框架</a><a href="#foresight">预测</a><a href="#time-lab">控制</a><a href="#results">仿真</a><a href="#comparison">真机</a><a href="#forecast-study">消融</a><a href="#resources">附录</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
+<header class="site-header"><div class="header-inner">
+<a class="site-brand" href="#approach" aria-label="OmniDimension 维泛智能，回到报告开头">
+  <svg viewBox="36 247 558 146" width="558" height="146" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="brand-ink" filterUnits="userSpaceOnUse" x="36" y="247" width="558" height="146" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .75 .75 0 0 -.45" result="lettering"/>
+        <feFlood flood-color="currentColor"/>
+        <feComposite in2="lettering" operator="in"/>
+      </filter>
+    </defs>
+    <image href="../assets/omnidimension.jpg" width="640" height="640" filter="url(#brand-ink)"/>
+  </svg>
+</a>
+<nav aria-label="报告章节"><a href="#architecture">框架</a><a href="#foresight">预测</a><a href="#time-lab">控制</a><a href="#results">仿真</a><a href="#comparison">真机</a><a href="#forecast-study">消融</a><a href="#resources">附录</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
 
 
 <section id="approach" class="cover dark" aria-labelledby="hero-title">
@@ -38,7 +51,7 @@
         <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
       <figcaption>
         <strong id="take-title">双臂五碗叠放</strong>
-        <span>SO-101 &nbsp; / &nbsp; 12k 真机实拍</span>
+        <span>SO-101 &nbsp; / &nbsp; 真机实拍</span>
       </figcaption>
       <video id="foresight-video" width="768" height="432" src="../assets/media/so101-five-bowls.mp4?v=064115" poster="../assets/media/so101-five-bowls.jpg?v=064115" controls muted loop playsinline preload="metadata" aria-label="双臂将五只碗叠到中央盘子上，顶视与腕部视角" aria-describedby="take-note">
         <a href="../assets/media/so101-five-bowls.mp4?v=064115">打开五碗实拍</a>
@@ -52,7 +65,7 @@
       <div class="take-points" id="take-points" role="group" aria-label="跳转到操作片段"></div>
       <div class="film-speed"><div role="group" aria-label="按实机时间播放"><button type="button" data-robot-speed="1" aria-pressed="false">1× 原速</button><button type="button" data-robot-speed="2.5" aria-pressed="true">2.5×</button></div>
       <p id="take-note"><span data-speed-copy>2.5 倍速 · 35.44 秒</span><a class="synced-link" id="to-heat" href="#heatmap-replay">看同步热力图 ↓</a></p></div>
-      <small class="film-note">常规五碗演示 · WFAN0 12k。顶视与腕部画面同步切换，保留 88.6 秒操作，略去片尾回位。</small>
+      <small class="film-note">常规五碗演示 · WFAN0。顶视与腕部画面同步切换，保留 88.6 秒操作，略去片尾回位。</small>
     </figure>
     <div class="cover-actions" id="highlights">
       <a class="motivation-jump" href="#motivation">设计思路与框架 <span aria-hidden="true">↓</span></a>
@@ -329,7 +342,7 @@
   <div class="study-kicker">01.5　跨本体训练</div>
   <h3>跨本体训练中的时间维和控制维</h3>
   <p>统一动作接口需要区分时间轴和控制维度轴。一个动作块包含 32 个时间位置，每个位置最多容纳 32 个控制分量。不同本体通过各自的关节映射、归一化参数和有效维度掩码使用同一张量。损失只统计实际存在的控制分量和有效时间位置，避免把填充值当成控制目标。</p>
-  <p>中训练覆盖 9 种机器人本体。我们固定视觉语言骨干和潜动作模型，训练时间桥、读取模块与动作专家，使用第 22,500 步检查点作为后续适配的起点。适配时，先确定目标本体的动作与状态接口，再用对应的示范更新策略。共享张量形状方便复用模型参数，关节含义和控制尺度仍由各本体的接口定义。</p>
+  <p>中训练覆盖 9 种机器人本体。我们固定视觉语言骨干和潜动作模型，训练时间桥、读取模块与动作专家，再以中训练得到的权重为起点适配目标本体。适配时，先确定目标本体的动作与状态接口，再用对应的示范更新策略。共享张量形状方便复用模型参数，关节含义和控制尺度仍由各本体的接口定义。</p>
 </article>
   </div>
 </div>
@@ -413,7 +426,7 @@
   <button type="button" id="heat-expand" aria-controls="heat-video">全屏</button>
 </div>
 <div class="heat-links"><span>上排预测 · 下排实测 · 从左到右依次为 +0.4、+0.8、+1.6 秒</span><a class="synced-link" id="to-take" href="#five-bowls">回看同一时刻的实拍 ↑</a></div>
-<p id="heat-note">热力图由 12k 权重离线重算，与开场视频同步，始终保留顶视机位。各图共用同一色阶，按本段特征变化幅度的第 99 百分位（31.86）封顶。开头两帧缺少关节历史，片尾部分时距缺少未来画面，对应位置以短横线标出。</p>
+<p id="heat-note">热力图由 WFAN0 离线生成，与开场视频同步，始终保留顶视机位。各图共用同一色阶，按本段特征变化幅度的第 99 百分位（31.86）封顶。开头两帧缺少关节历史，片尾部分时距缺少未来画面，对应位置以短横线标出。</p>
 <div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="选择对照图"></div>
 <details id="z5-frame-viewer" class="z5-frame-viewer"><summary>展开高清四列对照图</summary><figure><img id="z5-reviewed-image" width="2096" height="912" loading="lazy" alt=""><figcaption><span id="z5-frame-caption"></span> <a id="z5-image-link" target="_blank" rel="noopener">打开原尺寸PNG</a></figcaption></figure></details>
 <p class="z5-review-note">选择一个时刻定格回放。对照图从左到右依次为当前画面、预测变化、实测变化和未来画面。三行分别对应原片中 0.4、0.8、1.6 秒后的时刻。</p></div></div>
@@ -434,7 +447,7 @@
 <div class="shell-stage allocation dark reveal" id="allocation">
    <div class="budget-copy"><span class="issue">SPATIAL BUDGET</span>
      <h3>一半的动态 token，<br>保留终点的完整网格</h3>
-     <p>每个时距保留 16×16 个位置，共需 768 个 token。WFAN0 对前两个时距的当前与预测特征做空间池化，远端仍使用 16×16。这样可以用 384 个 token 表达三段变化，代价是近端网格更粗。</p><p class="budget-plan">近期或中期优先只展示两种待测方案，均保持 384 个位置。当前检查点没有按这两种布局训练。</p>
+     <p>每个时距保留 16×16 个位置，共需 768 个 token。WFAN0 对前两个时距的当前与预测特征做空间池化，远端仍使用 16×16。这样可以用 384 个 token 表达三段变化，代价是近端网格更粗。</p><p class="budget-plan">近期或中期优先只展示两种待测方案，均保持 384 个位置。训练时仅采用远端保留完整网格的布局。</p>
      <div class="switches" role="group" aria-label="空间分配方案"><button type="button" data-budget="mixed" aria-pressed="true">WFAN0</button><button type="button" data-budget="near" aria-pressed="false">近期优先</button><button type="button" data-budget="middle" aria-pressed="false">中期优先</button><button type="button" data-budget="full" aria-pressed="false">全分辨率参照</button></div>
    </div>
    <div><div class="budget-grids" id="budget-grids" aria-hidden="true"></div><output id="budget-result" aria-live="polite"></output><small>与三个完整的 16&nbsp;×&nbsp;16 网格相比，WFAN0 的动态 token 数减少了 50%。</small></div>
@@ -442,10 +455,10 @@
 <div class="open-study" id="prediction-score">
   <div class="fold-body">
 <article class="shell-prose narrative" id="visual-evaluation">
-  <div class="study-kicker">02.3　留出评测 · SO-101 · 12K</div>
+  <div class="study-kicker">02.3　留出评测 · SO-101</div>
   <h3>不同预测时距下的绝对误差与相对改善</h3>
   <p>我们采用保持当前状态的预测作为基线，即对所有时距令 P<sub>τ</sub> = C。这一基线保留了完整的当前空间信息。在低变化区域，C 与真实未来特征本就接近，进一步降低误差的空间很小。因此，全图误差的净改善取决于高变化区域的预测收益，以及模型在稳定区域引入的额外误差。</p>
-  <p>我们用独立于开场录像的 8 条留出示范评测 12,000 步检查点。从 128 个候选窗口中，为每个时距保留有对应未来帧的样本。先在每条示范内汇总，再给 8 条示范相同的权重。区间通过配对重采样整条示范得到，避免将相邻窗口视为独立操作。</p>
+  <p>我们用 8 条留出示范评估 WFAN0 的预测误差，开场录像不参与评测。每个预测时距都从 128 个候选窗口中选取有对应未来帧的样本。先在每条示范内计算平均误差，再对 8 条示范等权平均。为了保留相邻窗口之间的相关性，我们以整条示范为单位做配对重采样，估计置信区间。</p>
   <p>看向 0.4 秒以后，WFAN0 的全图特征均方误差为 0.11786，沿用当前特征为 0.15022。到 1.6 秒，两者分别升到 0.19418 和 0.27145。<strong>两个方法在远端都更难预测，沿用当前特征的误差增长得更快。</strong>因此相对降幅从 21.54% 扩大到 28.47%，后者的 95% 区间为 26.81% 至 30.45%。</p>
 </article>
 <div id="forecast-accuracy" class="shell-stage forecast-accuracy reveal" data-forecast-accuracy></div>
@@ -529,7 +542,7 @@
     <div class="wipe-scale"><span>变化小</span><i></i><span>变化大</span></div>
   </div>
   <figcaption>
-    <div class="issue">FIG. 02 &nbsp; / &nbsp; SO-101 &nbsp; · &nbsp; 12K</div>
+    <div class="issue">FIG. 01 &nbsp; / &nbsp; SO-101</div>
     <h3>预测与实测，同帧对照</h3>
     <p>拖动竖线。左侧是 WFAN0 从此刻预测的特征变化，右侧是用真实未来帧算出的变化。两侧共用当前画面和色阶，越亮代表特征变化越大。</p>
     <div class="switches" id="scene-jumps" role="group" aria-label="选择操作阶段"></div>
@@ -540,41 +553,27 @@
 </figure><article class="shell-prose essay reveal">
   <h3>热力图的生成和对齐方法</h3>
   <p>将每个时距的 256 个变化强度按原空间位置还原为 16 × 16 网格，再映射到顶视画面。所有面板采用同一色阶，超过本段变化强度第 99 百分位的数值以同一亮度显示。数值评测在截断和颜色映射之前完成。</p>
-  <p>我们用 WFAN0 的 12k 检查点离线重算这次真机执行。输入来自当时的三路画面、指令和关节历史。实测一侧按原片每秒 10 帧的采样顺序，用同一个冻结的 DINOv3 编码器提取往后 4、8 和 16 帧的顶视特征，再与 C 比较。未来帧仅用于核对。</p>
+  <p>我们把真机执行时的三路画面、任务指令和关节历史输入 WFAN0，离线重算视觉预测。实测一侧按原片每秒 10 帧的采样顺序，用同一个冻结的 DINOv3 编码器提取往后 4、8 和 16 帧的顶视特征，再与 C 比较。未来帧仅用于核对。</p>
   <p>开场视频会切换到腕部视角，热力图始终沿用同一时刻的顶视画面。本章误差统计来自另外 8 条留出示范，不包含这次执行。</p>
 </article>
   </div>
 </details>
 
 <details class="inplace" id="memory">
-  <summary class="shell-stage"><span class="fold-code">网格</span><span class="fold-title">从图像块到 384 个动态 token</span><i aria-hidden="true"></i></summary>
+  <summary class="shell-stage"><span class="fold-code">网格</span><span class="fold-title">从空间特征到 384 个动态 token</span><i aria-hidden="true"></i></summary>
   <div class="fold-body">
 <div class="shell-prose"><details class="boundary"><summary>三个时距如何进入动作条件？</summary><div class="foresight-readout"><div class="horizon-tabs" role="group" aria-label="特征网格结构"><button type="button" data-horizon="0" aria-pressed="true">+0.4s</button><button type="button" data-horizon="1" aria-pressed="false">+0.8s</button><button type="button" data-horizon="2" aria-pressed="false">+1.6s</button></div><div class="feature-grid-wrap"><div id="feature-grid" class="feature-grid" aria-hidden="true"></div><span id="feature-grid-shape" class="mono"></span></div><h3 id="feature-readout-title"></h3><p id="feature-readout-copy"></p><div class="formula">[C, P<sub>τ</sub>, P<sub>τ</sub> − C] · 2304 → 1024 + PE<sub>xy</sub> + PE<sub>τ</sub></div><small id="feature-media-note"></small></div></details><p class="technical-caption z5-scope">τ = Δ ∈ {0.4, 0.8, 1.6} 秒。预测图显示 ‖P<sub>τ</sub> − C‖₂，实测图显示 ‖Cₜ₊τ − C‖₂。模型在 targets=False 下生成预测，真实未来帧仅用于评估。</p></div><div class="notes-main in-report"><article class="notes-article shell-prose">
 <section id="representation">
-<h2>从一张图到 256 个视觉向量</h2>
-<p>WFAN0 的两个视觉编码器使用不同尺寸的输入。视觉语言模型接收 224&nbsp;×&nbsp;224 像素的主相机和腕部图像。预测分支把 256&nbsp;×&nbsp;256 像素的主相机图像交给冻结的 <a href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m" target="_blank" rel="noopener">DINOv3 ViT-B/16</a>。这里的 16 表示每个图像块在原图上的边长为 16 个像素。</p>
-<p>编码器为整张图提供一个 768 维的 CLS 向量，也为 16&nbsp;×&nbsp;16 个图像块各提供一个 768 维向量。每个图像块向量都融合了其他位置的上下文。WFAN0 按空间顺序取出这些向量，组成当前特征矩阵 <strong>C ∈ ℝ<sup>256×768</sup></strong>。矩阵中不包含 CLS 和另外 4 个供模型内部使用的 register token。</p>
-
-<figure class="patch-map" aria-labelledby="patch-map-title">
-  <div class="patch-grid" aria-hidden="true"><i></i></div>
-  <figcaption>
-    <span class="patch-kicker">DINOv3 &nbsp; / &nbsp; 16&nbsp;×&nbsp;16</span>
-    <strong id="patch-map-title">每个图像块对应矩阵中的一行</strong>
-    <output for="patch-index" id="patch-position">第 8 行，第 10 列</output>
-    <div class="patch-row"><b id="patch-row-label">第 122 个向量</b><span>768 维</span></div>
-    <input type="range" min="1" max="256" value="122" step="1" id="patch-index" aria-label="按行选择图像块" aria-describedby="patch-help">
-    <small id="patch-help">拖动滑块或点选方格。示意图按行从 1 开始编号，颜色只标记选中位置。</small>
-  </figcaption>
-</figure>
+<h2>预测分支如何保留空间信息</h2>
+<p>视觉语言模型从 224 × 224 的主相机和腕部图像中提取任务语义。预测分支单独处理 256 × 256 的主相机图像。冻结的 <a href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m" target="_blank" rel="noopener">DINOv3 ViT-B/16</a> 编码器输出中，WFAN0 只保留 16 × 16 网格上的空间特征，按行组成 <strong>C ∈ ℝ<sup>256×768</sup></strong>。当前特征与各时距的预测共用这套空间坐标，因此可以逐位置计算变化量。</p>
 <h3>32 维潜动作如何生成未来特征？</h3>
-<p>时间桥按任务语义 S 和预测时距 τ 输出潜动作 z<sub>τ</sub> ∈ ℝ<sup>32</sup>。三个时距共得到 3&nbsp;×&nbsp;32 = 96 个潜动作分量。解码器还需要当前画面的完整空间特征 C。它为每个时距输出 P<sub>τ</sub> ∈ ℝ<sup>256×768</sup>，三次预测都从 C 出发，彼此之间没有逐帧递推关系。</p>
+<p>时间桥根据任务语义 S 和预测时距 τ 生成潜动作 z<sub>τ</sub>。冻结的解码器将它与当前特征 C 一起映射到未来特征 P<sub>τ</sub> ∈ ℝ<sup>256×768</sup>。三个时距都从同一份 C 出发，可以并行预测。</p>
 <div class="formula">z<sub>τ</sub> = Bridge(S, τ)<br>P<sub>τ</sub> = Dec<sub>frozen</sub>(C, z<sub>τ</sub>)<br>D<sub>τ</sub> = SiLU(W · LN([C, P<sub>τ</sub>, P<sub>τ</sub> − C])) + PE<sub>xy</sub> + PE<sub>τ</sub></div>
-<h3>压缩发生在哪里？</h3>
-<p>一幅 RGB 图像有 256&nbsp;×&nbsp;256 × 3 = 196,608 个标量，完整的图像块特征矩阵也有 256&nbsp;×&nbsp;768 = 196,608 个标量。两者的数据类型可能不同，标量个数相同并不意味着占用相同的字节数。特征预测省去了合成未来 RGB 画面的步骤。</p>
+<h3>动态记忆的空间分配</h3>
 <p>进入动作专家前，WFAN0 在 0.4 秒和 0.8 秒将当前与预测特征分别池化至 8&nbsp;×&nbsp;8，1.6 秒保留 16&nbsp;×&nbsp;16。每个位置的当前、预测和差分向量拼接后投影到 1,024 维，得到 <strong>384&nbsp;×&nbsp;1,024</strong> 的动态记忆。与三个完整的 16&nbsp;×&nbsp;16 网格相比，动态 token 数从 768 降至 384，减少了 50%。</p>
 <p><a href="#allocation">对照两种空间分配方案 →</a></p>
 <h3>三路条件的张量形状</h3>
-<div class="technical-table-wrap"><table><thead><tr><th scope="col">条件流</th><th scope="col">构建方式</th><th scope="col">形状 / 约定</th></tr></thead><tbody><tr><th scope="row">S</th><td>归一化并投影 VLM 第 4、10、17 层（从 0 编号），学习 softmax 混合权重，保留类型与位置信息。</td><td>2,048 → 1,024 维；指令、当前图像与离散状态。</td></tr><tr><th scope="row">D</th><td>拼接当前、未来和差分特征，2,304 → 1,024 维投影。在 0.4/0.8 秒将 C 和 P 池化到 8 × 8；1.6 秒保留 16 × 16。</td><td>64 + 64 + 256 = 384 个 token；仅主相机。</td></tr><tr><th scope="row">H</th><td>用一层 Transformer（4 头，前馈层 2,048 维）编码 8 个因果观测状态，名义时间范围为 −0.7 至 0 秒。</td><td>32 槽状态容器 → 1,024 维；使用有效性掩码，回合切换时重置。</td></tr></tbody></table></div><p>P − C 是当前与预测特征的确定性函数。它可能让变化更容易被模型学习，但在给定 C 与 P 后，不增加独立信息。E3 将单独检验这种表示选择。</p><p>这些特征预测是任务条件下的未来状态表示，不是自回归 RGB 视频展开，也不是保证物理可达的计划；它们并未分别针对采样出的每个低层候选动作进行预测。</p>
+<div class="technical-table-wrap"><table><thead><tr><th scope="col">条件流</th><th scope="col">构建方式</th><th scope="col">形状 / 约定</th></tr></thead><tbody><tr><th scope="row">S</th><td>归一化并投影 VLM 第 4、10、17 层（从 0 编号），学习 softmax 混合权重，保留类型与位置信息。</td><td>2,048 → 1,024 维；指令、当前图像与离散状态。</td></tr><tr><th scope="row">D</th><td>拼接当前、未来和差分特征，2,304 → 1,024 维投影。在 0.4/0.8 秒将 C 和 P 池化到 8 × 8；1.6 秒保留 16 × 16。</td><td>64 + 64 + 256 = 384 个 token；仅主相机。</td></tr><tr><th scope="row">H</th><td>用一层 Transformer（4 头，前馈层 2,048 维）编码 8 个因果观测状态，名义时间范围为 −0.7 至 0 秒。</td><td>32 槽状态容器 → 1,024 维；使用有效性掩码，回合切换时重置。</td></tr></tbody></table></div><p>P − C 是当前与预测特征的确定性函数。它可能让变化更容易被模型学习，但在给定 C 与 P 后，不增加独立信息。</p><p>这些特征预测是任务条件下的未来状态表示，不是自回归 RGB 视频展开，也不是保证物理可达的计划；它们并未分别针对采样出的每个低层候选动作进行预测。</p>
 </section>
 </article></div>
   </div>
@@ -587,13 +586,13 @@
 <div class="chapter-topics" role="navigation" aria-label="动作控制导读">
   <a href="#execution-progress">实际推进</a>
   <a href="#delay-check">相机延迟</a>
-  <a href="#denoising-curve">去噪曲折度</a>
+  <a href="#command-protocol">控制接口</a>
 </div>
 </div>
 <section class="shell-stage cycle-lab reveal" id="control-cycle" aria-labelledby="cycle-title">
   <div class="lab-toolbar">
     <div>
-      <span class="eyebrow">SO-101 · 12K &nbsp; / &nbsp; 真机滚动控制</span>
+      <span class="eyebrow">SO-101 &nbsp; / &nbsp; 真机滚动控制</span>
       <h3 id="cycle-title">从一次观测到 16 条控制指令</h3>
     </div>
     <div class="button-group">
@@ -643,45 +642,20 @@
  <p>在上述日志中，每轮固定下发 16 条指令，实际推进 2 至 16 个目标，中位数为 8。我们据此单独分析前 8 个位置对预测变化的敏感度，同时报告全部 32 步的结果。目标推进量以指令值统计，关节实际位置需要传感器反馈核验。</p>
 <a class="r-link" href="#prefix-check">查看动作前段对预测的敏感度 <span aria-hidden="true">↓</span></a></article>
  <article id="delay-check"><h3>观测延迟与有效预测时距</h3>
- <p>在 57 次有指令的 12k 运行中，先对每次运行取中位数，再跨运行取中位数。从顶视相机取像到首次下发为 <strong>645 毫秒</strong>。以此估算各预测时刻与下发时刻的距离。</p>
+ <p>在 57 次实际下发指令的运行中，先对每次运行取中位数，再跨运行取中位数。从顶视相机取像到首次下发为 <strong>645 毫秒</strong>。以此估算各预测时刻与下发时刻的距离。</p>
  <div class="delay-values"><div><small>+0.4 s</small><b>−245 ms</b></div><div><small>+0.8 s</small><b>+155 ms</b></div><div><small>+1.6 s</small><b>+955 ms</b></div></div>
  <p class="r-caption">负值表示名义时刻已过。该推算无法证明模型在补偿延迟。还需要同步取像、下发与接触时间，并在不同延迟下复测。</p>
  <a class="r-link" href="#pilot">查看控制器统计 <span aria-hidden="true">↓</span></a></article></div>
 </div>
 <details class="inplace paper-inset" id="command-protocol">
-  <summary class="shell-stage"><span class="fold-code">接口</span><span class="fold-title">计时、动作接口与限速规则</span><i aria-hidden="true"></i></summary>
+  <summary class="shell-stage"><span class="fold-code">接口</span><span class="fold-title">控制周期、目标推进与重规划间隔</span><i aria-hidden="true"></i></summary>
   <div class="fold-body paper">
 <div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="deployment"><h2>执行机制与状态含义</h2><p>推理仅使用指令、当前相机图像、有效因果状态历史和配置时间。先预测特征、构建条件，再从噪声进行 10 次 Euler 流积分，输出 32 步动作块。每次获取新观测时，模型重新构建条件与目标缓存。</p><h3>双臂 SO-101 的同步重规划</h3><p>12k 检查点每轮生成 32 个目标，每个目标有 12 个有效维度。控制器每 50 毫秒发送一条指令，完整一轮共发送 16 条。若单周期内无法完成关节变化，控制器会继续向同一个目标推进。下发值达到该目标时才切换到下一点。机械臂的实际位置需要从传感器反馈单独核验。</p><p>一次 SO-101 真机运行记录了 80 个完整控制段、1,280 条指令和 719 个由指令达到的目标。每段推进 2 至 16 个目标，中位数为 8。首轮的第 8、10、13、16 条指令依次达到前四个目标。重规划从新观测出发，未用完的目标随新预测更新。</p><p>控制段耗时中位数为 0.800 秒。两次模型推理请求的起始时刻之差包括控制、观测、同步推理和通信等开销，79 个相邻间隔的中位数为 1.424 秒。单次模型推理耗时中位数为 0.530 秒。以上统计只描述该次运行的控制节奏。仿真任务沿用各自的执行前缀。</p><p><a href="#control-cycle">回放首轮控制过程 →</a></p>
-<details class="boundary"><summary>RoboSPA 的动作槽位与状态来源</summary>
-<p>ALOHA RoboSPA 接口将 14 维原生机械臂/夹爪动作放入 32 槽容器，位置为 0–5、7、8–13、15。机械臂命令是弧度制绝对关节目标，夹爪采用原生开合比例。受控比较中必须保持原生维度与填充掩码一致。</p><p>随附 RoboSPA 关节状态 getter 返回驱动目标。因此 H 应称为观测状态历史，不能直接写成经过验证的物理关节位置感知。若改用实测 qpos，需要让采集、训练、归一化与运行时接口保持一致。</p>
-</details>
+<section id="deployment"><h2>从动作目标到控制指令</h2><p>双臂 SO-101 每个目标包含 12 个有效控制量。控制器每 50 毫秒发送一次限速后的指令。以日志中的首轮为例，第 8、10、13、16 条指令分别达到前四个目标，因此本轮只用到了预测序列的前四个位置。下一轮按最新观测重新生成 32 个目标。</p><p>在这次运行中，单次模型推理耗时中位数为 0.530 秒。相邻两次推理请求之间还包含控制、取像和通信，79 个间隔的中位数为 1.424 秒。<a href="#control-cycle">回放首轮的 16 条控制指令 →</a></p>
 </section>
 </article></div>
   </div>
 </details>
-<div class="open-study paper-inset" id="bend-note">
-  <div class="fold-body paper">
-<div id="difficulty" class="path-diagnostic">
-<article class="shell-prose narrative" id="denoising-curve">
-  <div class="study-kicker">03.2　离线诊断 · WFAN0 12K</div>
-  <h3>动作块的去噪轨迹与曲折度</h3>
-  <p>把 32 个时间位置的控制目标排成一个高维向量。积分从随机噪声出发，经过 10 次更新得到完整的动作块。依次连接每轮更新后的向量，就得到流匹配的去噪轨迹。它的直度衡量整段候选动作在生成过程中偏离起终点连线的程度。机械臂末端在物理空间中的运动轨迹需要通过另一套坐标和时间序列来描述。</p>
-  <p>我们用起终点直线距离除以每次更新长度之和，得到直度，再用 1 减去直度得到曲折度。若多次更新互相抵消，累计路程就会增加，曲折度随之上升。为避免一次随机噪声同时抬高曲折度和误差，每个窗口独立采样八次，前四次估计曲折度，后四次衡量最终动作与示范的平均绝对误差。</p>
-  <p>在 120 个训练窗口上确定第 90 和第 95 百分位阈值，再原样应用到 116 个留出窗口。P90 选中 8 个窗口，覆盖 4 条示范，其中 5 个属于误差最高的 12 个窗口。P95 选中 4 个，全部落在高误差组，却只来自 2 条示范。提高门槛能更集中地找到这批难例，也更容易漏掉其他轨迹中的问题。</p>
-</article>
-  <figure id="tail-check" class="shell-stage probe reveal">
-    <div><span class="issue">FIG. 01 &nbsp; / &nbsp; H32 · N=10</span><h3>高曲折度窗口的筛选</h3>
-    <div class="switches" role="group" aria-label="训练集曲折度阈值"><button type="button" data-cut="p90" aria-pressed="true">P90</button><button type="button" data-cut="p95" aria-pressed="false">P95</button></div>
-    <output id="tail-readout"></output></div>
-    <div><div id="tail-plot"></div><figcaption>每个点代表一个完整验证窗口。横轴为去噪曲折度（对数刻度），纵轴为归一化动作 MAE。高亮点达到用 120 个训练窗口预先确定的阈值。</figcaption></div>
-  </figure>
-  <div id="sampling" class="shell-prose essay reveal"><h3>曲折度与动作误差的关联</h3><p>在 8 条留出示范的 116 个完整窗口上，曲折度与动作 MAE 的 Spearman 相关系数为 <strong data-rho></strong>。按示范整条重采样，95% 区间为 <span data-rho-ci></span>。P95 选中的窗口误差更集中，却只涉及两条示范。若目的是发现更多高误差片段，P90 覆盖的示范更广。</p>
-    <p>为了判断这一指标能否指导采样，可以按运动速度、控制分量的变化幅度和操作阶段对窗口分组。若高曲折度集中在少数状态切换附近，增加它们的采样权重也会改变训练数据的阶段分布。应先观察相同阶段内曲折度和动作误差的关系，再通过匹配训练预算的对照检验采样效果。</p>
-<p>这是一项针对 WFAN0 的离线诊断。要判断这些窗口是否真的学得更慢，还需跨检查点跟踪，并在相同训练预算下比较均匀采样和重点采样。</p></div>
-</div>
-  </div>
-</div>
 </section>
 
 <section class="dark chapter one-chapter" id="results">
@@ -690,7 +664,6 @@
 <div class="chapter-topics" role="navigation" aria-label="仿真评测导读">
   <a href="#pot-replay">抬锅回放</a>
   <a href="#robospa-table">14 项成绩</a>
-  <a href="#failure-stages">阶段分析</a>
   <a href="#libero-analysis">LIBERO</a>
   <a href="#placement">双摩卡壶</a>
 </div>
@@ -729,7 +702,6 @@
   <h3>有限状态历史下的长程决策</h3>
   <p>WFAN0 的预测窗口覆盖 1.6 秒，状态历史覆盖约 0.7 秒。更长的任务依赖反复观测与重规划。只要当前场景保留了足够的任务进度，策略就能从最新的空间关系和近期状态推断下一阶段需要的动作。不同任务对这类信息的依赖程度，会影响我们如何解读长程评测。</p>
   <p><strong>相同的阶段数可以对应不同的记忆需求。</strong>如果多段操作历史产生了相同的当前观测与近期状态，却要求不同的后续动作，有限窗口内的信息就存在歧义。增加预测时距可以扩大模型描述未来的范围，却无法补回输入中已经缺失的历史信息。</p>
-  <p>跨任务比较同时受到几何约束、接触条件和终局规则的影响。为单独检验进度信息的作用，<a href="#hidden-progress">进度记忆实验</a>提出固定指令、当前观测与近期状态，只改变更早的任务历史，并与保留可见进度的条件配对。现有终局数据尚无法分离这些因素。</p>
 </article>
 <details class="inplace" id="replay-notes">
   <summary class="shell-stage"><span class="fold-code">L5</span><span class="fold-title">仿真回放与区域预测对照</span><i aria-hidden="true"></i></summary>
@@ -779,31 +751,17 @@
   <p>这个差异可以从各项的贡献理解。L5 的 8 项正差值合计为 105 个百分点，其余 6 项合计为 −74 个百分点。净差为 31 点，低于单项最大的正差值 34 点。因此我们同时报告全部 14 项的等权均值、逐任务结果和留出范围。留出范围描述已测任务内部的敏感性，无法替代对新任务或新随机种子的独立复测。</p>
   <details class="boundary"><summary>训练数据与执行前缀有哪些差别？</summary>
     <p><strong>训练数据与适配路径。</strong>公开 π₀.₅ 配方对每个任务使用 L1 至 L5 各 50 条示范，训练 20,000 步，批量为 16。WFAN0 先把中训练基座适配到 ALOHA-AgileX 的 14 维动作接口，再按任务族更新视觉语言骨干、时间桥和动作专家。瓶杯摆放和微波炉任务各使用 50 条 L3、50 条 L5 示范，全局批量为 80，各训练 10,000 步。</p>
-    <p><strong>检查点与执行前缀。</strong>五碗任务使用 20k 权重，两个等级都执行动作块的前 10 步，单局上限为 600 步。按罐归位增加了 600 步闭爪训练。上述训练与执行条件影响系统间的比较，因此无法将成绩差距单独归因于多时距预测。</p>
+    <p><strong>执行前缀。</strong>五碗任务在两个等级都执行动作块的前 10 步，单局上限为 600 步。按罐归位增加了 600 步闭爪训练。上述训练与执行条件影响系统间的比较，因此无法将成绩差距单独归因于多时距预测。</p>
+    <p>早期五碗 L3 评测每轮执行 32 步，完成 62/100 局。上表采用每轮执行 10 步的 74/100 局，平均值只计入后一组。两次评测的执行方式不同，不能据此单独估计模型改动的效果。</p>
+    <p id="benchmark-protocol">LIBERO 的 97.15% 来自续训后的汇总记录。现有配置对应更早的训练阶段，尚无法据此独立复现该成绩。</p>
   </details>
 </article>
-<details class="shell-stage study-archive"><summary>核对早期归档的 5 项记录与五碗执行协议</summary>
-<p>上表采用 12 月 11 日技术报告第 5.1 节的 14 项结果。早期归档的五碗 L3 每轮执行 32 步，成功 62/100。报告版改为执行 10 步，成功 74/100。两份记录的 L5 均为 27/100。旧记录仅供核对，不重复计入平均值。</p>
-<div class="shell-stage robospa-board"><div class="board-heading"><div><span class="eyebrow">ROBOSPA / TASK-FAMILY ADAPTATION</span><h3>L3 与 L5 的终局指标</h3></div><div class="segmented" role="group" aria-label="RoboSPA 显示等级"><button type="button" data-level="both" aria-pressed="true">对比</button><button type="button" data-level="l3" aria-pressed="false">L3</button><button type="button" data-level="l5" aria-pressed="false">L5</button></div></div><div class="bar-legend"><span><i class="l3"></i>L3</span><span><i class="l5"></i>L5</span><span>n = 100 / 任务 · 等级</span></div><div id="robospa-chart"></div><details class="boundary"><summary>评测协议与可比性</summary><div id="benchmark-protocol"></div></details></div>
-</details>
-  </div>
-</div>
-<div class="open-study paper-inset" id="task-failures">
-  <div class="fold-body paper">
-<article class="shell-prose narrative" id="failure-stages">
-  <div class="study-kicker">04.3　阶段完成率</div>
-  <h3>累计完成率与阶段条件通过率</h3>
-  <p>记 N<sub>k</sub> 为完成前 k 个阶段的回合数，N<sub>0</sub> 为总回合数。累计完成率 N<sub>k</sub> / N<sub>0</sub> 描述任务推进到该阶段的总体比例。条件通过率 N<sub>k</sub> / N<sub>k−1</sub> 则只统计进入本阶段的回合，用于估计该阶段的局部失效率。</p>
-  <p>在顺序点击 L5 的 100 局记录中，前五个阶段的累计完成数依次为 93、39、22、3、1。第二阶段损失 54 局，绝对损失最大。第四阶段仅 3/22 通过，条件通过率最低，约为 13.6%。两种统计分别反映失败的总体规模和给定前序成功时的阶段难度。后段分母较小，估计也更容易波动。</p>
-  <p>终局判定还可能同时依赖位置、接触和夹爪状态。下图给出一组空间约束的判定边界。分析具体失效机制时，需要将阶段统计与独立的目标选择、接触状态和超时记录对齐。</p>
-</article>
-<div class="shell-stage diagnostics-grid reveal"><article class="diagnostic-card"><div class="eyebrow">ORDERED CLICK / L5</div><h3>各阶段的累积损失</h3><div id="stage-funnel"></div><p class="technical-caption" id="funnel-note"></p></article><article class="diagnostic-card boundary-card"><div class="eyebrow">RETURN-TO-ORIGIN / PHYSICAL CRITERIA</div><h3>终局判定的几何约束</h3><svg id="return-svg" viewBox="0 0 520 245" role="img" aria-label="水平误差小于四厘米的判据示意"><defs><pattern id="return-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="var(--navy-550)" opacity=".2"/></pattern></defs><rect width="520" height="245" fill="url(#return-grid)"/><circle class="threshold-zone" cx="180" cy="121" r="80"/><circle cx="180" cy="121" r="5" fill="var(--navy-750)"/><path d="M180 30V212M90 121H460" class="geometry-axis"/><path d="M180 121H280" id="return-distance"/><circle id="return-object" cx="280" cy="121" r="11"/><text x="104" y="229">初始位置</text><text x="254" y="48">r &lt; 4 cm</text><text id="return-distance-label" x="303" y="112">5.0 cm</text></svg><label class="boundary-slider" for="return-error">示意水平误差<span id="return-verdict"></span></label><input id="return-error" type="range" min="0" max="8" step="0.1" value="5"><div class="criterion-badges"><span>XY &lt; 4 cm</span><span>Z &lt; 5 mm</span><span>脱离托盘</span><span>张爪 · 无抓持接触</span></div><p class="technical-caption">示意图，不是实测轨迹。官方终局还要求先前放置与按铃完成；水平阈值满足并不等于整项任务成功。</p></article></div>
   </div>
 </div>
 <div class="open-study paper-inset" id="libero-details">
   <div class="fold-body paper">
 <article class="shell-prose narrative" id="libero-analysis">
-  <div class="study-kicker">04.4　LIBERO · 40 项任务</div>
+  <div class="study-kicker">04.3　LIBERO · 40 项任务</div>
   <h3>从逐任务适配到同一份权重</h3>
   <p>RoboSPA 按任务族分别适配策略。LIBERO 则在不同指令、物体和空间关系下评估同一份策略。这里有两组独立的实验，使用不同检查点和执行周期。</p>
   <p id="libero-frozen"><strong>冻结骨干，整块执行。</strong>我们将视觉语言骨干与潜动作模型全程冻结，训练时间桥和动作专家 25,000 步。每轮生成并执行完整的 32 步动作。四个套件各测 100 局，空间、物体、目标和长程任务分别完成 84、87、90 和 72 局，合计 <strong>333/400（83.25%）</strong>。这组结果表明，新模块可以在固定的预训练表征上学会控制。</p>
@@ -860,14 +818,14 @@
 <div class="shell-stage r-section">
 <header class="r-head"><div class="issue">05 &nbsp; / &nbsp; SO-101 真机测试</div><h2>SO-101 上的闭环控制与纠偏评测</h2></header>
 <div class="chapter-topics" role="navigation" aria-label="五碗评测导读">
-  <a href="#so101-versions">权重与数据</a>
+  <a href="#so101-versions">训练数据</a>
   <a href="#pilot">控制日志</a>
   <a href="#recovery-check">纠偏结果</a>
   <a href="#scale">训练开销</a>
 </div>
 <div class="r-split field-observations">
     <article id="handover-observation">
-      <small>控制日志 &nbsp; / &nbsp; 双方均为 12,000 步</small>
+      <small>控制日志 &nbsp; / &nbsp; 纠偏续训前</small>
       <h3>重规划边界的目标连续性</h3>
       <p>每次重新规划，我们比较上一段发出的最后一条指令与新计划的首个关节目标。相同控制配置下，WFAN0 的跨轮目标差中位数比 π₀.₅ <strong>低 35.6%</strong>，单次推理耗时中位数多 <strong>130 毫秒</strong>。</p>
       <p class="r-caption">两组分别有 57 次和 13 次运行下发了指令，布局未配对。动作幅度也会影响目标差，实际运动是否更平滑还要看关节反馈。</p>
@@ -877,26 +835,26 @@
       <small>起始状态变化 &nbsp; / &nbsp; 每个模型 10 局</small>
       <h3>初始状态扰动下的整局完成率</h3>
       <p class="finding">五碗叠放实验将第二只碗预置为倾斜状态，检验策略能否从部分完成的初始布局继续执行。该条件下，WFAN0 的整局完成率比 π₀.₅ <strong>高 20 个百分点</strong>。</p>
-      <p class="r-caption">WFAN0 使用 12,200 步权重，额外用 34 条首碗纠偏示范续训了 200 步。π₀.₅ 使用 12,000 步权重。小样本差值只描述本次部署，无法单独判断主动纠偏或模型结构的贡献。</p>
+      <p class="r-caption">这组测试使用纠偏续训后的 WFAN0。与 π₀.₅ 相比，WFAN0 额外使用了 34 条首碗纠偏示范。样本量有限，完成率差异涵盖训练数据和策略的共同影响，无法据此判断机器人是否主动纠偏。</p>
       <a class="r-link" href="#generalization">查看起始摆法与计分规则 ↓</a>
     </article>
   </div>
 </div>
 <article class="shell-prose narrative" id="so101-versions">
-  <div class="study-kicker">05.1　数据与检查点</div>
-  <h3>检查点与数据划分</h3>
-  <p>WFAN0 的 12,000 步检查点用于真机运行、特征预测和两条读取路径的注意力分析。训练集最终包含 120 条示范，另有 8 条留出示范。我们在相同控制配置下，比较 WFAN0 与 π₀.₅ 各自 12,000 步检查点的重规划日志。</p>
-  <p>纠偏续训新增 42 条针对首次抓取偏差的示范，其中 34 条用于训练、8 条单独留出。合并后共有 154 条训练示范与 16 条留出示范。从 12,000 步继续训练 200 步得到的检查点用于目标向量相似度、逐层门控和条件流注意力分析。</p>
+  <div class="study-kicker">05.1　训练与评测</div>
+  <h3>纠偏续训前后的数据划分</h3>
+  <p><strong>纠偏续训前。</strong>两套策略最终都使用 120 条训练示范，另留出 8 条。WFAN0 在训练初期只使用其中 80 条。我们在相同控制配置下比较两套策略的重规划日志，并用这一版 WFAN0 分析特征预测和两条读取路径的注意力。</p>
+  <p><strong>纠偏续训后。</strong>我们为 WFAN0 新增了 42 条针对首次抓取偏差的示范，其中 34 条用于训练、8 条单独留出。合并后共有 154 条训练示范与 16 条留出示范。我们用续训后的模型分析目标向量相似度、逐层门控和三流注意力。</p>
   <p>跨策略比较衡量两套部署组合的表现，包含权重、训练数据和控制配置的共同影响。同一策略续训前后的离线对照则固定观测和初始噪声，用于估计动作分布对新数据的响应。两种比较采用不同的统计单位，分别汇总。</p>
 </article>
 <div class="open-study dark-inset" id="robot-logs">
   <div class="fold-body">
 <article class="shell-prose narrative essay" id="pilot">
-  <div class="study-kicker">05.2　控制日志 · 两组 12,000 步权重</div>
+  <div class="study-kicker">05.2　真机控制日志</div>
   <h3>重规划边界的关节目标差</h3>
   <p>设 c<sub>k</sub> 为第 k 轮实际下发的最后一条关节指令，a<sub>k+1,1</sub> 为下一轮动作块的第一个预测目标。我们在控制器限速前读取 a<sub>k+1,1</sub>，计算它与 c<sub>k</sub> 的逐关节绝对差。这样可以保留模型提出的目标变化幅度，避免限速器将一次较大的变化分摊到多个周期后掩盖边界差异。</p>
   <p>单次重规划的目标差取双臂 10 个关节绝对差的平均值，排除夹爪。我们先在每次运行内计算中位数与第 95 百分位数，再分别对各次运行的统计量取中位数。WFAN0 的 60 份记录中有 57 次发出了指令，π₀.₅ 的 13 次均有指令。分层汇总可避免控制段数量较多的运行获得更高权重。</p>
-  <p>两套 12,000 步部署中，WFAN0 和 π₀.₅ 的跨轮目标差中位数分别为 0.9054 和 1.4050，各次运行第 95 百分位数的中位数分别为 2.5267 和 3.8221。单次推理的中位耗时分别为 530 毫秒和 400 毫秒。<strong>WFAN0 在这批日志中表现出更小的跨轮目标变化，同时具有更长的推理延迟。</strong>物理运动的连续性还需结合关节反馈、速度和加速度评估。</p>
+  <p>纠偏续训前，WFAN0 和 π₀.₅ 的跨轮目标差中位数分别为 0.9054 和 1.4050，各次运行第 95 百分位数的中位数分别为 2.5267 和 3.8221。单次推理的中位耗时分别为 530 毫秒和 400 毫秒。<strong>WFAN0 在这批日志中表现出更小的跨轮目标变化，同时具有更长的推理延迟。</strong>物理运动的连续性还需结合关节反馈、速度和加速度评估。</p>
   <figure class="pilot-bars" aria-labelledby="pilot-caption">
     <figcaption id="pilot-caption">
       <strong>重规划时的目标变化与推理耗时</strong>
@@ -906,7 +864,7 @@
     <p class="pilot-key">图中数值是各次运行统计量的中位数。两组目标差按关节原生单位共用同一刻度，推理耗时单独以毫秒计。所有横条从零开始。动作幅度较小时，目标差也可能更小。</p>
   </figure>
   <table class="pilot-table">
-    <caption>12k 真机运行 · 相同控制配置</caption>
+    <caption>真机运行 · 相同控制配置</caption>
     <thead><tr><th scope="col">运行指标</th><th scope="col">WFAN0</th><th scope="col">π₀.₅</th></tr></thead>
     <tbody id="pilot-metrics"></tbody>
   </table>
@@ -915,7 +873,7 @@
   </div>
 </div>
 <details class="inplace paper-inset" id="generalization">
-  <summary class="shell-stage"><span class="fold-code">SO-101</span><span class="fold-title">起始状态示意、四种测试布置与计分规则</span><i aria-hidden="true"></i></summary>
+  <summary class="shell-stage"><span class="fold-code">SO-101</span><span class="fold-title">翘碗测试的起始状态与成功判据</span><i aria-hidden="true"></i></summary>
   <div class="fold-body paper">
 <div class="shell-stage tilt-study r-section"><div class="tilt-text"><h3>初始条件与成功判据</h3>
         <p>测试从部分完成的叠放状态开始。两只碗已置于盘中，第二只与下方碗沿单侧接触，三只待放。终局要求五只碗全部嵌合并保持稳定。</p>
@@ -962,18 +920,14 @@
         <figcaption><span>起始状态示意 · 侧视</span><span>盘中 2 只 · 待放 3 只</span></figcaption>
       </figure>
 </div>
-<div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="generalization-plan" class="experiment-protocol r-protocol"><div class="protocol-label"><span>真机 · 两套部署</span><span class="status-pill">翘起组已有结果</span></div><h2>同一套五碗任务，四种起始状态</h2>
-<div class="layout-examples"><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="var(--navy-550)" stroke-width="1.4" fill="var(--paper-card)"/><circle cx="100" cy="63" r="21" fill="none" stroke="var(--navy-350)"/><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(104 24) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(46 94) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g></svg><figcaption><span>01</span> 五碗分散</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="125" cy="63" r="26" stroke="var(--navy-550)" stroke-width="1.4" fill="var(--paper-card)"/><circle cx="125" cy="63" r="21" fill="none" stroke="var(--navy-350)"/><path d="M72 63H98M92 58L98 63 92 68" fill="none" stroke="var(--blue-700)" stroke-width="2"/><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(104 24) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(46 94) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g></svg><figcaption><span>02</span> 盘子左右移 2 cm</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="var(--navy-550)" stroke-width="1.4" fill="var(--paper-card)"/><circle cx="100" cy="63" r="21" fill="none" stroke="var(--navy-350)"/><g transform="translate(100 66) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(100 56) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g></svg><figcaption><span>03</span> 已叠两只，剩三只</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="var(--navy-550)" stroke-width="1.4" fill="var(--paper-card)"/><circle cx="100" cy="63" r="21" fill="none" stroke="var(--navy-350)"/><g transform="translate(100 66) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(110 56) rotate(-27)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g></svg><figcaption><span>04</span> 第二只碗倾斜</figcaption></figure></div><p>图示为四种布置。当前只报告第四组的五碗整局完成率差值。下列局数、配对与时限是完整测试方案，其他组的结果尚未在这里汇总。</p><p>固定 WFAN0 12,200 步与 π₀.₅ 12,000 步，使用同一控制器和每轮 16 个指令周期。比较整套部署，单独记录训练数据差异。这组实验与下方固定 WFAN0 权重的 A–E 消融分开计分。</p><p>四种起始条件为五碗分散、盘子水平偏移 2 cm（左右各 5 次）、两碗已叠稳、第二只碗倾斜且剩三只。每种 10 个配对布局，交替出场顺序，合计 80 局。对于初始倾斜组，另记前 45 秒能否自主恢复。未核对训练集前只称起始状态变化。</p><p>每局上限 150 秒，五碗同盘并稳定 2 秒算完成。另报全程零补抓完成率、首抓、补抓次数和用时。保留机械故障与人工接管的记录，报告全部启动的结果，再给出剔除故障后的分母和结果。每种条件每套策略只有 10 局，只适合初筛。</p><p>外观迁移另设单变量组，逐次只换桌布、光照、背景或碗的颜色与尺寸。先用相同布局完成基准再换条件，避免把目标偏移和外观变化混在一起。</p></section>
-</article></div>
   </div>
 </details>
 <div class="open-study dark-inset" id="correction-study">
   <div class="fold-body">
 <article class="shell-prose essay reveal" id="recovery-check">
-  <span class="issue study-tag">离线复核 &nbsp; / &nbsp; WFAN0 &nbsp; · &nbsp; 12,000 → 12,200</span>
+  <span class="issue study-tag">离线复核 &nbsp; / &nbsp; WFAN0</span>
   <h3>纠偏续训对留出示范的影响</h3>
-  <p>在新增的 8 条留出示范上，我们固定观测和初始噪声，分别使用 12,000 步和 12,200 步检查点生成动作。逐条计算归一化动作平均绝对误差（MAE），8 条示范均出现下降。</p>
+  <p>对新增的 8 条留出示范，分别让纠偏续训前后的 WFAN0 在相同观测和初始噪声下生成动作。逐条比较生成动作与示范的归一化平均绝对误差（MAE），续训后 8 条示范的误差均下降。</p>
   <figure class="recovery-chart" aria-labelledby="recovery-title">
     <figcaption id="recovery-title">归一化动作 MAE · 越低越好</figcaption>
     <div class="switches" role="group" aria-label="按动作窗口的起始时刻筛选">
@@ -982,7 +936,7 @@
       <button type="button" data-recovery="carry_transition" aria-pressed="false">闭爪后</button>
     </div>
     <div class="recovery-values" aria-live="polite">
-      <div><span>12,000</span><b id="recovery-old"></b></div><div><span>12,200</span><b id="recovery-new"></b></div>
+      <div><span>续训前</span><b id="recovery-old"></b></div><div><span>续训后</span><b id="recovery-new"></b></div>
       <div><span id="recovery-count"></span><b id="recovery-change"></b></div>
     </div>
     <div class="recovery-plot" role="group" aria-label="选择留出示范，查看两版模型的动作误差">
@@ -1007,16 +961,16 @@
   </div>
 </div>
 <article class="shell-prose narrative" id="scale">
-  <div class="study-kicker">05.4　参数量与训练开销</div>
-  <h3>参数规模与续训资源</h3>
-  <p>按训练器的参数计数，五碗版 WFAN0 约有 46.68 亿个参数。其中可训练部分约 39.43 亿，冻结的潜动作模型约 7.25 亿。输入嵌入与输出权重共享的部分只计一次。这里统计的是这份模型的参数规模，实际训练还需要为梯度、优化器状态和中间激活留出显存。</p>
-  <p>本轮续训使用 4 张 48 GiB 版 RTX 4090，采用 FSDP 全分片与 BF16 混合精度，全局批量 64。从第 12,001 步到第 12,200 步的两次日志相隔约 80 分钟，主进程记录的峰值显存分配为 30.76 GiB。这个时间包含期间的验证等开销，覆盖范围仅是最后一轮纠偏续训。前面的中训练和五碗任务适配另计。</p>
+  <div class="study-kicker">05.4　训练配置</div>
+  <h3>纠偏续训的参数规模与配置</h3>
+  <p>五碗版 WFAN0 共有约 46.68 亿个参数，其中约 39.43 亿个可训练，潜动作模型的约 7.25 亿个参数保持冻结。共享的输入嵌入与输出权重只计一次。</p>
+  <p>本轮续训在 4 张 RTX 4090 上使用 FSDP 全分片与 BF16 混合精度，全局批量为 64，共更新 200 步。</p>
 </article>
 </section>
 
 <section class="dark chapter one-chapter" id="forecast-study">
 <div class="shell-stage r-section">
-<header class="r-head"><div class="issue">06 &nbsp; / &nbsp; 消融与机制分析</div><h2>未来预测对动作生成的影响</h2><p>我们分别测量三个量。动作模仿误差衡量生成序列与示范的距离。逐时距替换衡量各个动作位置对预测内容的敏感度。分路径干预进一步区分目标调制与联合注意力的作用。本节先报告固定权重的离线结果，再给出独立训练和闭环评测的对照方案。</p></header>
+<header class="r-head"><div class="issue">06 &nbsp; / &nbsp; 消融与机制分析</div><h2>未来预测对动作生成的影响</h2><p>我们固定模型权重、观测和初始噪声，逐项替换动作专家读到的视觉信息。先看生成动作与示范的误差如何变化，再按预测时距和动作位置测量输出变化，最后分别检验目标调制与联合注意力传递了多少变化。</p></header>
 <div class="chapter-topics" role="navigation" aria-label="机制分析导读">
   <a href="#vision-controls">输入替换</a>
   <a href="#prefix-check">动作前缀</a>
@@ -1024,7 +978,7 @@
   <a href="#velocity-comparison">速度场</a>
   <a href="#discussion">结论</a>
 </div>
-<div class="intervention solo-table"><div class="r-chart"><table class="r-table"><caption>SO-101 · 12k &nbsp; / &nbsp; 128 个离线窗口</caption>
+<div class="intervention solo-table"><div class="r-chart"><table class="r-table"><caption>SO-101 &nbsp; / &nbsp; 128 个离线窗口</caption>
  <thead><tr><th scope="col">同一模型的输入</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead><tbody><tr><th scope="row">完整 WFAN0</th><td>0.08818</td><td>—</td></tr><tr><th scope="row">用当前特征替换预测 P = C</th><td>0.08715</td><td>−0.00103</td></tr><tr><th scope="row">去掉显式差分 P − C</th><td>0.08699</td><td>−0.00119</td></tr><tr><th scope="row">整条动态流 D 置零</th><td>0.10885</td><td>+0.02067</td></tr></tbody></table>
  <p class="r-caption">平均绝对误差按有效示范动作计算。差值由未舍入数值计算，正号表示比完整模型误差高。</p></div>
 </div></div>
@@ -1038,7 +992,7 @@
 <div class="shell-stage r-section">
 <div class="mechanism-bridge"><h3>从示范拟合误差到动作敏感度</h3><p>上表比较生成动作与示范。下图只替换一个时距的预测，观察模型输出随之改变多少。我们先看前 8 步，因为一次真机运行中，每轮指令推进的目标数中位数为 8。这两组数据来自不同的观测，图中的动作变化不能直接换算成关节实际位移。</p></div>
 <figure class="prefix-panel" id="prefix-check">
-   <figcaption><div><small>SO-101 · 12k &nbsp; / &nbsp; 双路径同时替换</small><h3>不同预测时距的动作敏感度</h3></div>
+   <figcaption><div><small>SO-101 &nbsp; / &nbsp; 双路径同时替换</small><h3>不同预测时距的动作敏感度</h3></div>
    <div role="group" class="r-buttons" aria-label="动作位置范围"><button type="button" data-prefix="1:8" aria-pressed="true">1–8</button><button type="button" data-prefix="1:16" aria-pressed="false">1–16</button><button type="button" data-prefix="17:32" aria-pressed="false">17–32</button><button type="button" data-prefix="1:32" aria-pressed="false">1–32</button></div></figcaption>
    <p>固定同一观测与噪声，每次把一个时距的预测换成当前特征，同时重算目标池和联合注意力的条件。色条表示所选位置上的平均动作改变量，三行使用同一刻度。<strong>替换 +1.6 秒预测时，69.3% 的改变量集中在后 16 步。</strong></p>
    <div class="prefix-display"><div id="prefix-rows"></div><div class="position-box"><div id="position-plot"></div><div class="position-axis"><span>1</span><span>8</span><span>16</span><span>24</span><span>32</span></div></div></div>
@@ -1054,28 +1008,28 @@
   <p>另一种拆分方法让我们看清远端信息从哪里进入动作专家。保持目标池不变，只更新联合注意力的缓存。然后反过来固定缓存，只更新目标池。替换 1.6 秒预测时，前一种做法引起的平均动作变化是后一种的 <strong>9.06 倍</strong>。对 0.4 和 0.8 秒做同样的实验，比值分别为 4.83 和 5.88。只观察目标池，会低估另一条路径对远端特征的敏感程度。</p>
 </article>
 <div class="shell-stage r-section">
-<div class="r-split goal-peek"><div><small>12,000 &nbsp; / &nbsp; 注意力</small><h3>目标池的权重集中在近端</h3>
+<div class="r-split goal-peek"><div><small>纠偏续训前 &nbsp; / &nbsp; 注意力</small><h3>目标池的权重集中在近端</h3>
  <p>按 50 毫秒的动作间隔计算，第 1 步和第 32 步相差 1.55 秒。目标池给 +0.4 秒的平均权重却始终落在 98.05% 到 98.17% 之间。另一条路径里，+1.6 秒仍占联合注意力分给动态流权重的 13.25%。两条路径的分母不同。</p>
  <a class="r-link" href="#attention">追踪两条读取路径 <span aria-hidden="true">↓</span></a></div>
- <div><small>12,200 &nbsp; / &nbsp; 目标向量</small><h3>32 个目标向量高度相似</h3>
+ <div><small>纠偏续训后 &nbsp; / &nbsp; 目标向量</small><h3>32 个目标向量高度相似</h3>
  <p>续训后的另一次测量中，首末目标平均余弦为 <strong>0.999997</strong>，相对距离约 0.24%。让所有位置共用第 16 步的目标，动作平均改变 0.00081。将目标池输出置零，改变量达到 0.00704。结果更符合多个位置共享一个近期视觉条件的解释。</p>
  <a class="r-link" href="#goal-similarity">检查 32 × 32 矩阵与 18 层门控 <span aria-hidden="true">↓</span></a></div></div>
 </div>
 <details class="inplace" id="readout-study">
-  <summary class="shell-stage"><span class="fold-code">12k / 12.2k</span><span class="fold-title">目标池和联合注意力分别在读什么？</span><i aria-hidden="true"></i></summary>
+  <summary class="shell-stage"><span class="fold-code">读取机制</span><span class="fold-title">目标池和联合注意力分别在读什么？</span><i aria-hidden="true"></i></summary>
   <div class="fold-body">
 <div class="shell-prose chapter-intro reveal">
 
   <h2>目标池与联合注意力的权重分布</h2>
-  <p class="lead">在 WFAN0 的 12k 检查点上，我们从 8 条 SO-101 留出示范中选取 116 个完整窗口，同时记录目标池和联合注意力的权重。<strong>两条路径采用不同的归一化范围。</strong>比较时距偏好时，需要先将联合注意力限制在动态分区内，再计算各时距的相对占比。</p>
+  <p class="lead">我们使用纠偏续训前的 WFAN0，从 8 条 SO-101 留出示范中选取 116 个完整窗口，同时记录目标池和联合注意力的权重。<strong>两条路径采用不同的归一化范围。</strong>比较时距偏好时，需要先将联合注意力限制在动态分区内，再计算各时距的相对占比。</p>
   <p>只看分给动态记忆的注意力，1.6 秒分区在<a class="path-jump" data-lane="goal" href="#attention">路径 01 · 未来目标池</a>中平均占 <strong>0.00042%</strong>，在<a class="path-jump" data-lane="joint" href="#joint-attention">路径 02 · 联合注意力</a>中占 <strong>13.25%</strong>。这说明只看目标池会漏掉动作专家对远端预测的读取。</p>
   <p>在同一观测和初始噪声下，我们用当前特征替换 1.6 秒的预测。<a class="path-jump" href="#route-test">分路径对照</a>显示，只更新联合注意力的条件缓存，平均动作改变量是只更新目标池时的 <strong>9.06 倍</strong>。这个比值衡量离线动作输出对替换的敏感度，不能据此推断任务成功率。</p>
-  <a class="sdh-jump" href="#stream-attention"><span>12,200 步 · 三流注意力 ↓</span><span>末步动态权重为首步的 <strong>2.34 倍</strong></span><span><strong>116/116</strong> 个窗口后段均值更高</span></a>
+  <a class="sdh-jump" href="#stream-attention"><span>续训后 · 三流注意力 ↓</span><span>末步动态权重为首步的 <strong>2.34 倍</strong></span><span><strong>116/116</strong> 个窗口后段均值更高</span></a>
 </div>
 <figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
   <header class="attention-heading">
     <div>
-      <span class="eyebrow" data-lane="goal">01　/　FUTURE GOAL POOL　/　SO-101　·　12K</span>
+      <span class="eyebrow" data-lane="goal">01　/　FUTURE GOAL POOL　/　SO-101</span>
       <h3 id="attention-title">每一步的注意力分配</h3>
     </div>
     <div class="switches" role="group" aria-label="选择注意力头">
@@ -1126,7 +1080,7 @@
   <p class="technical-caption">每个查询通过 128 维、4 头注意力汇聚 384 个 token，经投影得到 1024 维目标向量。各层门控参数从零初始化。</p>
 </article><figure class="shell-stage reveal" id="joint-attention" aria-labelledby="ja-title">
   <header class="ja-header">
-    <div><span class="eyebrow" data-lane="joint">02　/　JOINT ATTENTION　/　SO-101　·　12K</span>
+    <div><span class="eyebrow" data-lane="joint">02　/　JOINT ATTENTION　/　SO-101</span>
       <h3 id="ja-title">动作专家怎样读取三个时距？</h3>
     </div>
     <a class="ja-back" href="#attention">对照目标池 ↑</a>
@@ -1242,7 +1196,7 @@
 </figure><figure class="shell-stage reveal" id="stream-attention" aria-labelledby="sdh-title">
   <header class="sdh-head">
     <div class="sdh-title">
-      <span class="eyebrow">SO-101　/　STEP 12,200　·　离线分析</span>
+      <span class="eyebrow">SO-101　/　纠偏续训后　·　离线分析</span>
       <h3 id="sdh-title">动作序列后段，动态流占比更高</h3>
       <p>在 8 条留出示范上，我们按动作位置汇总联合注意力分给动态流 D 的权重，比较动作块内 32 个位置的分布。</p>
     </div>
@@ -1313,9 +1267,9 @@
 <div class="open-study" id="goal-profile">
   <div class="fold-body">
 <section class="shell-stage goal-study" id="goal-similarity" aria-labelledby="similarity-title">
-   <div class="g-lead"><div class="issue">FUTUREGOALPOOL &nbsp; / &nbsp; SO-101 · 12,200</div>
+   <div class="g-lead"><div class="issue">FUTUREGOALPOOL &nbsp; / &nbsp; SO-101</div>
    <h3 id="similarity-title">逐对查看目标向量的差异</h3>
-   <p>使用纠偏续训后的 12,200 步权重，直接比较池化投影后的 1,024 维向量。即使两个查询读同一个时距，它们仍可能看向不同位置，或从同一片区域提取不同的信号。</p></div>
+   <p>我们在纠偏续训后直接比较池化投影后的 1,024 维向量。即使两个查询读同一个时距，它们仍可能看向不同位置，或从同一片区域提取不同的信号。</p></div>
    <figure class="cos-lab">
     <div><div class="matrix-title"><b>32 × 32</b><span>行与列均为动作位置</span></div>
      <div class="cos-frame"><canvas id="cos-map" width="704" height="704" aria-label="目标相似度矩阵，拖动或使用旁边两个滑块读取数值"></canvas><i id="cos-point"></i></div>
@@ -1331,11 +1285,11 @@
    <p>每层给条件向量加上 tanh(γ<sub>ℓ</sub>) × g<sub>i</sub>。条形长度表示加入项的平均 L2 范数。选择一层，比较它加入了多少信号，以及首末目标让这项信号改变了多少。</p></figcaption>
    <div id="gate-bars" role="group" aria-label="选择专家层"></div>
    <div id="gate-detail" aria-live="polite"></div>
-   <p class="r-caption">由检查点门控系数和保存的目标向量按公式复算，未包含低精度相加时的舍入及后续网络变换。门控正负表示加权方向，无法直接推断任务贡献。</p></figure>
+   <p class="r-caption">根据模型的门控系数和记录的目标向量复算，未包含低精度相加时的舍入及后续网络变换。门控正负表示加权方向，无法直接推断任务贡献。</p></figure>
 <div class="goal-change" id="shared-goal"><h4>让全段共享一个目标，动作会变多少？</h4>
  <p>第 16 步的时间是 0.8 秒。把每个查询的时间都改成它，所有位置得到同一个目标，仍能读取三组预测。倒序实验只反转查询时间，动作位置顺序和其他条件都保持不变。</p>
  <div class="r-scroll" role="region" aria-label="目标池干预结果" tabindex="0"><table class="r-table"><thead><tr><th scope="col">查询设置</th><th scope="col">动作改变量</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead><tbody><tr><th scope="row">原始逐步查询</th><td>0.0000000</td><td>0.0912637</td><td>—</td></tr><tr><th scope="row">共享第 16 步 · 0.80 s</th><td>0.0008086</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">共享第 1 步 · 0.05 s</th><td>0.0008129</td><td>0.0912641</td><td>+0.0000004</td></tr><tr><th scope="row">共享第 32 步 · 1.60 s</th><td>0.0008130</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">倒置查询时间顺序</th><td>0.0008124</td><td>0.0912597</td><td>−0.0000040</td></tr><tr><th scope="row">目标池输出置零</th><td>0.0070443</td><td>0.0923356</td><td>+0.0010719</td></tr></tbody></table></div>
- <p>目标池置零引起的动作变化是共享第 16 步目标的 <strong>8.71 倍</strong>，8 条示范的 MAE 均上升。固定或倒置时间时，MAE 变化绝对值都不到 0.000005。这个检查点会用目标池提供的条件，对精确查询时刻的依赖却很弱。</p>
+ <p>目标池置零引起的动作变化是共享第 16 步目标的 <strong>8.71 倍</strong>，8 条示范的 MAE 均上升。固定或倒置时间时，MAE 变化绝对值都不到 0.000005。在这些窗口上，动作生成依赖目标池提供的条件，对查询时刻的精确取值却不敏感。</p>
  <p>换一份初始动作噪声，保持观测和预测不变，原模型的平均动作差为 <strong>0.02089</strong>。同一份预测可以伴随不同动作。当前实现没有在每次去噪后根据候选动作重算未来，也没有要求每条轨迹和预测逐一吻合。是否出现左右手选择冲突，还需标注多解场景。</p>
  <details class="r-details"><summary>配对、精度与统计方法</summary><div><p>8 条原任务留出示范，共 116 个完整窗口。每窗 8 份固定初始噪声，在相同观测下配对 928 次。每次预测 32 步、12 个有效维度，使用 10 次 Euler 更新。动作改变量比较两种生成结果，MAE 比较生成动作与示范。更换噪声的参照在每窗对 8 份原始输出两两比较。目标向量采用 BF16 存储，余弦和距离在导出后用双精度计算。</p>
  <p>区间按示范分组有放回重采样，枚举 8⁸ 种抽法，未校正多重比较。不同版本与不同窗口集的 MAE 不宜直接相减。</p>
@@ -1346,7 +1300,7 @@
 <article class="shell-prose narrative" id="timing-result">
   <div class="study-kicker">06.3　目标向量</div>
   <h3>时间查询带来了多少区分度？</h3>
-  <p>把一个位置的目标向量换到另一个位置，与把同一位置的目标换到另一次观测中，产生的差别并不对称。前者比较同一场景里的时间分工，后者比较视野和状态更新后，目标向量会改变多少。在这份 12,200 步检查点上，跨观测变化明显大于同一观测内首末位置的差异。</p>
+  <p>把一个位置的目标向量换到另一个位置，与把同一位置的目标换到另一次观测中，产生的差别并不对称。前者比较同一场景里的时间分工，后者比较视野和状态更新后，目标向量会改变多少。在纠偏续训后的模型中，跨观测变化明显大于同一观测内首末位置的差异。</p>
   <p>对应的动作替换也显示，保留一个共享目标与彻底移除目标之间有可测差别。32 步共用第 16 步的目标，动作 MAE 几乎不变。把整个目标池输出清零，8 条示范的 MAE 都升高。<strong>就这项任务而言，目标池更像是在提取当前场景下各步都能用的近期条件。</strong>动作序列仍有各自的位置表示，联合注意力也在每轮更新，所以接近的目标向量完全可以产生不同的关节动作。</p>
 </article>
 <article class="shell-prose narrative" id="velocity-comparison">
@@ -1366,7 +1320,7 @@
   </div>
   <figure class="shell-stage dark horizon-test reveal" id="endpoint-test" aria-labelledby="test-heading" data-condition="endpoint">
     <figcaption>
-      <span class="issue">FIG. 03 &nbsp; / &nbsp; LIBERO &nbsp; · &nbsp; WFAN0</span>
+      <span class="issue">FIG. 02 &nbsp; / &nbsp; LIBERO &nbsp; · &nbsp; WFAN0</span>
       <h3 id="test-heading">单终点与三时域对照</h3>
       <div class="switches" role="group" aria-label="选择可用的预测时刻">
         <button type="button" data-condition-choice="endpoint" aria-pressed="true" aria-controls="test-display">仅终点</button>
@@ -1405,7 +1359,7 @@
 <article class="shell-prose essay reveal">
   <h3>固定当前视觉信息的真机示范对照</h3>
   <p>这里沿用原始评测的 128 个窗口，只对有示范动作的时刻计算误差。固定同一份 SO-101 权重，我们做了两次干预。把动态流 D 整体置零，动作 MAE 从 <span data-mask="normal"></span> 升到 <span data-mask="zero_d"></span>。但 D 中也有当前画面。保留当前特征，只把三个预测都替换为当前特征，MAE 为 <span data-mask="erase_future"></span>，点估计略低于完整模型。</p>
-  <p>动作专家对动态流的整体输入敏感，但本次离线评测没有观察到预测内容本身降低动作误差。要测量多时距读取对控制的贡献，需要在相同条件下分别训练单终点和多时距版本，再用相同布局做闭环对照。</p><a class="text-link" href="#e2">查看时间尺度与目标读取的独立对照 →</a>
+  <p>动作专家对动态流的整体输入敏感，但本次离线评测没有观察到预测内容本身降低动作误差。要测量多时距读取对控制的贡献，需要在相同条件下分别训练单终点和多时距版本，再用相同布局做闭环对照。</p>
 </article>
 <article class="shell-prose essay reveal" id="evidence-scope">
   <h3>不同干预条件下的结果解释</h3>
@@ -1415,99 +1369,24 @@
 </article>
   </div>
 </details>
-<details class="inplace paper-inset" id="causal-study">
-  <summary class="shell-stage"><span class="fold-code">E1 / E2</span><span class="fold-title">如何用四组独立训练拆分当前视觉与未来预测的作用？</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body paper">
-<div class="shell-stage r-section"><div class="priority-row"><div><small>下一项关键检验 · 计划中</small><h3>四个版本，分别训练</h3></div>
- <ol><li>仅语义与历史</li><li>加当前 DINOv3</li><li>再加单时距预测</li><li>完整三时距预测</li></ol>
- <p>共享动作专家的结构和初始化规则，匹配数据、训练预算与评测布局。先看当前视觉带来多少改善，再看单时距与三时距是否继续提高零补抓完成率。</p></div></div>
-<div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="four-policies" class="experiment-protocol r-protocol"><div class="protocol-label"><span>优先对照 · E1 / E2</span><span class="status-pill">方案 · 尚无结果</span></div><h2>把当前视觉和未来预测的作用分开</h2><p>现有的输入替换只检查已经学好的动作专家。最优先的训练对照把 E1 的当前特征组与 E2 的单时距组连起来，再加一个只读语义和历史的参照。四组都从同一套共享参数初始化，按相同顺序看数据，匹配训练步数、动作专家容量、评测场景与控制预算。</p><p><b>① 语义 S + 历史 H。</b> 移除目标池和 D 的直接读取，保留语义中的多视角视觉输入。这一组检验不额外读取 DINOv3 当前特征时的能力。</p><p><b>② 增加当前 DINOv3。</b> 恢复两条读取路径，读取 [C, C, 0]。这一步也引入了读取结构，需要记录参数量和耗时。</p><p><b>③ 增加单时距预测。</b> 只提供 +1.6 秒预测，按 E2 的池化规则构造 384 个位置。<b>④ 完整三时距。</b> 读取 +0.4、+0.8 和 +1.6 秒，匹配 384 个位置和逐步查询。</p><p>主比较保持辅助预测监督相同，以隔离进入策略的信息。另行关闭世界模型训练损失，才能检验去掉这项监督的影响。按种子和场景配对，先报告整局成功率与零补抓完成率，再看阶段、用时和推理成本。不能用固定权重下的 P = C 代替独立重训。</p></section><section class="experiment" id="comparison-plan">
-<h2>进一步比较时间信息与训练策略</h2><p>上面的推理干预固定一份权重。要检验模型在训练中学会了什么，还需要匹配训练预算，分别改变时间信息和读取方式。</p>
-<p>E2 用 2 × 2 设计分离两个变量。视觉记忆取单终点或三个时距，动作条件取共享目标或逐动作查询。四组共用相同的视觉骨干、初始化、训练数据顺序、预算、动作长度和执行前缀。单终点组保留相同的 token 预算，用终点信息构造各分组，同时记录重复与池化方式。</p>
-<p>四组实验均使用 WFAN0 的内部变体。比较时记录任务成功率、实际执行前缀的动作误差、延迟与显存。不同策略的接口与训练差异见<a href="#lawam">附录 B</a>。</p>
-<h3>早期双模型对照 · 均为 12k</h3><p>两份旧检查点的<a href="#pilot">控制日志</a>比较跨轮目标变化与推理耗时。该批记录早于纠偏续训，和本轮 12,200 步的试跑分别汇总。</p>
-
-<details class="boundary"><summary>训练划分、配对布局与计分规则</summary>
-<p>两者最终划分均为 120 条训练、8 条留出。WFAN0 前 2k 步只用 80 条训练示范。后续离线对照固定同一组 116 个完整窗口、归一化、掩码、积分器和噪声样本，按示范配对汇总前缀、分时段、关节与夹爪误差。</p>
-<p>真机按初始布局配对，固定相机、道具、执行前缀与时间上限，交替模型顺序。预先定义每个阶段的完成条件，统计至少完成 k 个阶段的回合比例与整回合成功率。人工干预单列，失败回合保留。相同布局的重复试验按布局成组计算区间。</p>
-</details>
-
-<p><a href="#generalization">回看真机起始条件 ↑</a></p></section><section id="hidden-progress" class="experiment-protocol r-protocol"><div class="protocol-label"><span>记忆与纠偏</span><span class="status-pill">方案 · 尚无结果</span></div><h2>进度可观测性与历史依赖</h2><p>在仿真中构造早期操作历史不同的成对试次，使指令、当前画面和最近 0.7 秒的状态序列相同，而正确的后续动作取决于更早的操作。另设保留可见进度标记的对照组。排查残余视觉线索后，比较两组的下一目标选择准确率与整局完成率。当两种历史产生完全相同的策略输入时，仅凭窗口内的信息无法区分它们。</p><p>纠偏效率单独建组。两种 12k 模型都增加同一批 34 条训练示范，用相同混合比例再训练 200 步，共用 8 条留出纠偏示范和新布局。比较各自前后变化与变化之差，并复核原任务是否退化。</p></section>
-</article></div>
-  </div>
-</details>
-<details class="inplace dark-inset" id="robot-ablation">
-  <summary class="shell-stage"><span class="fold-code">SO-101</span><span class="fold-title">真机闭环消融与补抓统计</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body">
-  <div class="study-plan shell-stage reveal">
-    <div><span class="issue">NEXT &nbsp; / &nbsp; 评测设计</span>
-    <h3>固定权重下的闭环干预</h3>
-    <a class="text-link" href="#so101-ablation">五组消融与计分规则 ↗</a></div>
-    <ol>
-      <li><strong>替换预测内容。</strong><p>在同一份 12,200 步权重上比较 A 和 E。A 保留三个时距的视觉预测，E 在三个时距均使用当前特征。两组均保留目标池和联合注意力。</p></li>
-      <li><strong>分解任务完成率。</strong><p>在配对布局上统计零补抓完成率和允许补抓的整局完成率。两者之差为依靠补抓完成任务的回合占全部有效回合的比例。另行记录每局补抓次数与完成用时。</p></li>
-      <li><strong>隔离两条信息路径。</strong><p>分别关闭目标调制、屏蔽联合注意力中的动态键，再同时施加两项干预。按动作阶段统计首次失误的位置及后续恢复率。</p></li>
-    </ol>
-  </div><div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="so101-ablation" class="robot-protocol">
-  <div class="protocol-label"><span>SO-101 / 12,200 步</span><span class="status-pill">拟开展 · 真机</span></div>
-  <h2>输入消融的配对评测协议</h2>
-  <p>固定 WFAN0 的 12,200 步检查点与控制器参数，在相同布局下配对比较各输入条件。主要指标为零补抓完成率，同时报告整局完成率与耗时。<a href="#bowl-completion">两套部署的起始状态对照</a>单独报告，不计入这项消融。</p>
-  <h3>预测内容对照组 A 与 E</h3>
-  <p>A 读取预测特征。E 用当前特征 C 替换三个时距的 P<sub>τ</sub>，因此差分为零。两组保留同样的 384 个动态 token、位置与时间编码、目标池和联合注意力。两组之差衡量固定策略对未来内容的敏感性。</p>
-  <div class="mode-list" aria-label="五种推理条件">
-    <div><b>A</b><strong>完整模型</strong><span>两条路径都读取原始动态记忆。</span></div>
-    <div><b>E</b><strong>静态未来</strong><span>两条路径均保留，输入改为 [C, C, 0]。</span></div>
-    <div><b>B</b><strong>关闭目标调制</strong><span>把逐层目标调制项置零，联合注意力照常读取动态记忆。</span></div>
-    <div><b>C</b><strong>屏蔽动态键</strong><span>从构建缓存的第一层起，在联合注意力中屏蔽动态流的键，保留目标调制。</span></div>
-    <div><b>D</b><strong>关闭双路径</strong><span>同时施加 B 和 C，保留语义及状态历史。</span></div>
-  </div>
-  <h3>布局配对与执行顺序</h3>
-  <p>先拍照固定 6 种常规布局与 6 种首碗位置有变化的布局。每次恢复到同一初始摆位和双臂起点。每类布局各有 3 次 A 先、3 次 E 先。按布局配对，分别汇报两类结果。若同时复测 π₀.₅，每种布局增加一局，每类布局覆盖三种条件的全部 6 种顺序，共 36 局。π₀.₅ 用于对比部署表现，机制分析只比较 WFAN0 内部变体。</p>
-  <p>各组固定相机、夹爪配置、32 步动作窗口、10 次积分和每轮 16 个控制周期。试验前统一规定时限。记录从第一条动作指令到夹爪脱离、五只碗在盘中稳定叠放两秒为止的时间。</p>
-  <h3>回合级计分与补抓事件</h3>
-  <ul class="score-rules">
-    <li><strong>零补抓完成率</strong>以全部有效回合为分母。五只碗均一次抓稳且最终完成，才计入分子。抓空、滑脱或放偏后重新抓取同一只碗，记一次补抓。连续的夹爪保持指令只算一次抓取。</li>
-    <li><strong>整局完成率</strong>同样以全部有效回合为分母，允许自主补抓。超时、人工扶碗或人工接管记为未自主完成。另记首个失误阶段、最终叠好数量和完成用时。</li>
-    <li><strong>故障与复测</strong>保留每次启动的记录。仅剔除有独立证据支持的机械臂故障，记录原因并补跑同一条件。报告原始次数、剔除次数和有效回合数，控制器报错或操作者停止本身不能决定成败。</li>
-  </ul>
-  <p>先数同一布局下双方都成功、仅一方成功和双方都失败的次数。用时差只比较双方都完成的布局，并注明配对数。首轮用于识别失误模式。若几乎没有失败，继续在预先选定的变化布局中复测，常规与变化布局分开报告。</p>
-  <details class="boundary"><summary>双路径的交叉消融</summary>
-    <p>在同一组布局重测 A、B、C、D，平衡出场顺序。对照 A 与 B、C 与 D，检验目标调制在另一条路径开启或关闭时的作用。对照 A 与 C、B 与 D，检验联合注意力读取动态记忆的作用。E 保留两条路径，不能代替 D。</p>
-    <p>这些操作无需重新训练。若要估计训练时引入预测信息的收益，仍需按 <a href="#e1">E1</a> 匹配重训。要判断纠偏示范本身的贡献，可从同一 12k 状态出发，分别用原始数据和混合数据继续训练 200 步，再配对评测。</p>
-  </details>
-</section>
-</article></div>
-  </div>
-</details>
-<details class="inplace dark-inset" id="ablation-matrix">
-  <summary class="shell-stage"><span class="fold-code">实验矩阵</span><span class="fold-title">交互消融矩阵与已核验数据</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body">
-<section id="experiment-matrix" class="dark chapter ablation-section research-matrix">
-<div class="shell-prose chapter-intro reveal"><span class="eyebrow">消融实验矩阵</span><h2>各项干预的设计与测量</h2><p class="lead">逐项查看训练条件、固定权重下的输入干预和多时距预测误差。尚未完成的对照单独标记。</p></div>
-<div class="shell-stage ablation-workspace reveal"><div id="ablation-tabs" class="ablation-tabs" role="tablist" aria-label="消融实验类别"></div><div id="ablation-panel" class="ablation-panel" role="tabpanel"></div></div><div class="shell-prose ablation-links"><a href="#study-protocol" class="text-link">完整实验协议与判定规则</a><a href="#training" class="text-link">训练损失与梯度细节</a></div>
-</section>
-  </div>
-</details>
 <article class="shell-prose narrative" id="discussion">
   <div class="study-kicker">06.5　讨论与结论</div>
   <h3>从未来特征到动作生成</h3>
   <p>WFAN0 研究的是如何将少数未来时刻的空间预测用于一整段连续动作。模型为每个动作位置引入预定执行时刻，同时保留跨时距的空间网格，供动作专家在去噪过程中反复查询。每轮重规划都根据最新观测更新预测，使有限的 1.6 秒预测窗口能随长程任务向前移动。</p>
   <p>两条路径的测量结果揭示了一个重要区别。<strong>赋予各个动作位置独立的时间查询，并不保证它们会学到彼此不同的目标。</strong>在留出示范上，目标池对近期预测分配了较高权重，不同位置的目标向量也很接近。分路径干预则显示，改变远端预测仍能通过联合注意力影响生成动作。仅观察目标池的权重，会遗漏这部分影响。</p>
-  <p>还剩下一个直接关系控制效果的问题。假如训练时只给动作专家当前空间特征，它能否学到同样好的策略？我们将语义与历史、增加当前视觉、增加单终点和完整三时距列为四组独立训练对照。保持训练数据、计算预算和执行协议可比，再按同一批场景比较整局完成、零补抓完成和用时，才能估计未来预测对实际控制的增益。</p>
+  <p>固定权重的干预可以检验已训练策略如何使用预测信息。要判断这些信息在训练中带来了多少闭环收益，还需在相同数据、计算预算和控制协议下，分别训练只读取当前特征、加入单终点预测和加入三时距预测的策略，比较它们在同一组场景上的整局完成率。</p>
 </article>
 </section>
 
 <section class="paper chapter one-chapter" id="resources">
 <div class="shell-stage r-section">
-<header class="r-head"><div class="issue">07 &nbsp; / &nbsp; 技术附录</div><h2>证据索引、方法对照与实验协议</h2></header>
+<header class="r-head"><div class="issue">07 &nbsp; / &nbsp; 技术附录</div><h2>预测误差统计与方法对照</h2></header>
 </div>
 <details class="inplace paper-inset" id="audit">
   <summary class="shell-stage"><span class="fold-code">A</span><span class="fold-title">预测精度与输入干预</span><i aria-hidden="true"></i></summary>
   <div class="fold-body paper">
 <div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="evidence"><h2>证据来源与待核对项</h2><div class="technical-table-wrap"><table><thead><tr><th scope="col">项目</th><th scope="col">已有支持</th><th scope="col">待补证据</th></tr></thead><tbody><tr><th scope="row">架构</th><td>已检查源码与三份历史配方。核心文件：WFANVLATemporal.py、temporal_expert.py、tristream_expert.py。</td><td>每个已报告策略对应的准确源码、配置与权重。</td></tr><tr><th scope="row">SO-101 五碗</th><td>首碗纠偏数据划分与部署步数已核对。翘碗条件下已有两组的整局完成率差值。</td><td>同布局逐局成败、补抓、人工介入和故障剔除记录。</td></tr><tr><th scope="row">LIBERO</th><td>1,943/2,000，已按套件聚合核对算术。</td><td>3k 续训检查点完整谱系及独立复现。</td></tr><tr><th scope="row">RoboSPA</th><td>分任务族聚合；每任务、每等级 100 回合。</td><td>实际评测权重、已接受场景/指令编号与回合轨迹。</td></tr><tr><th scope="row">诊断指标改善</th><td>已核验 12k 检查点的三个时距特征预测误差和七组固定权重下的输入干预结果。</td><td>D 包含当前特征，置零 D 不能单独检验未来信息的作用。仍需在匹配条件下重训并比较闭环表现。</td></tr><tr><th scope="row">视频</th><td>负责人确认的 RoboSPA 仿真自主执行。</td><td>检查点、回合/seed、播放倍速与叠加可视化配置。</td></tr><tr><th scope="row">速度与泛化</th><td>已有五碗实机的指令时序记录，训练配置涵盖多种本体接口。</td><td>相同硬件和负载下的延迟对照，以及在未参与训练的机器人本体上的迁移评测。</td></tr></tbody></table></div><p>优先工作见<a href="#study-protocol">实验方案</a>。本地草稿附有源码与主张的核对记录；网页未打包原始交接档案、权重或内部基础设施路径。</p></section><section id="step12000-audit"><h2>step12000：已核验的真机离线证据</h2><div data-step12000-summary></div><p><a href="#heatmap-replay">查看三时点真机热力图与审阅关键帧</a> · <a href="#experiment-matrix">查看Z1 / Z2完整看板</a></p></section>
+<section id="step12000-audit"><h2>留出示范上的预测误差与输入干预</h2><div data-step12000-summary></div><p><a href="#visual-evaluation">不同预测时距的误差 ↑</a> · <a href="#vision-controls">输入替换对动作的影响 ↑</a></p></section>
 </article></div>
   </div>
 </details>
@@ -1532,7 +1411,7 @@
     <div class="track-title"><b>LaWAM</b><span>CHEN ET AL.  ·  v2</span></div>
     <div class="track-graphic" aria-hidden="true"></div><h4></h4><p></p>
   </div><div class="track track-1">
-    <div class="track-title"><b>WFAN0</b><span>12K &nbsp; / &nbsp; SO-101</span></div>
+    <div class="track-title"><b>WFAN0</b><span>SO-101</span></div>
     <div class="track-graphic" aria-hidden="true"></div><h4></h4><p></p>
   </div></div>
   <div class="figure-note">机制示意。图中 T 表示各自动作块的终点，图示不假定两者时长或控制频率相同。 <a href="https://arxiv.org/html/2606.15768v2" target="_blank" rel="noopener">LaWAM v2 · Sec. 3 &amp; App. E ↗</a></div>
@@ -1545,7 +1424,7 @@
     <p>LaWAM 的 Alternate-DiT 在语义上下文与当前和终点特征之间交替读取。WFAN0 增加了带时距标记的多时刻记忆。动作位置以任务语义、因果状态历史和动作结束时刻为条件，通过 FutureGoalPool 从完整记忆读取目标，交给各层门控。动作专家还会在每次去噪时，通过联合注意力再次读取包括动态记忆在内的条件和动作序列。</p>
     <p>两者还存在本体输入与动作表示差异。LaWAM 原文用视觉和语言作输入、采用末端执行器动作标签。本次 WFAN0 真机配置读取机器人状态，输出 SO-101 的双臂绝对关节目标。因此，仅用两篇报告中的数字不能分离时间接口的贡献。</p>
     <h3>A.3　哪些参数会被训练？</h3>
-    <p>LaWAM 第二阶段允许未来特征损失更新前向解码器。WFAN0 的 SO-101 12k 配方固定解码器参数，同时保留预测损失穿过解码器、回到时间桥的梯度路径。动作损失在预测表示进入动态流之前停止回传。这两处设置分别决定哪些参数会更新，以及一项损失能训练哪些上游模块。</p>
+    <p>LaWAM 第二阶段允许未来特征损失更新前向解码器。WFAN0 的 SO-101 配方固定解码器参数，同时保留预测损失穿过解码器、回到时间桥的梯度路径。动作损失在预测表示进入动态流之前停止回传。这两处设置分别决定哪些参数会更新，以及一项损失能训练哪些上游模块。</p>
     <p>正文中的单终点实验共用同一份 WFAN0 权重，只移除两个近期时距的动态输入。这样的干预保留了 WFAN0 的其他结构和训练历史。若要比较两套完整策略，还需统一观测、动作接口、训练预算和闭环评测协议。</p>
     <p class="appendix-links"><a href="https://arxiv.org/html/2606.15768v2">Chen et al. · LaWAM v2, Sec. 3, E.3–E.6 ↗</a><a href="#architecture">返回 WFAN0 架构 ↗</a><a href="#forecast-study">查看单终点干预 ↗</a></p>
   </div>
@@ -1553,32 +1432,7 @@
   </div>
 </details>
 
-<details class="inplace paper-inset" id="study-protocol">
-  <summary class="shell-stage"><span class="fold-code">C</span><span class="fold-title">E0–E6 研究协议与判定规则</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body paper">
-<div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="contact-test" class="experiment-protocol r-protocol"><div class="protocol-label"><span>验证链 · 视觉到动作</span><span class="status-pill">方案 · 尚无结果</span></div><h2>预测表征与接触结果的一致性</h2><p><b>空间分区与接触事件。</b>在接触前固定观测起点，预先定义抬升和滑脱的判定规则。分别标注机械臂、夹爪、操作对象、目标区和背景，采用一致的遮挡规则划分互斥区域。分区比较模型预测和当前特征基线的误差。用一组示范校准抬升判别阈值，再用独立的留出示范评估抬升与未抬升的可分性。</p><p><b>预测与动作的一致性。</b>固定视觉预测，改变初始动作噪声，标注先发生运动的机械臂、操作对象和接触区域。仅在双臂均可独立完成动作的条件下，统计预测变化与实际轨迹的一致率。现有目标池实验已测量动作分散度，尚未标注左右臂选择是否与预测一致。</p><p><b>实际前缀与延迟。</b> 同步记录取像、推理、发令和关节反馈时间。在同一批观测上替换预测，按每轮实际推进位置比较原始目标，再离线重放限速器，逐条比较指令。实际反馈需新的配对闭环试验。固定安全控制参数，在多档延迟下比较两套策略的衰减，再单独检验显式延迟输入。</p><p><b>空间预算和预测跨度。</b> 固定 384 个位置，分别训练 64/64/256、256/64/64、64/256/64 三种分配。另行比较一、二、三个时距以及延伸到 3.2 秒的版本。以共同有效窗口评估，并单列各版本失去的尾部监督比例。</p></section><section class="experiment-protocol" id="e0"><div class="protocol-label"><span>E0 / 前置条件</span><span class="status-pill">计划中 · 未执行</span></div><h2>将证据绑定到准确实验产物</h2><p class="experiment-question">另一轮运行能否准确重建已报告的策略与评测集合？</p><p><strong>收集：</strong>源码 commit 与本地差异、完整解析配置、权重和归一化器哈希、数据清单、环境/评测器版本、通过筛选的场景编号与指令分配、随机种子、动作块长度、执行前缀、回合上限；同时保留成功和失败回合。</p><p><strong>具体缺项：</strong>22k 导出是中期模型；RoboSPA 引用更晚的中期检查点及任务族适配权重。LIBERO 的 3k 续训聚合尚未与随附 1k 阶段配置完整绑定。取得实际评测权重后，才能声称复现对应分数。</p><p><strong>产物 / 判定：</strong>带版本的运行清单和逐回合日志。若无法拿到准确产物，将新实验标为新的受控复现实验，单独报告其分数，不混入历史结果表。</p><!-- TODO[中文-E0]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section class="experiment-protocol" id="e1"><div class="protocol-label"><span>E1 / 核心 / P0</span><span class="status-pill">计划中 · 未执行</span></div><h2>未来预测信息是否改善控制？</h2><p class="experiment-question">保持模型容量与训练监督一致，只改变进入 D 的信息。</p><div class="technical-table-wrap"><table><thead><tr><th scope="col">变体</th><th scope="col">各时刻 D 的输入</th><th scope="col">解释</th></tr></thead><tbody><tr><th scope="row">完整未来</th><td>[C, P<sub>τ</sub>, P<sub>τ</sub> − C]</td><td>使用未来预测特征。</td></tr><tr><th scope="row">仅当前</th><td>[C, C, 0]</td><td>保留相同的 384 个 token、读取器维度、空间/时间编码与目标读取器。</td></tr></tbody></table></div><p><strong>两组均重训：</strong>配对初始化种子，固定数据及顺序、优化器、训练步数、H、动作专家、损失和评测协议。两组均保留相同潜变量/未来特征辅助损失。这样检验的是经 D 读取 P 的价值，不能直接回答全部世界预测监督是否有效。仅在测试时替换为当前特征可作为敏感性检查，不能充当核心因果结果。</p>
-<details class="boundary"><summary>任务选择、重训预算与结果判定</summary>
-<p><strong>第一轮：</strong>选择瓶杯与铃/微波炉/物体两个任务族；各 50 个 L3 + 50 个 L5 示范，适配 10k 步；固定动作块 32、执行前缀 10、步数上限 1,200/1,600。每变体用 3 个训练种子，每等级 100 个通过可行性筛选的场景；固定各组的场景/指令配对。</p><p><strong>预算：</strong>2 × 2 × 3 = 12 次训练，2,400 个评测回合。若已有完整模型缺少多种子控制组，也需纳入重训预算。可选完整 LIBERO 确认：2 变体 × 3 种子 × 2,000 回合 = 12,000 回合。GPU 时长与实际耗时需先做小规模估算，此处不预设。</p><p><strong>报告 / 判定：</strong>最终成功率、逐阶段完成率、成对胜负及每个训练种子的结果。区间估计需考虑共享场景与训练种子；可报告种子内成对场景 bootstrap 及种子间离散程度。提前固定主任务、权重与汇总方式。只有跨种子/任务方向一致、且不确定性支持正向效果时才宣称收益；无显著差异或结果混合时收窄主张。</p>
-</details>
-<!-- TODO[中文-E1]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section class="experiment-protocol" id="e2"><div class="protocol-label"><span>E2 / 主要贡献 / P0</span><span class="status-pill">计划中 · 未执行</span></div><h2>区分多时间尺度记忆与动作时间目标</h2><p class="experiment-question">多个预测时刻与逐动作时间查询是否各自有效？</p><p><strong>因素 A — 预测时间多样性：</strong>完整 {0.4, 0.8, 1.6} 秒记忆，对比仅将 1.6 秒预测按同样的 64 + 64 + 256 槽位池化。单时刻组的所有记忆 token 使用真实的 1.6 秒来源时间编码。训练仍保留三个时刻的预测辅助目标，检验读取内容而非监督数量。</p><p><strong>因素 B — 动作时间差异：</strong>逐步结束时刻查询 t<sub>i</sub> = 0.05i，对比所有动作共享 0.8 秒查询。保持目标池化器、门控、维度和参数一致。采用 2 × 2 因素设计并匹配训练；可额外增加关闭目标读取的变体，检验整个读取器的作用。</p>
-<details class="boundary"><summary>实验预算、交互效应与判定规则</summary>
-<p><strong>预算 / 指标：</strong>单任务族 4 组 × 3 种子 = 12 次训练，每策略每等级 100 回合，共 2,400 回合；除可复用完全相同的运行外，这属于 E1 之外的预算。报告两因素主效应及交互、阶段时序、最终成功率与延迟。推理时交换查询顺序仅作诊断。</p><p><strong>判定：</strong>因素 A 优于匹配对照，才将收益归于多时间尺度内容；因素 B 有效，才归于动作时间条件化。若仅联合有效，应表述为交互效应。若都无收益，则保留为实现选择，不写成已经验证的改进。</p>
-</details>
-<!-- TODO[中文-E2]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section class="experiment-protocol" id="e3"><div class="protocol-label"><span>E3 / 表示 / P1</span><span class="status-pill">计划中 · 未执行</span></div><h2>显式变化差分是否有用？</h2><p class="experiment-question">P − C 提供归纳偏置，不增加 C、P 之外的新信息。</p><p><strong>对照：</strong>重训 [C, P, P − C] 与 [C, P, 0]，两组读取器输入均为 2,304 维，归一化/投影结构、token 数与预算相同。输入统计量不可避免地变化，因此应将结果解释为表示/条件化效果。</p><p><strong>报告：</strong>至少三个种子的最终成功率、有效动作维度损失、收敛与数据效率曲线。去差分对照和去未来对照应分开。若只有训练损失下降更快、闭环无收益，只能支持优化便利性。</p><!-- TODO[中文-E3]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section class="experiment-protocol" id="e4"><div class="protocol-label"><span>E4 / 历史 / P1</span><span class="status-pill">计划中 · 未执行</span></div><h2>因果历史是否提供有用状态信息？</h2><p class="experiment-question">区分历史信息与额外 token 的作用，并确认状态的真实含义。</p><p><strong>对照：</strong>完整 8 条历史，对比将当前观测状态重复 8 次，保持 token 数、相对时间位置和有效条目掩码一致。可将屏蔽 H 作为次要对照。各组匹配重训，并在回合边界重置历史。</p><p><strong>状态核验：</strong>当前 RoboSPA 官方 getter 返回驱动目标。实测 qpos 变体属于单独的数据/运行时接口实验，需重新采集或一致地重处理状态及归一化器。按预定义标签报告成功率、重复动作、接触及恢复失败。</p><!-- TODO[中文-E4]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section class="experiment-protocol" id="e5"><div class="protocol-label"><span>E5 / 部署 / P0</span><span class="status-pill">分模块计时待执行</span></div><h2>一次重规划的时间花在哪里？</h2><p class="experiment-question">从相机取像到首条指令下发，视觉预测、动作生成和通信分别耗时多久？</p><p>用同一检查点和一组固定观测测量模型各阶段的耗时。真机运行时另行记录取像、推理请求和指令下发的时间戳。</p>
-<details class="boundary"><summary>计时条件与报告要求</summary>
-<p>固定 GPU、数值精度和编译设置，批量为 1。预热 50 次后，至少测量 500 次，每次计时都同步设备。分项记录图像预处理、视觉语言骨干、未来特征预测、条件读取和 10 次流匹配积分的耗时，报告中位数、第 95 百分位数和峰值显存，冷启动单列。</p><p>同时报告硬件、原始计时记录、取像到首条指令的延迟和相邻重规划请求间隔。控制器配置的 50 毫秒指令周期只描述指令下发节奏。</p>
-</details>
-<!-- TODO[中文-E5]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section class="experiment-protocol" id="e6"><div class="protocol-label"><span>E6 / 预测与失败 / P0</span><span class="status-pill">离线预测已核验 · 闭环归因待执行</span></div><h2>将预测质量与失败阶段关联起来</h2><p class="experiment-question">因果预测是否准确，策略又在哪一阶段停止推进？</p><p><strong>预测核验：</strong>在留出轨迹上，使用有效未来掩码，在三个预测时刻比较先验预测 P<sub>τ</sub>、实际未来 DINO 特征与“维持当前”基线 C。报告逐轨迹误差分布、样本量及不确定性。后验重建与因果预测分开统计；在重新使用交接诊断百分比前补齐原始记录。</p>
-<details class="boundary"><summary>失败核验与阶段标注</summary>
-<p><strong>失败归因。</strong>在相同的已接受场景与指令上比较完整策略与仅使用当前特征的策略。记录各阶段完成数，分别标注目标选择、接触、顺序、放置和恢复事件。按评测器的位置、接触与夹爪状态要求复核失败原因，区分阶段决策错误与执行误差。</p><p><strong>产物 / 判定：</strong>带原始计数的阶段存活图、标注的成功/失败视频、检查点与回合编号、叠加脚本及明确播放倍速。特征误差改善只能支持表示质量；需与成对闭环结果关联，才能进一步支持控制改善。</p>
-</details>
-<!-- TODO[中文-E6]: 等实际实验完成后填结果、图、日志路径与复现信息；当前为方案，禁止填入模拟数值。 --></section><section id="reporting"><h2>实验后如何更新主张？</h2><div class="technical-table-wrap"><table><thead><tr><th scope="col">证据</th><th scope="col">可支持表述</th></tr></thead><tbody><tr><th scope="row">仅源码检查</th><td>“实现了多时间尺度记忆和动作时间目标条件化。”</td></tr><tr><th scope="row">匹配协议下 E1 为正</th><td>“在已测任务上，预测特征相较匹配的仅当前特征对照提高成功率。”</td></tr><tr><th scope="row">E2 为正且效应可区分</th><td>具体归因于多个预测时刻、动作时间目标或二者交互。</td></tr><tr><th scope="row">E5 分模块计时</th><td>报告指定硬件与负载下的端到端延迟，以及每个模块的耗时。</td></tr><tr><th scope="row">无收益或结果混合</th><td>报告局限，保留架构描述，不增加缺乏支持的性能结论。</td></tr></tbody></table></div><p>上述拟开展实验的次数仅用于预算。翘碗实测与离线记录分开列示。</p></section>
-</article></div>
-  </div>
-</details>
-
 <div class="shell-stage download-zone"><a href="../results.json" download="WFAN0-results.json">下载报告汇总数据 &nbsp; ↓ JSON</a>
  <a class="home-jump" href="#approach">回到开头 ↑</a></div>
 </section>
-</main><footer class="site-footer shell-stage"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>视觉预测与双臂长程操作</p><a href="#resources">技术说明</a><a href="#study-protocol">实验协议</a></footer></body></html>
+</main><footer class="site-footer shell-stage"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>视觉预测与双臂长程操作</p><a href="#resources">技术说明</a><a href="#discussion">结论</a></footer></body></html>

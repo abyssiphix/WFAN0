@@ -83,8 +83,8 @@ const handoverDrop=(100*(1-pilot.wfan.handover_p50/pilot.pi05.handover_p50)).toF
 const delayCost=pilot.wfan.inference_ms-pilot.pi05.inference_ms;
 const chapters=['approach','architecture','foresight','time-lab','results','comparison','forecast-study','resources'];
 const legacy={
-  mechanism:'architecture', evidence:'forecast-study', denoising:'difficulty',
-  experiments:'study-protocol', 'technical-notes':'resources'
+  mechanism:'architecture', evidence:'forecast-study', denoising:'control-cycle',
+  experiments:'forecast-study', 'technical-notes':'resources'
 };
 // Keep the SVG, spatial budgets and sensitivity curves on one horizon order.
 const sharedStyles=load('assets/styles.css');
@@ -102,6 +102,8 @@ for (const [i,horizon] of horizons.entries()) {
   assert.ok(gridStyles.includes('.budget-grids>div'+gridKeys[i]+'{color:'+token),'Spatial budget '+horizon);
   assert.ok(readerStyles.includes('.delay-'+i+' {--series:'+token),'Action shift '+horizon);
 }
+assert.doesNotMatch(load('assets/field-report.js'),/row\.adaptation|12,[02]00/);
+assert.doesNotMatch(load('assets/app.js'),/STEP 12000|· step12000 ·/);
 const byFile=new Map();
 for (const language of ['','zh/']) {
   const file=language+'index.html', doc=load(file);
@@ -115,7 +117,7 @@ for (const language of ['','zh/']) {
   // The research narrative must remain accessible when every disclosure is closed.
   const inlineStudies=['inputs','time-bridge','expert-training','adaptation','training','gradient-routes',
     'heatmap-reading','patch-budget','visual-evaluation','patch-errors','execution-progress',
-    'difficulty','visible-progress','robospa-table','failure-stages','libero-analysis','placement',
+    'visible-progress','robospa-table','task-scope','libero-analysis','placement',
     'so101-versions','pilot','recovery-check','grasp-phases','scale','vision-controls','influence-paths',
     'goal-similarity','velocity-comparison','discussion'];
   let depth=0, bodyIds=[];
@@ -130,21 +132,25 @@ for (const language of ['','zh/']) {
   assert.deepEqual(bodyIds,inlineStudies,file+' main study order or visibility changed');
   const resources=doc.slice(doc.indexOf('id="resources"'));
   assert.deepEqual([...resources.matchAll(/<details class="inplace[^"]*" id="([^"]+)"/g)].map(m=>m[1]),
-    ['audit','compare-lawam','study-protocol']);
+    ['audit','compare-lawam']);
   assert.equal((doc.match(/class="chapter-topics"/g)||[]).length,6);
   assert.ok(doc.includes('<meta name="theme-color" content="'+theme['--navy-975']+'">'));
   const swatches=[...doc.matchAll(/<pattern id="arch-grid-(\d+)"[^>]*><rect [^>]*fill="([^"]+)"/g)];
   assert.deepEqual(swatches.map(([,id,fill])=>[id,fill]),
     data.model.horizons.map((seconds,i)=>[String(Math.round(seconds*10)).padStart(2,'0'),'var(--horizon-'+horizons[i]+')']));
-  assert.match(doc,/class="open-study paper-inset" id="bend-note">\s*<div class="fold-body paper">/);
+  // Keep supporting evidence while excluding generic examples and unfinished protocols.
+  assert.match(resources,/data-step12000-summary/);
+  assert.doesNotMatch(doc,/id="(?:patch-index|bend-note|difficulty|denoising-curve|sampling|tail-plot|task-failures|failure-stages|stage-funnel|return-error|generalization-plan|causal-study|robot-ablation|ablation-matrix|experiment-matrix|study-protocol|evidence)"/);
+  assert.doesNotMatch(doc,/去噪曲折度|轨迹直度|高曲折度|各阶段的累积损失|终局判定的几何约束|证据来源与待核对项|E0–E6|ORDERED CLICK \/ L5|RETURN-TO-ORIGIN \/ PHYSICAL CRITERIA/i);
+  assert.deepEqual([...doc.matchAll(/FIG\. (\d\d)\b/g)].map(m=>m[1]), ['01','02']);
   const sheets=[...doc.matchAll(/href="[^"]*assets\/([\w-]+\.css)([^"]*)"/g)];
   assert.equal(sheets.length,11,file+' missing style sheet');
   assert.ok(sheets.some(([,name])=>name==='single-report.css'));
-  assert.ok(sheets.every(([,name,version])=>version==='?v=midnight-1218'),file+' has mixed stylesheet versions');
+  assert.ok(sheets.every(([,name,version])=>version==='?v=focus-1218'),file+' has mixed stylesheet versions');
 
   for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study','handover-observation','robot-logs','goal-profile',
     'architecture-svg','heatmap-replay','goal-similarity','attention','joint-attention','stream-attention',
-    'prefix-check','pilot','control-cycle','task-mix','lawam','difficulty','sampling','study-protocol','experiment-matrix'])
+    'prefix-check','pilot','control-cycle','task-mix','lawam','command-protocol','audit','step12000-audit','discussion'])
     assert.ok(ids.has(key),file+' lacks '+key);
   const fragment = (from,to) => {
     const first = doc.indexOf('id="'+from+'"');
@@ -183,9 +189,9 @@ for (const language of ['','zh/']) {
       assert.ok(visual.includes(f[m].estimate.toFixed(5)),file+' feature loss mismatch');
     assert.ok(visual.includes(f.reduction.estimate.toFixed(2)+'%'));
   }
-  // The public control chapter covers execution and denoising, without solver or cache checks.
+  // Keep execution progress, observation delay and the controller timing trace together.
   assert.doesNotMatch(doc,/solver-check|rollout-study|mechanism-evidence|data-step12000-systems|\bZ[34]\b|Z1–Z4/);
-  assert.match(fragment('denoising-curve','sampling'),/03\.2/);
+  assert.match(fragment('time-lab','results'),/id="delay-check"[\s\S]*id="command-protocol"[\s\S]*id="deployment"/);
   const execution=fragment('execution-progress','command-protocol');
   assert.ok(execution.includes(String(data.model.flow_steps)) && execution.includes(String(data.model.chunk)));
   const corrections=fragment('grasp-phases','scale');
@@ -204,6 +210,9 @@ for (const language of ['','zh/']) {
   assert.match(fragment('time-lab','command-protocol'),/id="control-cycle"/);
   const simulation=fragment('results','comparison');
   assert.match(simulation,/id="task-mix"/);
+  for (const id of ['robospa-table','task-scope','libero-analysis','libero-board','placement'])
+    assert.ok(simulation.includes('id="'+id+'"'),file+' missing simulation comparison '+id);
+  assert.ok(simulation.includes(data.libero.success_percent.toFixed(2)+'%'));
   for (const level of [0,1]) {
     const gaps=families.map(r=>r.wfan[level]-r.pi05[level]).sort((a,b)=>a-b);
     const held=gaps.map((_,i)=>avg(gaps.filter((v,j)=>i!==j)));
@@ -218,11 +227,20 @@ for (const language of ['','zh/']) {
   assert.doesNotMatch(tilt,/\b(?:50|70|87|99)(?:\.0)?%|\b[57]\s*\/\s*10\b|data-field=/);
   assert.ok(tilt.includes(language?'20 个百分点':'20 percentage points'));
   assert.ok(tilt.includes(language?'10 局':'10 trials per policy'));
-  assert.ok(tilt.includes('12,200') && tilt.includes('12,000'));
+  assert.ok(tilt.includes(language?'34 条':'34 first-grasp'));
+  assert.match(tilt,language?/纠偏续训后/:/after additional training/);
+  const visibleCopy=doc.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ');
+  assert.doesNotMatch(visibleCopy,/\b(?:12(?:\.2)?k|10k|20k|12[ ,]?[02]00|22[ ,]?500)\b|step\s*12[02]00/i);
+  assert.match(fragment('correction-study','grasp-phases'),language?/续训前[\s\S]*续训后/:/Before[\s\S]*After/);
   assert.ok(robot.includes(handoverDrop) && robot.includes(delayCost+(language?' 毫秒':' ms')));
   assert.match(fragment('generalization','correction-study'),/class="tilt-illustration"/);
   assert.match(fragment('goal-profile','velocity-test'),/id="goal-similarity"/);
   assert.doesNotMatch(doc,/tabletop\/|(?:evidence|mechanism|experiments|technical-notes|denoising)\.html/);
+  const header=doc.match(/<header class="site-header">([\s\S]+?)<\/header>/)[1];
+  assert.match(header,/<a class="site-brand" href="#approach" aria-label="OmniDimension 维泛智能/);
+  assert.match(header,/<image href="(?:\.\.\/)?assets\/omnidimension\.jpg"/);
+  assert.doesNotMatch(header,/class="wordmark"/);
+  assert.match(doc,/<h1[^>]*><span class="hero-name">WFAN<em>0<\/em>/);
   const nav=doc.match(/<nav\b[^>]*>([\s\S]+?)<\/nav>/)[1];
   assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),chapters.slice(1));
   assert.equal((doc.match(/\sdata-design-lens=/g)||[]).length,3);
@@ -256,4 +274,4 @@ for (const [file,{doc,ids}] of byFile) {
   for (const [,labels] of doc.matchAll(/\s(?:for|aria-labelledby|aria-controls|aria-describedby)="([^"]+)"/g))
     for (const id of labels.split(/\s+/)) assert.ok(ids.has(id),file+' missing '+id);
 }
-console.log('Verified Midnight Slate-Navy, horizon colors, visible bilingual chapters, appendix boundaries, forecast and intervention figures, legacy routes, controller and task comparisons, goal pool, interventions and RoboSPA means.');
+console.log('Verified focused report, Midnight Slate-Navy, horizon colors, visible bilingual chapters, appendix boundaries, forecast and intervention figures, legacy routes, controller and task comparisons, goal pool, interventions and RoboSPA means.');

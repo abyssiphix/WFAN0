@@ -1,7 +1,7 @@
 /* Inset panels re-establish their own reading colors in either direction. */
 .reader,
 .reader .dark,
-.reader :is(.dark-inset > .fold-body, #heatmap-replay, .lineage, .patch-map, #showcase) {
+.reader :is(.dark-inset > .fold-body, #heatmap-replay, .lineage, #showcase) {
   --body-copy: #d6e0ee;
   --fine: #8fa3bf;
   --rule: #1e3252;
@@ -99,11 +99,6 @@
 .r-table td {font-family:var(--mono);white-space:nowrap}
 .r-table tbody tr:first-child {color:var(--marker)}
 .r-table tbody tr:hover {background:color-mix(in srgb,var(--navy-450) 10%,transparent)}
-.reader .priority-row {margin-top:32px;border-block:1px solid var(--rule);padding:24px 0;display:grid;grid-template-columns:minmax(200px,1fr) 2.65fr;gap:15px 25px;align-items:center}
-.priority-row ol {display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:0;counter-reset:study}
-.priority-row li {counter-increment:study;padding:0 12px;border-left:1px solid var(--rule);line-height:1.55;font-size:.96rem}
-.priority-row li:before {content:'0'counter(study);display:block;font:600 .88rem/1.7 var(--mono);color:var(--navy-750)}
-.reader .priority-row>p {grid-column:1/-1;font-size:.98rem}
 .reader .r-section :is(.prefix-panel,.mix,.gate-panel) {margin:38px 0 32px;padding:clamp(22px,2.8vw,39px);border-radius:10px;background:linear-gradient(135deg,var(--navy-900),var(--navy-925));border:1px solid var(--navy-825)}
 .reader .r-section .mix {margin-top:24px}
 .reader .r-section :is(.prefix-panel,.mix)>figcaption,.starting-head {display:flex;justify-content:space-between;align-items:center;gap:13px 24px;flex-wrap:wrap}
@@ -133,11 +128,6 @@
 .field-note {background:var(--navy-200);color:var(--paper-strong);border:1px solid var(--paper-line);padding:22px 26px;border-inline-start:3px solid var(--navy-450)}
 .reader .field-note p {font-size:.97rem}
 .starting-test {border-top:1px solid var(--rule);padding-top:29px;margin-top:30px}
-.layout-examples {display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0}
-.layout-examples figure {margin:0;background:var(--paper-card);border-radius:6px;padding:8px 12px 14px;text-align:center;border:1px solid var(--paper-line);box-shadow:var(--paper-shadow)}
-.layout-examples svg {width:84%;display:block;max-height:132px;margin:auto}
-.layout-examples figcaption {font-size:.94rem;line-height:1.5}
-.layout-examples span {font:550 .85rem/1.5 var(--mono);color:var(--marker);margin-right:4px}
 .mix label {display:flex;align-items:center;gap:10px;font-size:.87rem;color:var(--fine);flex-wrap:wrap;max-width:100%}
 .mix select {background:var(--navy-925);color:var(--navy-100);border:1px solid var(--navy-700);padding:9px;max-width:100%;border-radius:5px;font-size:.92rem;line-height:1.5;min-width:0}
 .mix-picks {margin:20px 0 26px}
@@ -171,11 +161,8 @@
 .reader .r-return {margin-block:0 60px}
 .reader .r-return .r-link {color:var(--blue-700)}
 .reader .allocation .budget-plan {font-size:.91rem;line-height:1.7;margin-top:12px}
-.reader .note-chapter #difficulty {border:0;padding-top:0;margin-top:0}
 .reader-refs {display:flex;gap:14px 23px;flex-wrap:wrap}
 .reader-refs a.r-link {color:var(--blue-700)}
-.r-protocol :is(b,strong) {color:var(--navy-825)}
-.r-protocol p {text-wrap:pretty}
 
 /* Goal vectors and per-layer terms */
 .reader .goal-study {margin:68px auto 82px;padding-block:36px 16px;border-block:1px solid var(--rule);--rule:var(--navy-825);--fine:var(--navy-400)}
@@ -211,7 +198,7 @@
 .goal-study .r-table tbody tr:last-child {color:var(--cyan-300)}
 .goal-study .r-details {margin-top:22px;border-bottom:0}
 .goal-study .r-details a {margin-top:10px}
-.reader :is(.r-section,.r-section [id],.goal-study,.gate-panel,.goal-change,#difficulty,#tail-check,#sampling),.r-protocol {scroll-margin-top:var(--anchor-offset,88px)}
+.reader :is(.r-section,.r-section [id],.goal-study,.gate-panel,.goal-change) {scroll-margin-top:var(--anchor-offset,88px)}
 
 @media (max-width:1100px) {
   .reading-paths i {display:none}
@@ -230,14 +217,10 @@
 }
 @media (max-width:940px) {
   .reader .r-section p,.reader .goal-study p {font-size:1rem}
-  .reader .r-section .intervention,.reader .r-section .r-real,.reader .priority-row,.reader .cos-lab {grid-template-columns:1fr}
+  .reader .r-section .intervention,.reader .r-section .r-real,.reader .cos-lab {grid-template-columns:1fr}
   .cos-lab {gap:24px}
   .cos-lab>div {width:min(100%,500px);margin:auto}
   .reader .r-real,.reader .intervention {gap:22px}
-  .reader .priority-row ol {gap:8px 0}
-  .layout-examples {gap:8px}
-  .layout-examples figure {padding:6px 6px 12px;background:var(--paper-card);border:1px solid var(--paper-line);box-shadow:var(--paper-shadow)}
-  .layout-examples figcaption {font-size:.85rem}
   .prefix-display {gap:20px}
   .reader .r-table {font-size:.97rem}
   .reader .r-lineage {gap:20px}
@@ -286,8 +269,6 @@
   .reader #foresight #heatmap-replay {margin-block:18px 25px}
   .reader #heatmap-replay .z5-heading .mono {margin-left:0}
   .reader #foresight #heatmap-replay :is(p,.heat-links) {font-size:.81rem}
-  .reader .priority-row ol {grid-template-columns:1fr 1fr;gap:14px 0}
-  .priority-row li {font-size:.92rem}
   .reader .r-section :is(.prefix-panel,.mix) {padding:19px 16px}
   .r-buttons {gap:5px}
   .reader .r-buttons button {font-size:.79rem;padding:7px 9px}
@@ -295,10 +276,8 @@
   .prefix-row {font-size:.91rem;grid-template-columns:3.9em 1fr 4.85em}
   .position-box {margin-inline:6px}
   #prefix-rows {gap:11px}
-  .layout-examples,.reading-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reading-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .field-note {padding:18px}
-  .reader .layout-examples span {margin-right:1px}
-  .layout-examples svg {width:96%;max-height:109px}
   .reader select {font-size:1rem}
   .mix-level {grid-template-columns:1fr auto;gap:12px 6px;padding-block:14px}
   .mix-level .mix-means {grid-column:1/-1;grid-row:2}
@@ -338,7 +317,6 @@
   .reader .r-table {font-size:.78rem}
   .reader .r-buttons button {padding:7px}
   .reader .r-section .delay-values b {font-size:.82rem}
-  .reader .r-section .layout-examples figcaption {font-size:.8rem}
   #gate-detail b {font-size:.94rem}
   .reader .gate-panel {padding:14px 10px}
 }
@@ -347,7 +325,7 @@
 }
 @media print {
   .reader .r-section {padding-block:24px}
-  .reader :is(.r-section figure,.r-chart,.flow-map,.layout-examples,.r-details) {break-inside:avoid}
+  .reader :is(.r-section figure,.r-chart,.flow-map,.r-details) {break-inside:avoid}
   .reader .cover {overflow:visible}
   .reader .r-scroll {overflow:visible}
 }

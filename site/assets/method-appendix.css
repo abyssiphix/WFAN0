@@ -1,29 +1,8 @@
-/* Spatial indices in the patch matrix. Colors mark selection only. */
+/* Spatial features and the method comparison in Appendix B. */
 #representation h3{margin:36px 0 14px;line-height:1.4;text-wrap:balance}
 #representation p+p{margin-top:15px}
-.patch-map{display:grid;grid-template-columns:minmax(172px,32%) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,44px);margin:28px 0;padding:clamp(20px,3vw,32px);border:1px solid var(--navy-825);border-radius:10px;background:var(--navy-900);color:var(--navy-200);color-scheme:dark}
-.patch-grid{--step:6.25%;--row:7;--col:9;position:relative;aspect-ratio:1;isolation:isolate;cursor:crosshair;touch-action:manipulation;background-color:var(--navy-825);box-shadow:0 0 0 1px var(--navy-700)}
-.patch-grid:before,.patch-grid:after,.patch-grid i{content:"";position:absolute;pointer-events:none}
-.patch-grid:before{inset:0;background:linear-gradient(to right,var(--navy-900) 1.5px,transparent 1.5px),linear-gradient(var(--navy-900) 1.5px,transparent 1.5px);background-size:var(--step) var(--step);z-index:1}
-.patch-grid:after{inset:0;background:linear-gradient(color-mix(in srgb,var(--blue-200) 21%,transparent),color-mix(in srgb,var(--blue-200) 21%,transparent)) left calc(var(--row)*100%/15) / 100% var(--step) no-repeat,linear-gradient(color-mix(in srgb,var(--blue-200) 21%,transparent),color-mix(in srgb,var(--blue-200) 21%,transparent)) calc(var(--col)*100%/15) top / var(--step) 100% no-repeat}
-.patch-grid i{left:calc(var(--col)*var(--step));top:calc(var(--row)*var(--step));width:var(--step);height:var(--step);background:var(--blue-300);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 50%,transparent)}
-.patch-map figcaption{min-width:0;color:var(--navy-200);font-size:1rem;line-height:1.5}
-.patch-kicker{display:block;font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;color:var(--navy-350)}
-.patch-map strong{display:block;margin:8px 0 14px;font-size:1.14rem;line-height:1.35;color:var(--navy-100)}
-.patch-map output{display:block;font-size:.91rem;color:var(--navy-400);font-variant-numeric:tabular-nums}
-.patch-row{display:flex;gap:2px 12px;flex-wrap:wrap;align-items:baseline;color:var(--accent);font:500 .89rem/1.65 var(--mono)}
-.patch-row b{font-size:1.16rem;font-weight:550}
-.patch-row span{color:var(--navy-250)}
-#patch-index{display:block;min-width:0;width:100%;margin:5px 0 7px;height:24px;accent-color:var(--accent);cursor:pointer}
-.patch-map small{display:block;color:var(--navy-400);line-height:1.65;font-size:.81rem}
-@media(max-width:600px){
-  .patch-map{grid-template-columns:1fr;gap:20px;padding:20px}
-  .patch-grid{width:min(100%,192px);margin:auto}
-  .patch-row b{font-size:1.05rem}
-}
-@media print{.patch-map{print-color-adjust:exact}.patch-map small,#patch-index{display:none}}
 
-/* Appendix A uses the technical-notes typography and a full-width comparison. */
+/* The method comparison uses the technical-notes typography and a full-width comparison. */
 .method-appendix{border-top:1px solid var(--navy-350);margin-top:68px;padding-top:56px}
 .method-appendix .eyebrow{color:var(--blue-700)}
 .method-appendix .notes-article h2{margin:18px 0 20px}

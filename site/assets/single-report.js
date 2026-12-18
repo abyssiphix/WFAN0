@@ -48,6 +48,24 @@
     'stat-horizons':'architecture', 'stat-saving':'allocation', 'stat-memory':'allocation', 'stat-readout':'control-cycle',
     'stat-handover':'pilot', 'stat-families':'task-mix', 'conclusion':'results'
   };
+  // Entries shared by archived figures and their nested controls.
+  const retiredSections = {
+    'representation': 'patch-map-title patch-position patch-row-label patch-index patch-help',
+    'control-cycle': 'bend-note difficulty denoising-curve tail-check tail-readout tail-plot sampling',
+    'robospa-table': 'robospa-chart task-failures failure-stages stage-funnel funnel-note return-svg return-grid return-distance return-object return-distance-label return-verdict return-error',
+    'generalization': 'generalization-plan',
+    'discussion': 'causal-study four-policies e1 e2 reporting',
+    'pilot': 'comparison-plan e5',
+    'visible-progress': 'hidden-progress e4',
+    'comparison': 'robot-ablation so101-ablation',
+    'forecast-study': 'ablation-matrix experiment-matrix ablation-tabs ablation-panel study-protocol',
+    'audit': 'evidence e0',
+    'vision-controls': 'e3',
+    'patch-errors': 'contact-test e6'
+  };
+  for (const [target, fragments] of Object.entries(retiredSections)) {
+    for (const fragment of fragments.split(' ')) oldTargets[fragment] = target;
+  }
   function followAlias() {
     const id = location.hash.slice(1);
     if (Object.hasOwn(oldTargets, id)) location.replace('#'+oldTargets[id]);

@@ -86,7 +86,7 @@
         const point=points[i];
         point.style.setProperty('--before',(a/ceiling*100)+'%');
         point.style.setProperty('--after',(b/ceiling*100)+'%');
-        point.setAttribute('aria-label',demoName(i)+', 12,000 · '+fmt(a,5)+', 12,200 · '+fmt(b,5));
+        point.setAttribute('aria-label',demoName(i)+t('，续训前 ', ', before corrective training ')+fmt(a,5)+t('，续训后 ', ', after corrective training ')+fmt(b,5));
       });
       selectDemo(selected);
     });
@@ -172,7 +172,7 @@
     $('#family-summary').innerHTML=`<span>${t(`${rows.length} 项等权平均差值`,`Mean gaps · ${rows.length} families`)}</span>
       <strong>L3 ${signed(mean(0),2)} ${t('个百分点','pp')}</strong><strong>L5 ${signed(mean(1),2)} ${t('个百分点','pp')}</strong>`;
     $('#family-rows').innerHTML=rows.map(row=>
-      `<div class="family-row"><div class="family-task">${zh?row.task.zh:row.task.en}<small>${row.adaptation}</small></div>${levelCell(row,0)}${levelCell(row,1)}</div>`
+      `<div class="family-row"><div class="family-task">${zh?row.task.zh:row.task.en}</div>${levelCell(row,0)}${levelCell(row,1)}</div>`
     ).join('');
   });
 
@@ -412,52 +412,4 @@
     $('#budget-grids').innerHTML=sizes.map((n,i)=>`<div><div class="cell-box"><i style="--grid-size:${100/n}%;width:${n/grid*100}%"></i></div><span>+${horizons[i]} s</span><b>${n} × ${n}</b></div>`).join('');
     put('#budget-result',counts.join(' + ')+' = '+counts.reduce((a,b)=>a+b)+' tokens');
   });
-
-  if (!$('#tail-plot')) return;
-  // Use screen-space coordinates to keep the bend plot legible on phones.
-  const draw=(el,label,content)=>{
-    const width=Math.max(225,el.clientWidth),height=width<550?245:300;
-    const left=44,top=16,bottom=height-32,right=width-18;
-    const x=v=>left+v*(right-left), y=v=>bottom-v*(bottom-top);
-    const tick=(px,py,v,where='middle')=>`<text x="${px}" y="${py}" text-anchor="${where}" fill="currentColor">${v}</text>`;
-    const grid=(py,v)=>tick(left-9,py+4,v,'end')+`<path d="M${left} ${py}H${right}" stroke="currentColor" opacity=".26"/>`;
-    const graph=content({x,y,tick,grid,top,bottom,width,left,right});
-    el.innerHTML=`<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${label}">${graph}</svg>`;
-  };
-  const bend=data.bend12k;
-  put('[data-rho]',fmt(bend.rho,3));
-  put('[data-rho-ci]','['+bend.rho_ci95.map(n=>fmt(n,3)).join(', ')+']');
-  let cutoffId='p90';
-  function scatter(){
-    const {cutoff,episodes,hits,high_error_count:count}=bend.thresholds[cutoffId];
-    const selected=bend.points.filter(([d])=>d>=cutoff);
-    const mean=pts=>pts.reduce((a,p)=>a+p[1],0)/pts.length;
-    const rest=mean(bend.points.filter(([d])=>d<cutoff));
-    const above=mean(selected);
-    $('#tail-readout').innerHTML=`<strong>${fmt(above/rest,2)}×</strong><p>${t('选中组与其余组的平均 MAE 之比','Mean MAE of selected windows vs. the rest')}</p>
-      <dl><dt>${t('曲折度阈值','Cutoff')}</dt><dd>${fmt(cutoff,7)}</dd>
-      <dt>${t('窗口 / 示范','Windows / demos')}</dt><dd>${selected.length} / ${episodes}</dd>
-      <dt>${t('选中 / 其余 MAE','Selected / other MAE')}</dt><dd>${fmt(above)} / ${fmt(rest)}</dd>
-      <dt>${t('命中误差最高的 10%','Top-decile errors found')}</dt><dd>${hits} / ${count}</dd></dl>`;
-    draw($('#tail-plot'),t('曲折度与动作误差','Bend and action MAE'),({x,y,tick,grid,top,bottom,width})=>{
-      const px=d=>x(Math.log10(d/.00005)/Math.log10(220)),py=m=>y(m/.36);
-      const ticks=width<390?[.0001,.001,.01]:[.0001,.0003,.001,.003,.01];
-      let items=[0,.1,.2,.3].map(m=>grid(py(m),fmt(m,1))).join('')+tick(6,top,'MAE','start');
-      items+=ticks.map(d=>tick(px(d),bottom+23,d)).join('');
-      items+=`<rect fill="var(--chart-tint)" opacity=".6" x="${px(cutoff)}" y="${top}" height="${bottom-top}" width="${x(1)-px(cutoff)}"/><path d="M${px(cutoff)} ${top}V${bottom}" stroke="var(--blue-700)" stroke-dasharray="3 4"/>`;
-      items+=tick(px(cutoff)-5,top+11,cutoffId.toUpperCase(),'end');
-      items+=bend.points.map(([d,m])=>`<circle cx="${px(d)}" cy="${py(m)}" r="${d>=cutoff?4.7:3.3}" fill="${d>=cutoff?'var(--ours-paper)':'var(--baseline-paper)'}" fill-opacity="${d>=cutoff?1:.63}" stroke="var(--paper-card)" stroke-width=".6"><title>${t('曲折度','Bend')} ${fmt(d,7)} · MAE ${fmt(m)}</title></circle>`).join('');
-      return items;
-    });
-  }
-  group('cut',cutoffId,value=>{cutoffId=value;scatter();});
-  if('ResizeObserver' in window){
-    const plot = $('#tail-plot');
-    let width = plot.clientWidth;
-    new ResizeObserver(([entry])=>{
-      if (entry.contentRect.width === width) return;
-      width = entry.contentRect.width;
-      scatter();
-    }).observe(plot);
-  }else window.addEventListener('resize',scatter);
 })();
