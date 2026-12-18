@@ -116,7 +116,10 @@ for (const language of ['','zh/']) {
   assert.deepEqual([...resources.matchAll(/<details class="inplace[^"]*" id="([^"]+)"/g)].map(m=>m[1]),
     ['audit','compare-lawam','study-protocol']);
   assert.equal((doc.match(/class="chapter-topics"/g)||[]).length,6);
-  assert.ok(doc.includes('single-report.css?v=control-1218'));
+  assert.match(doc,/<meta name="theme-color" content="#061633">/);
+  const sheets=[...doc.matchAll(/href="[^"]*assets\/([\w-]+\.css)([^"]*)"/g)];
+  assert.ok(sheets.some(([,name])=>name==='single-report.css'));
+  assert.ok(sheets.every(([,name,version])=>version==='?v=navy-1218'),file+' has mixed stylesheet versions');
 
   for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study','handover-observation','robot-logs','goal-profile',
     'architecture-svg','heatmap-replay','goal-similarity','attention','joint-attention','stream-attention',
@@ -137,11 +140,21 @@ for (const language of ['','zh/']) {
   assert.ok(rationale.includes(language?'为什么做 WFAN0？':'Why WFAN0?'));
   assert.match(rationale,/class="model-jump" href="#architecture"/);
   assert.match(rationale,/href="#visual-evaluation"/);
-  assert.doesNotMatch(rationale,/<details\b|tilted|翘起|倾斜|lead-test/i);
+  assert.match(rationale,/href="#influence-paths"/);
+  assert.doesNotMatch(rationale,/<details\b|tilted|翘起|倾斜|lead-test|\d+(?:\.\d+)?%|留出示范|held-out/i);
   const forecast=data.step12000.z1.dense.at(-1);
-  for (const value of [data.model.chunk,data.model.flow_steps,forecast.horizon,forecast.reduction.estimate.toFixed(2)+'%'])
+  for (const value of [data.model.chunk,...data.model.horizons])
     assert.ok(rationale.includes(String(value)),file+' intro lacks '+value);
   const model=fragment('architecture','foresight');
+  assert.match(model,language?/蓝色路径.*青色路径/:/blue path.*cyan path/);
+  assert.doesNotMatch(rationale+model,/碗|盘子|抓放|抓取|松爪|夹爪|开场实拍|SO-101|\bbowls?\b|\bgrasp\w*\b|\bgripper\w*\b|\bplate\b|opening video/i);
+  assert.match(model,/href="#libero-frozen"/);
+  assert.match(model,/id="time-queries"/);
+  assert.ok(model.includes(language?'去噪进度':'flow time'));
+  assert.ok(model.includes(language?data.model.flow_steps+' 次去噪':data.model.flow_steps+' denoising steps'));
+  assert.doesNotMatch(model,/333\/400|83\.25%/);
+  const libero=fragment('libero-analysis','libero-board');
+  assert.ok(libero.includes('id="libero-frozen"') && libero.includes('333/400') && libero.includes('83.25%'));
   assert.ok(model.includes('0.05 L<sub>dyn</sub> + 0.01 L<sub>z</sub>'));
   const visual=fragment('visual-evaluation','frames');
   for (const f of [data.step12000.z1.dense[0],forecast]) {
@@ -168,7 +181,17 @@ for (const language of ['','zh/']) {
   assert.match(fragment('architecture','initialization'),/id="architecture-svg"/);
   assert.match(fragment('initialization','architecture-math'),/class="r-lineage"/);
   assert.match(fragment('time-lab','command-protocol'),/id="control-cycle"/);
-  assert.match(fragment('results','comparison'),/id="task-mix"/);
+  const simulation=fragment('results','comparison');
+  assert.match(simulation,/id="task-mix"/);
+  for (const level of [0,1]) {
+    const gaps=families.map(r=>r.wfan[level]-r.pi05[level]).sort((a,b)=>a-b);
+    const held=gaps.map((_,i)=>avg(gaps.filter((v,j)=>i!==j)));
+    const middle=gaps.length/2;
+    for (const value of [avg(gaps.slice(middle-1,middle+1)), Math.min(...held), Math.max(...held)]) {
+      const label=value.toFixed(2).replace('-','−');
+      assert.ok(simulation.includes(label),file+' missing RoboSPA gap '+label);
+    }
+  }
   const robot=fragment('comparison','forecast-study');
   const tilt=fragment('bowl-completion','robot-logs');
   assert.doesNotMatch(tilt,/\b(?:50|70|87|99)(?:\.0)?%|\b[57]\s*\/\s*10\b|data-field=/);

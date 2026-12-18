@@ -1,21 +1,21 @@
 /* Spatial indices in the patch matrix. Colors mark selection only. */
 #representation h3{margin:36px 0 14px;line-height:1.4;text-wrap:balance}
 #representation p+p{margin-top:15px}
-.patch-map{display:grid;grid-template-columns:minmax(172px,32%) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,44px);margin:28px 0;padding:clamp(20px,3vw,32px);border:1px solid #344a39;border-radius:10px;background:#101e17;color:#e9f2e5;color-scheme:dark}
-.patch-grid{--step:6.25%;--row:7;--col:9;position:relative;aspect-ratio:1;isolation:isolate;cursor:crosshair;touch-action:manipulation;background-color:#2a4435;box-shadow:0 0 0 1px #54785b}
+.patch-map{display:grid;grid-template-columns:minmax(172px,32%) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,44px);margin:28px 0;padding:clamp(20px,3vw,32px);border:1px solid var(--navy-800);border-radius:10px;background:var(--navy-900);color:var(--navy-150);color-scheme:dark}
+.patch-grid{--step:6.25%;--row:7;--col:9;position:relative;aspect-ratio:1;isolation:isolate;cursor:crosshair;touch-action:manipulation;background-color:var(--navy-800);box-shadow:0 0 0 1px var(--navy-650)}
 .patch-grid:before,.patch-grid:after,.patch-grid i{content:"";position:absolute;pointer-events:none}
-.patch-grid:before{inset:0;background:linear-gradient(to right,#111f19 1.5px,transparent 1.5px),linear-gradient(#111f19 1.5px,transparent 1.5px);background-size:var(--step) var(--step);z-index:1}
-.patch-grid:after{inset:0;background:linear-gradient(#9ddb9f36,#9ddb9f36) left calc(var(--row)*100%/15) / 100% var(--step) no-repeat,linear-gradient(#9ddb9f36,#9ddb9f36) calc(var(--col)*100%/15) top / var(--step) 100% no-repeat}
-.patch-grid i{left:calc(var(--col)*var(--step));top:calc(var(--row)*var(--step));width:var(--step);height:var(--step);background:#d8ff70;box-shadow:0 0 18px #d8ff7080}
-.patch-map figcaption{min-width:0;color:#dfeedd;font-size:1rem;line-height:1.5}
-.patch-kicker{display:block;font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;color:#bbd6c6}
-.patch-map strong{display:block;margin:8px 0 14px;font-size:1.14rem;line-height:1.35;color:#f2f6ed}
-.patch-map output{display:block;font-size:.91rem;color:#a9c8b8;font-variant-numeric:tabular-nums}
+.patch-grid:before{inset:0;background:linear-gradient(to right,var(--navy-900) 1.5px,transparent 1.5px),linear-gradient(var(--navy-900) 1.5px,transparent 1.5px);background-size:var(--step) var(--step);z-index:1}
+.patch-grid:after{inset:0;background:linear-gradient(#b5d5ff36,#b5d5ff36) left calc(var(--row)*100%/15) / 100% var(--step) no-repeat,linear-gradient(#b5d5ff36,#b5d5ff36) calc(var(--col)*100%/15) top / var(--step) 100% no-repeat}
+.patch-grid i{left:calc(var(--col)*var(--step));top:calc(var(--row)*var(--step));width:var(--step);height:var(--step);background:var(--blue-300);box-shadow:0 0 18px #88b7ff80}
+.patch-map figcaption{min-width:0;color:var(--navy-200);font-size:1rem;line-height:1.5}
+.patch-kicker{display:block;font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;color:var(--navy-350)}
+.patch-map strong{display:block;margin:8px 0 14px;font-size:1.14rem;line-height:1.35;color:var(--navy-100)}
+.patch-map output{display:block;font-size:.91rem;color:var(--navy-400);font-variant-numeric:tabular-nums}
 .patch-row{display:flex;gap:2px 12px;flex-wrap:wrap;align-items:baseline;color:var(--accent);font:500 .89rem/1.65 var(--mono)}
 .patch-row b{font-size:1.16rem;font-weight:550}
-.patch-row span{color:#c3d7c5}
+.patch-row span{color:var(--navy-300)}
 #patch-index{display:block;min-width:0;width:100%;margin:5px 0 7px;height:24px;accent-color:var(--accent);cursor:pointer}
-.patch-map small{display:block;color:#b0caba;line-height:1.65;font-size:.81rem}
+.patch-map small{display:block;color:var(--navy-400);line-height:1.65;font-size:.81rem}
 @media(max-width:600px){
   .patch-map{grid-template-columns:1fr;gap:20px;padding:20px}
   .patch-grid{width:min(100%,192px);margin:auto}
@@ -24,41 +24,41 @@
 @media print{.patch-map{print-color-adjust:exact}.patch-map small,#patch-index{display:none}}
 
 /* Appendix A uses the technical-notes typography and a full-width comparison. */
-.method-appendix{border-top:1px solid #c5d1be;margin-top:68px;padding-top:56px}
-.method-appendix .eyebrow{color:#49692f}
+.method-appendix{border-top:1px solid var(--navy-350);margin-top:68px;padding-top:56px}
+.method-appendix .eyebrow{color:var(--blue-700)}
 .method-appendix .notes-article h2{margin:18px 0 20px}
 .method-appendix .appendix-body h3{margin:34px 0 14px}
 .method-appendix .appendix-body p+p{margin-top:18px}
-.method-appendix .appendix-links{display:flex;flex-wrap:wrap;gap:7px 22px;padding-top:20px;border-top:1px solid #bbc9b7;font-size:.96rem}
+.method-appendix .appendix-links{display:flex;flex-wrap:wrap;gap:7px 22px;padding-top:20px;border-top:1px solid var(--navy-400);font-size:.96rem}
 .method-appendix .lineage{width:min(1120px,100% - 76px);margin:32px auto 48px}
 .lineage .issue,.lineage .track-title span{font:500 .74rem/1.6 var(--mono);letter-spacing:.09em;text-transform:uppercase}
 .lineage .issue{color:var(--accent)}
 .switches{display:flex;gap:4px;font:500 .82rem/1.38 var(--sans);flex-wrap:wrap}
 .switches button{
-  color:#becbbe;border:1px solid #ffffff29;background:transparent;border-radius:5px;
+  color:var(--navy-350);border:1px solid #ffffff29;background:transparent;border-radius:5px;
   padding:9px 14px;transition:background .25s,color .25s,border-color .25s;
 }
-.switches button:hover{color:white;border-color:#abbd98}
+.switches button:hover{color:white;border-color:var(--navy-450)}
 .switches [aria-pressed=true],.switches [aria-pressed=true]:hover{
-  background:var(--accent);border-color:var(--accent);color:#16250f
+  background:var(--accent);border-color:var(--accent);color:var(--navy-875)
 }
 .lineage{
   --inset:clamp(26px,3.4vw,52px);padding:var(--inset);border-radius:10px;
 }
-.lineage{background:#0e1612;color:#eff5eb;color-scheme:dark}
+.lineage{background:var(--navy-925);color:var(--navy-100);color-scheme:dark}
 .lineage figcaption{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:30px}
 .lineage h3{font-size:clamp(1.55rem,2.4vw,2.3rem);margin-top:10px}
-.pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #304034}
+.pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--navy-825)}
 .track{padding:28px var(--inset) 30px 0;min-width:0}
-.track-1{border-left:1px solid #304034;padding:28px 0 30px var(--inset)}
+.track-1{border-left:1px solid var(--navy-825);padding:28px 0 30px var(--inset)}
 .track-title{display:flex;align-items:center;justify-content:space-between;color:#bbcad8}
-.track-title span,.figure-note{font-size:.775rem;color:#aab9ac}
+.track-title span,.figure-note{font-size:.775rem;color:var(--navy-450)}
 .track-1 .track-title{color:var(--accent)}
 .track-graphic{padding:18px 0 16px}
 .track-graphic svg{font:500 12px var(--mono);animation:diagram-in .4s ease both;width:100%}
 @keyframes diagram-in{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .track h4{font-size:1.26rem;font-weight:550;line-height:1.5;margin:10px 0}
-.track p{font-size:.97rem;line-height:1.86;color:#b9c7bf}
+.track p{font-size:.97rem;line-height:1.86;color:var(--navy-400)}
 .figure-note{padding-top:21px;font-size:.85rem}
 .figure-note a{margin-left:9px}
 .figure-note{line-height:1.8}
@@ -70,7 +70,7 @@
   .method-appendix .notes-article h2{font-size:1.65rem}
  .pair{display:block}
  .track,.track-1{padding:20px 0 24px;border:0}
- .track-1{border-top:1px solid #314035}
+ .track-1{border-top:1px solid var(--navy-825)}
  .track-graphic{padding:8px 0}
  .track-graphic svg{max-width:420px;margin:auto;font-size:13px}
  .track-title span{font-size:.64rem}
