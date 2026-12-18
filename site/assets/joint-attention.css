@@ -3,18 +3,18 @@
   --pad:clamp(18px,2.5vw,36px);
   --map-color:var(--stream-d);
   --ja-blue:var(--stream-d);
-  --ja-gray:#adc3e5;
+  --ja-gray:var(--navy-350);
   --ja-border:var(--navy-825);
   margin:0 auto;
   scroll-margin-top:88px;
-  border:1px solid var(--navy-800);
+  border:1px solid var(--navy-825);
   border-radius:10px;
   background:var(--navy-950);
   overflow:hidden;
   font-variant-numeric:tabular-nums;
   line-height:1.5
 }
-#attention figcaption a,.ja-back{color:var(--accent);border-bottom:1px solid var(--navy-600)}
+#attention figcaption a,.ja-back{color:var(--accent);border-bottom:1px solid var(--navy-550)}
 .ja-mini{display:none}
 #time-lab .chapter-intro :is(h1,h2),#joint-attention #ja-title{text-wrap:balance}
 #time-lab .chapter-intro p,#joint-attention figcaption p{text-wrap:pretty}
@@ -25,9 +25,9 @@
 }
 .ja-header{padding:22px var(--pad);background:var(--navy-900);border-bottom:1px solid var(--ja-border);flex-wrap:wrap}
 .ja-back{font-size:.9rem}
-.ja-body{padding:0 var(--pad) 24px;background:radial-gradient(ellipse at 74% 25%,#1b396547,transparent 70%)}
+.ja-body{padding:0 var(--pad) 24px;background:radial-gradient(ellipse at 74% 25%,color-mix(in srgb,var(--navy-850) 28%,transparent),transparent 70%)}
 #joint-attention :is(button,select){
-  font:500 .875rem/1.35 var(--sans);color:var(--navy-300);cursor:pointer;
+  font:500 .875rem/1.35 var(--sans);color:var(--navy-250);cursor:pointer;
   border:1px solid var(--navy-750);background:var(--navy-925);min-height:39px;padding:6px 13px;
   border-radius:6px;white-space:nowrap;transition:border-color .14s,color .14s,background-color .14s
 }
@@ -47,7 +47,7 @@
 .ja-seek>div{position:relative;margin:0 8px;height:13px;color:var(--navy-450);font:500 .68rem/1.2 var(--mono)}
 .ja-seek>div span{position:absolute;transform:translateX(-50%)}
 .ja-playback{gap:8px}
-#joint-attention #ja-avg[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--navy-875)}
+#joint-attention #ja-avg[aria-pressed=true]{color:var(--pill-active-fg);border-color:var(--pill-active-border);background:var(--pill-active-bg)}
 #joint-attention #ja-play{min-width:94px;display:inline-flex;justify-content:center;align-items:center;gap:10px}
 #ja-play:before{content:"";border:6px solid transparent;border-right:0;border-left:9px solid currentColor}
 #ja-play[aria-pressed=true]:before{border:solid currentColor;border-width:0 3px;width:4px;height:12px;box-sizing:content-box}
@@ -60,12 +60,12 @@
 .ja-modes button:nth-child(4){--tint:var(--horizon-far)}
 #joint-attention .ja-modes button{padding:5px 4px;color:var(--tint);font-family:var(--mono);min-width:0}
 #joint-attention .ja-modes [aria-pressed=true],#joint-attention .ja-modes button[aria-pressed=true]:hover{
-  color:var(--navy-950);border-color:var(--tint);background:var(--tint);font-weight:700
+  color:var(--pill-active-fg);border-color:var(--pill-active-border);background:var(--pill-active-bg);font-weight:700
 }
 .ja-legend,.ja-map-key{font:500 .79rem/1.5 var(--mono);color:var(--navy-400);margin:17px 0 11px}
 #ja-metric,.ja-map-key output{color:var(--map-color)}
 .ja-scale{gap:7px;font-size:.72rem}
-.ja-scale i{display:block;height:7px;width:clamp(80px,10vw,145px);border-radius:2px;background:linear-gradient(90deg,#0b2146,var(--map-color));outline:1px solid var(--navy-700)}
+.ja-scale i{display:block;height:7px;width:clamp(80px,10vw,145px);border-radius:2px;background:linear-gradient(90deg,var(--surface),var(--map-color));outline:1px solid var(--navy-700)}
 #ja-map{
   display:grid;grid-template-columns:22px repeat(18,minmax(0,1fr));
   grid-template-rows:18px repeat(10,minmax(0,1fr));gap:3px;
@@ -112,27 +112,27 @@
 #joint-attention .ja-finding+.ja-finding{margin-top:10px}
 #joint-attention .boundary p{font-size:.93rem;line-height:1.8;color:var(--navy-350);margin:0 0 14px}
 .ja-table{overflow:auto;max-height:410px;border:1px solid var(--ja-border);border-radius:5px}
-#joint-attention .ja-table table{min-width:100%;width:max-content;border-spacing:0;border-collapse:separate;color:var(--navy-300);white-space:nowrap;font:500 .83rem/1.6 var(--mono);font-variant-numeric:tabular-nums}
+#joint-attention .ja-table table{min-width:100%;width:max-content;border-spacing:0;border-collapse:separate;color:var(--navy-250);white-space:nowrap;font:500 .83rem/1.6 var(--mono);font-variant-numeric:tabular-nums}
 #joint-attention .ja-table :is(th,td){border:0;border-bottom:1px solid var(--navy-850);padding:8px 14px;text-align:right}
 #joint-attention .ja-table th{position:sticky;left:0;background:var(--navy-900);z-index:1}
 #joint-attention .ja-table thead th{top:0;left:auto;background:var(--navy-850);color:var(--navy-200);z-index:2}
 #joint-attention .ja-table thead th:first-child{left:0;z-index:3}
-#joint-attention .ja-current :is(th,td){background:var(--navy-825);color:var(--accent)}
+#joint-attention .ja-current :is(th,td){background:var(--surface-2);color:var(--accent)}
 #route-test{scroll-margin-top:88px}
 #route-test+.boundary{margin-top:0}
-#joint-attention :is(#ja-detail,#route-test) summary{font-size:.95rem;color:var(--navy-300)}
+#joint-attention :is(#ja-detail,#route-test) summary{font-size:.95rem;color:var(--navy-250)}
 #joint-attention #route-test summary{color:var(--accent)}
 #joint-attention #route-test p{padding-bottom:0}
 #joint-attention #route-test p strong{color:var(--white);font-weight:600}
 #joint-attention #route-test p:last-child{padding-bottom:12px}
 #joint-attention .ja-route-controls{display:flex;justify-content:space-between;align-items:center;gap:12px 22px;flex-wrap:wrap;padding:8px 0 18px}
 .ja-route-controls>div{display:flex;gap:6px}
-#joint-attention [data-route-view][aria-pressed=true]{border-color:var(--accent);background:var(--navy-850);color:var(--accent)}
+#joint-attention [data-route-view][aria-pressed=true]{border-color:var(--pill-active-border);background:var(--pill-active-bg);color:var(--pill-active-fg)}
 #ja-base-mae{font:500 .87rem var(--mono);color:var(--white)}
 #joint-attention .ja-route-matrix{padding-bottom:12px}
 #route-test table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:0;font-size:.88rem;margin:0}
 #route-test :is(td,th){text-align:right;vertical-align:middle;padding:10px 14px;border-bottom:1px solid var(--ja-border);white-space:normal}
-#route-test thead th{background:var(--navy-875);color:var(--navy-300);font:500 .9rem/1.5 var(--sans)}
+#route-test thead th{background:var(--navy-875);color:var(--navy-250);font:500 .9rem/1.5 var(--sans)}
 #route-test th:first-child{text-align:left;width:19%}
 #ja-route-rows th,#ja-route-rows b{font:500 .95rem/1.3 var(--mono);color:var(--white);letter-spacing:-.02em;white-space:nowrap}
 #ja-route-rows th{color:var(--hue)}
@@ -160,13 +160,12 @@
 #joint-attention .ja-guides button{
   --c:var(--ja-blue);
   text-align:left;display:grid;grid-template-columns:1fr 38%;align-items:center;gap:6px;
-  color:var(--navy-400);background:var(--navy-925);padding:12px 14px;border-color:var(--navy-800);min-width:0
+  color:var(--navy-400);background:var(--navy-925);padding:12px 14px;border-color:var(--navy-825);min-width:0
 }
 #joint-attention .ja-guides button:last-child{--c:var(--violet-300)}
 #joint-attention .ja-guides button:hover{border-color:var(--c)}
 #joint-attention .ja-guides button[aria-pressed=true]{
-  color:var(--navy-100);background:color-mix(in srgb,var(--c) 8%,var(--navy-925));border-color:var(--c)
-}
+  color:var(--pill-active-fg);background:var(--pill-active-bg);border-color:var(--pill-active-border)}
 .ja-guides span{display:flex;align-items:baseline;gap:9px;font-size:.83rem}
 .ja-guides small{font-size:.74rem;color:var(--navy-400)}
 .ja-guides svg{grid-area:1/2/3/3;display:block;color:var(--c);width:100%;height:44px;overflow:visible}
@@ -256,7 +255,7 @@
   #joint-attention .ja-filters :is(select,button){font-size:.76rem;padding-left:4px}
   #ja-sources{font-size:.71rem}
   #ja-sources b{font-size:.78rem}
-  .ja-scale i{width:65px}
+  .ja-scale i{width:65px;background:linear-gradient(90deg,var(--surface),var(--map-color))}
   .ja-map-key{font-size:.66rem}
 }
 @media(max-width:374px){
@@ -283,4 +282,10 @@
 @media print{
   #joint-attention{print-color-adjust:exact;break-inside:avoid}
   #joint-attention .ja-playback,#joint-attention .ja-back,#ja-action,#ja-hint{display:none}
+}
+
+#joint-attention #ja-play, #joint-attention #ja-avg[aria-pressed=true] {background:var(--pill-active-bg);border-color:var(--pill-active-border);color:var(--pill-active-fg)}
+#joint-attention .ja-modes button::before {
+  content:"";display:inline-block;vertical-align:middle;
+  width:.52em;height:.52em;border-radius:50%;background:var(--tint);margin-right:.4em;
 }

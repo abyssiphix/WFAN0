@@ -31,13 +31,20 @@
   let progressFrame=0;
   const header=$('.site-header');
   const chaptersInNav=$$('.site-header nav a').map(link=>({link,section:document.getElementById(link.hash.slice(1))}));
+  // Use the visible reading surface, including studies nested in a chapter.
+  // Hit testing ignores the off-screen contents of closed disclosures.
+  const lightSurfaces='.paper,.open-study.paper-inset,.notes-main,.method-appendix,.paper-inset > .fold-body';
+  const surfaceSelector=lightSurfaces+',.dark,.dark-inset > .fold-body';
+  const rootStyle=getComputedStyle(document.documentElement);
   const updateHeader=()=>{
     if(!header?.getBoundingClientRect)return;
     const edge=header.getBoundingClientRect().bottom;
-    const entry=document.elementFromPoint(innerWidth/2,Math.min(innerHeight-1,edge+1));
-    const surface=entry?.closest('.paper,.dark,.notes-main,.method-appendix,.dark-inset .fold-body,.paper-inset .fold-body');
-    const paper=surface?.matches('.paper,.notes-main,.method-appendix,.paper-inset .fold-body');
-    header.classList.toggle('is-on-paper',paper);
+    // Probe just inside the anchor clearance as well as below the sticky bar.
+    // Otherwise a jump to #bend-note can leave a thin strip of #time-lab above it.
+    const offset=parseFloat(rootStyle.getPropertyValue('--anchor-offset')) || 0;
+    const y=Math.min(innerHeight-1,Math.max(edge,offset)+2);
+    const surface=document.elementsFromPoint(innerWidth/2,y).find(node=>node.matches(surfaceSelector));
+    header.classList.toggle('is-on-paper',!!surface?.matches(lightSurfaces));
     const readingLine=Math.max(edge+60,innerHeight*.23);
     chaptersInNav.forEach(({link,section})=>{
       const box=section?.getBoundingClientRect();
@@ -45,8 +52,13 @@
     });
   };
   const progress=()=>{progressFrame=0;updateHeader();const el=$('#reading-progress');if(!el)return;const full=document.documentElement.scrollHeight-innerHeight;el.style.width=`${full>0?clamp(scrollY/full*100,0,100):0}%`;};
-  window.addEventListener('scroll',()=>{if(!progressFrame)progressFrame=requestAnimationFrame(progress);},{passive:true});window.addEventListener('resize',progress);progress();
-  document.addEventListener('toggle',progress,true);
+  const queueProgress=()=>{if(!progressFrame)progressFrame=requestAnimationFrame(progress)};
+  window.addEventListener('scroll',queueProgress,{passive:true});
+  window.addEventListener('resize',queueProgress);
+  window.addEventListener('pageshow',queueProgress);
+  document.addEventListener('toggle',queueProgress,true);
+  if(window.ResizeObserver)new ResizeObserver(queueProgress).observe(document.body);
+  progress();
   const sectionsToReveal=$$('.reveal');
   let reveal;
   function showAnchor(event){
@@ -371,8 +383,7 @@
     inspectNode('dual');
   }
 
-  const theme = getComputedStyle(document.documentElement);
-  const colors = ['near','mid','far'].map(h=>theme.getPropertyValue('--horizon-'+h).trim());
+  const colors = ['near','mid','far'].map(h=>'var(--horizon-'+h+')');
 
   // One recorded command sequence. Flow updates refine the whole chunk before commands start.
   let stopCycle = ()=>{};

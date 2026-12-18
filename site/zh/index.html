@@ -1,27 +1,27 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#061633">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081121">
 <title>WFAN0 技术报告 · 从视觉预测到双臂操作</title>
 <meta name="description" content="WFAN0 如何把三时距视觉预测用于双臂控制？查看交互式模型框架、五碗实拍、滚动控制过程、RoboSPA 长程任务与消融分析。">
-<link rel="icon" href="../assets/favicon.svg?v=navy-1218" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=navy-1218"><link rel="stylesheet" href="../assets/technical.css?v=navy-1218">
-<script src="../assets/report-data.js?v=framework-1217" defer></script><script src="../assets/app.js?v=navy-1218" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=navy-1218">
-<link rel="stylesheet" href="../assets/field-report.css?v=navy-1218">
-<script src="../assets/field-report.js?v=navy-1218" defer></script>
-<link rel="stylesheet" href="../assets/attention.css?v=navy-1218">
+<link rel="icon" href="../assets/favicon.svg?v=midnight-1218" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=midnight-1218"><link rel="stylesheet" href="../assets/technical.css?v=midnight-1218">
+<script src="../assets/report-data.js?v=framework-1217" defer></script><script src="../assets/app.js?v=midnight-1218" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=midnight-1218">
+<link rel="stylesheet" href="../assets/field-report.css?v=midnight-1218">
+<script src="../assets/field-report.js?v=midnight-1218" defer></script>
+<link rel="stylesheet" href="../assets/attention.css?v=midnight-1218">
 <script defer src="../assets/attention-12k.js?v=attention-1215"></script>
-<script defer src="../assets/attention.js?v=navy-1218"></script>
-<link rel="stylesheet" href="../assets/joint-attention.css?v=navy-1218">
+<script defer src="../assets/attention.js?v=midnight-1218"></script>
+<link rel="stylesheet" href="../assets/joint-attention.css?v=midnight-1218">
 <script defer src="../assets/joint-attention-12k.js?v=joint-1215"></script>
-<script defer src="../assets/joint-attention.js?v=navy-1218"></script>
-<link rel="stylesheet" href="../assets/dual-path.css?v=navy-1218">
-<link rel="stylesheet" href="../assets/stream-attention.css?v=navy-1218">
+<script defer src="../assets/joint-attention.js?v=midnight-1218"></script>
+<link rel="stylesheet" href="../assets/dual-path.css?v=midnight-1218">
+<link rel="stylesheet" href="../assets/stream-attention.css?v=midnight-1218">
 <script defer src="../assets/streams-12200.js?v=sdh-1217"></script>
 <script defer src="../assets/stream-attention.js?v=sdh-1217"></script>
-<link rel="stylesheet" href="../assets/method-appendix.css?v=navy-1218">
-<script src="../assets/method-appendix.js?v=navy-1218" defer></script>
-<link rel="stylesheet" href="../assets/reader.css?v=navy-1218">
-<script defer src="../assets/reader.js?v=navy-1218"></script>
-<link rel="stylesheet" href="../assets/single-report.css?v=navy-1218">
+<link rel="stylesheet" href="../assets/method-appendix.css?v=midnight-1218">
+<script src="../assets/method-appendix.js?v=midnight-1218" defer></script>
+<link rel="stylesheet" href="../assets/reader.css?v=midnight-1218">
+<script defer src="../assets/reader.js?v=midnight-1218"></script>
+<link rel="stylesheet" href="../assets/single-report.css?v=midnight-1218">
 <script defer src="../assets/single-report.js?v=control-1218"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">跳到正文</a>
@@ -102,9 +102,9 @@
     <title id="arch-svg-title">WFAN0 双路径未来信息注入机制</title>
     <desc id="arch-svg-desc">多时距预测组成共享记忆 D。第一条路径通过未来目标池提取 32 个向量，通过各层门控调制动作查询。第二条路径缓存语义、动态和历史的键值，动作专家在每次去噪时联合读取它们和动作序列。训练模式标示未来帧监督与梯度截断。</desc>
     <defs>
-      <pattern id="network-grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#81b4fa" opacity=".12"/></pattern>
-      <pattern id="arch-grid-04" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="#48deed" stroke="none"/></pattern><pattern id="arch-grid-08" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="#88b7ff" stroke="none"/></pattern><pattern id="arch-grid-16" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="#c3a8ff" stroke="none"/></pattern>
-      <marker id="arrow-normal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#8da6c8"/></marker><marker id="arrow-goal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#88b7ff"/></marker><marker id="arrow-joint" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#48deed"/></marker><marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#c3a8ff"/></marker>
+      <pattern id="network-grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="var(--accent)" opacity=".12"/></pattern>
+      <pattern id="arch-grid-04" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="var(--horizon-near)" stroke="none"/></pattern><pattern id="arch-grid-08" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="var(--horizon-mid)" stroke="none"/></pattern><pattern id="arch-grid-16" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="var(--horizon-far)" stroke="none"/></pattern>
+      <marker id="arrow-normal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--navy-450)"/></marker><marker id="arrow-goal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--goal)"/></marker><marker id="arrow-joint" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--joint)"/></marker><marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--purple)"/></marker>
     </defs>
     <rect class="svg-grid-bg" width="1320" height="868" fill="url(#network-grid)"/>
     <g class="stage-labels">
@@ -117,7 +117,7 @@
       <path class="flow-edge normal" data-route="bridge" d="M490 166V210" marker-end="url(#arrow-normal)"/>
       <path class="flow-edge normal" data-route="c bridge" d="M304 259H354" marker-end="url(#arrow-normal)"/>
       <path class="flow-edge normal" data-route="c d" d="M328 259V379Q328 392 341 392H354" marker-end="url(#arrow-normal)"/>
-      <circle cx="328" cy="259" r="3.6" fill="#a3bbda"/>
+      <circle cx="328" cy="259" r="3.6" fill="var(--navy-450)"/>
       <path class="flow-edge normal" data-route="bridge d" d="M490 304V356" marker-end="url(#arrow-normal)"/>
       <path class="flow-edge normal" data-route="dual d goal joint act" d="M626 408H667"/>
       <circle class="branch-origin" cx="667" cy="408" r="8"/>
@@ -137,7 +137,7 @@
     <g class="arch-node map-block " role="button" tabindex="0" data-node="s" aria-label="S · 语义编码">
       <rect class="block-bg" x="24" y="66" width="280" height="134" rx="11"/>
       <text x="42" y="99" class="block-title" text-anchor="start">S · 任务语义</text>
-      <g class="branch-tags" transform="translate(215 80)"><rect width="32" height="22" rx="5" fill="#183874"/><rect x="38" width="32" height="22" rx="5" fill="#073c58"/><text x="16" y="16" class="key-goal" text-anchor="middle">01</text><text x="54" y="16" class="key-joint" text-anchor="middle">02</text></g>
+      <g class="branch-tags" transform="translate(215 80)"><rect width="32" height="22" rx="5" fill="var(--lane-goal-bg)"/><rect x="38" width="32" height="22" rx="5" fill="var(--lane-joint-bg)"/><text x="16" y="16" class="key-goal" text-anchor="middle">01</text><text x="54" y="16" class="key-joint" text-anchor="middle">02</text></g>
       <text x="42" y="127" class="read-text" text-anchor="start">多视角图像、指令、当前状态</text>
       <text x="42" y="154" class="read-code" text-anchor="start">π₀.₅ VLM  ·  224 × 224</text>
       <text x="42" y="180" class="read-code" text-anchor="start">第 4、10、17 层 → 1024 维</text>
@@ -152,7 +152,7 @@
     <g class="arch-node map-block " role="button" tabindex="0" data-node="h" aria-label="H · 因果状态历史">
       <rect class="block-bg" x="24" y="380" width="280" height="194" rx="11"/>
       <text x="42" y="413" class="block-title" text-anchor="start">H · 状态历史</text>
-      <g class="branch-tags" transform="translate(215 394)"><rect width="32" height="22" rx="5" fill="#183874"/><rect x="38" width="32" height="22" rx="5" fill="#073c58"/><text x="16" y="16" class="key-goal" text-anchor="middle">01</text><text x="54" y="16" class="key-joint" text-anchor="middle">02</text></g>
+      <g class="branch-tags" transform="translate(215 394)"><rect width="32" height="22" rx="5" fill="var(--lane-goal-bg)"/><rect x="38" width="32" height="22" rx="5" fill="var(--lane-joint-bg)"/><text x="16" y="16" class="key-goal" text-anchor="middle">01</text><text x="54" y="16" class="key-joint" text-anchor="middle">02</text></g>
       <text x="42" y="442" class="read-text" text-anchor="start">最近 8 个状态 · 有效维掩码</text>
       <path class="time-axis" d="M51 472H275"/><circle class="state-sample" cx="51" cy="472" r="4" opacity="0.38"/><circle class="state-sample" cx="83" cy="472" r="4" opacity="0.47"/><circle class="state-sample" cx="115" cy="472" r="4" opacity="0.55"/><circle class="state-sample" cx="147" cy="472" r="4" opacity="0.64"/><circle class="state-sample" cx="179" cy="472" r="4" opacity="0.72"/><circle class="state-sample" cx="211" cy="472" r="4" opacity="0.81"/><circle class="state-sample" cx="243" cy="472" r="4" opacity="0.89"/><circle class="state-sample" cx="275" cy="472" r="4" opacity="0.98"/>
       <text x="43" y="499" class="read-code" text-anchor="start">−0.7 s</text>
@@ -247,8 +247,8 @@
   <div class="compact-forecast">冻结 LAM 解码器 &nbsp; (C, z<sub>τ</sub>) → P<sub>τ</sub></div>
   <button type="button" data-node="d"><b>D · 共享动态记忆</b><span>[ C, P<sub>τ</sub>, P<sub>τ</sub> − C ] &nbsp; · &nbsp; 384 tokens<br>0.4 s &nbsp; / &nbsp; 0.8 s &nbsp; / &nbsp; 1.6 s</span></button>
   <svg class="wire-fork" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M150 0V7Q150 14 143 14H80Q73 14 73 21V31" stroke="#88b7ff"/>
-    <path d="M150 0V7Q150 14 157 14H220Q227 14 227 21V31" stroke="#48deed"/>
+    <path d="M150 0V7Q150 14 143 14H80Q73 14 73 21V31" stroke="var(--goal)"/>
+    <path d="M150 0V7Q150 14 157 14H220Q227 14 227 21V31" stroke="var(--joint)"/>
   </svg>
   <div class="compact-paths">
     <button type="button" data-node="goal" data-lane="goal"><b>01 · 未来目标池</b><span>S、H 摘要和时刻 tᵢ<br>查询 D → 32 个目标</span></button>
@@ -797,7 +797,7 @@
   <p>在顺序点击 L5 的 100 局记录中，前五个阶段的累计完成数依次为 93、39、22、3、1。第二阶段损失 54 局，绝对损失最大。第四阶段仅 3/22 通过，条件通过率最低，约为 13.6%。两种统计分别反映失败的总体规模和给定前序成功时的阶段难度。后段分母较小，估计也更容易波动。</p>
   <p>终局判定还可能同时依赖位置、接触和夹爪状态。下图给出一组空间约束的判定边界。分析具体失效机制时，需要将阶段统计与独立的目标选择、接触状态和超时记录对齐。</p>
 </article>
-<div class="shell-stage diagnostics-grid reveal"><article class="diagnostic-card"><div class="eyebrow">ORDERED CLICK / L5</div><h3>各阶段的累积损失</h3><div id="stage-funnel"></div><p class="technical-caption" id="funnel-note"></p></article><article class="diagnostic-card boundary-card"><div class="eyebrow">RETURN-TO-ORIGIN / PHYSICAL CRITERIA</div><h3>终局判定的几何约束</h3><svg id="return-svg" viewBox="0 0 520 245" role="img" aria-label="水平误差小于四厘米的判据示意"><defs><pattern id="return-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#6681a4" opacity=".2"/></pattern></defs><rect width="520" height="245" fill="url(#return-grid)"/><circle class="threshold-zone" cx="180" cy="121" r="80"/><circle cx="180" cy="121" r="5" fill="#2c4f7e"/><path d="M180 30V212M90 121H460" class="geometry-axis"/><path d="M180 121H280" id="return-distance"/><circle id="return-object" cx="280" cy="121" r="11"/><text x="104" y="229">初始位置</text><text x="254" y="48">r &lt; 4 cm</text><text id="return-distance-label" x="303" y="112">5.0 cm</text></svg><label class="boundary-slider" for="return-error">示意水平误差<span id="return-verdict"></span></label><input id="return-error" type="range" min="0" max="8" step="0.1" value="5"><div class="criterion-badges"><span>XY &lt; 4 cm</span><span>Z &lt; 5 mm</span><span>脱离托盘</span><span>张爪 · 无抓持接触</span></div><p class="technical-caption">示意图，不是实测轨迹。官方终局还要求先前放置与按铃完成；水平阈值满足并不等于整项任务成功。</p></article></div>
+<div class="shell-stage diagnostics-grid reveal"><article class="diagnostic-card"><div class="eyebrow">ORDERED CLICK / L5</div><h3>各阶段的累积损失</h3><div id="stage-funnel"></div><p class="technical-caption" id="funnel-note"></p></article><article class="diagnostic-card boundary-card"><div class="eyebrow">RETURN-TO-ORIGIN / PHYSICAL CRITERIA</div><h3>终局判定的几何约束</h3><svg id="return-svg" viewBox="0 0 520 245" role="img" aria-label="水平误差小于四厘米的判据示意"><defs><pattern id="return-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="var(--navy-550)" opacity=".2"/></pattern></defs><rect width="520" height="245" fill="url(#return-grid)"/><circle class="threshold-zone" cx="180" cy="121" r="80"/><circle cx="180" cy="121" r="5" fill="var(--navy-750)"/><path d="M180 30V212M90 121H460" class="geometry-axis"/><path d="M180 121H280" id="return-distance"/><circle id="return-object" cx="280" cy="121" r="11"/><text x="104" y="229">初始位置</text><text x="254" y="48">r &lt; 4 cm</text><text id="return-distance-label" x="303" y="112">5.0 cm</text></svg><label class="boundary-slider" for="return-error">示意水平误差<span id="return-verdict"></span></label><input id="return-error" type="range" min="0" max="8" step="0.1" value="5"><div class="criterion-badges"><span>XY &lt; 4 cm</span><span>Z &lt; 5 mm</span><span>脱离托盘</span><span>张爪 · 无抓持接触</span></div><p class="technical-caption">示意图，不是实测轨迹。官方终局还要求先前放置与按铃完成；水平阈值满足并不等于整项任务成功。</p></article></div>
   </div>
 </div>
 <div class="open-study paper-inset" id="libero-details">
@@ -924,36 +924,36 @@
       <figure class="tilt-scene"><svg class="tilt-illustration" viewBox="0 0 560 340" role="img" aria-labelledby="tilt-alt">
 <title id="tilt-alt">下碗在盘子中央，第二只碗倾斜，一侧靠在下碗边缘，图示未按比例绘制。</title>
 <defs>
-  <linearGradient id="lower-bowl"><stop stop-color="#769dd3"/><stop offset=".36" stop-color="#daebff"/><stop offset="1" stop-color="#6386b7"/></linearGradient>
-  <linearGradient id="higher-bowl"><stop stop-color="#257bea"/><stop offset=".34" stop-color="#a4e6ff"/><stop offset="1" stop-color="#4c99f5"/></linearGradient>
-  <linearGradient id="inner-bowl" x2=".3" y2="1"><stop stop-color="#314e7e"/><stop offset="1" stop-color="#94b6da"/></linearGradient>
-  <pattern id="table-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0H28" fill="none" stroke="#95b6da" opacity=".44"/></pattern>
+  <linearGradient id="lower-bowl"><stop stop-color="var(--navy-450)"/><stop offset=".36" stop-color="var(--navy-200)"/><stop offset="1" stop-color="var(--navy-550)"/></linearGradient>
+  <linearGradient id="higher-bowl"><stop stop-color="var(--blue-600)"/><stop offset=".34" stop-color="var(--blue-200)"/><stop offset="1" stop-color="var(--horizon-mid)"/></linearGradient>
+  <linearGradient id="inner-bowl" x2=".3" y2="1"><stop stop-color="var(--navy-750)"/><stop offset="1" stop-color="var(--navy-400)"/></linearGradient>
+  <pattern id="table-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0H28" fill="none" stroke="var(--navy-350)" opacity=".44"/></pattern>
   <clipPath id="nest"><path d="M10 0H550V145H417Q290 194 151 145H10Z"/></clipPath>
 </defs>
-<rect width="560" height="340" rx="9" fill="#e8f1ff"/>
+<rect width="560" height="340" rx="9" fill="var(--navy-200)"/>
 <rect width="560" height="340" rx="9" fill="url(#table-grid)"/>
-<g stroke="#617fa6" stroke-dasharray="4 6" fill="none"><path d="M283 27V301"/><path d="M74 148H496"/></g>
-<ellipse cx="283" cy="291" rx="186" ry="16" fill="#7697c2" opacity=".31"/>
-<path d="M78 266Q112 299 283 299T488 266" fill="#b8cce7" stroke="#6286b5" stroke-width="2"/>
-<ellipse cx="283" cy="266" rx="205" ry="23" fill="#f9fcff" stroke="#7b97c0" stroke-width="2"/>
-<ellipse cx="283" cy="266" rx="152" ry="13" fill="#d1e4fa" stroke="#a1badc"/>
-<g transform="translate(283 148)"><path d="M-132 0C-128 26 -116 66 -77 100Q-64 111 -47 112H47Q64 111 77 100C116 66 128 26 132 0Z" fill="url(#lower-bowl)" stroke="#345c96" stroke-width="2"/>
-    <path d="M-104 28Q-92 65 -63 86" fill="none" stroke="#fff" stroke-width="7" opacity=".22" stroke-linecap="round"/>
-    <path d="M-48 111V116Q0 125 48 116V111" stroke="#345c96" stroke-width="2" fill="#c6daf8"/>
-    <ellipse rx="133" ry="17.5" fill="#c6daf8" stroke="#345c96" stroke-width="2"/>
-    <ellipse rx="123" ry="12" fill="url(#inner-bowl)" stroke="#345c96" stroke-width="1.5"/></g>
-<g clip-path="url(#nest)"><g transform="translate(341 91) rotate(14)"><path d="M-132 0C-128 26 -116 66 -77 100Q-64 111 -47 112H47Q64 111 77 100C116 66 128 26 132 0Z" fill="url(#higher-bowl)" stroke="#164d92" stroke-width="2"/>
-    <path d="M-104 28Q-92 65 -63 86" fill="none" stroke="#fff" stroke-width="7" opacity=".22" stroke-linecap="round"/>
-    <path d="M-48 111V116Q0 125 48 116V111" stroke="#164d92" stroke-width="2" fill="#bcddff"/>
-    <ellipse rx="133" ry="17.5" fill="#bcddff" stroke="#164d92" stroke-width="2"/>
-    <ellipse rx="123" ry="12" fill="url(#inner-bowl)" stroke="#164d92" stroke-width="1.5"/></g></g>
-<path d="M151 148C151 172 415 172 415 148" stroke="#335b92" fill="none" stroke-width="2"/>
-<path d="M37 91H140L205 75" fill="none" stroke="#183e78" stroke-width="1.6"/>
-<circle cx="205" cy="75" r="4.5" fill="#183e78"/>
-<path d="M506 197H457L412 149" stroke="#174686" fill="none" stroke-width="1.7"/>
-<circle cx="412" cy="149" r="10" fill="none" stroke="#143c75" stroke-width="1.5"/>
-<circle cx="412" cy="149" r="5" stroke="#143c75" stroke-width="2" fill="#40dcea"/>
-<g font-size="22" font-weight="600" fill="#14376d">
+<g stroke="var(--navy-550)" stroke-dasharray="4 6" fill="none"><path d="M283 27V301"/><path d="M74 148H496"/></g>
+<ellipse cx="283" cy="291" rx="186" ry="16" fill="var(--navy-450)" opacity=".31"/>
+<path d="M78 266Q112 299 283 299T488 266" fill="var(--navy-350)" stroke="var(--navy-550)" stroke-width="2"/>
+<ellipse cx="283" cy="266" rx="205" ry="23" fill="var(--paper-card)" stroke="var(--navy-550)" stroke-width="2"/>
+<ellipse cx="283" cy="266" rx="152" ry="13" fill="var(--navy-250)" stroke="var(--navy-400)"/>
+<g transform="translate(283 148)"><path d="M-132 0C-128 26 -116 66 -77 100Q-64 111 -47 112H47Q64 111 77 100C116 66 128 26 132 0Z" fill="url(#lower-bowl)" stroke="var(--navy-700)" stroke-width="2"/>
+    <path d="M-104 28Q-92 65 -63 86" fill="none" stroke="var(--navy-25)" stroke-width="7" opacity=".22" stroke-linecap="round"/>
+    <path d="M-48 111V116Q0 125 48 116V111" stroke="var(--navy-700)" stroke-width="2" fill="var(--navy-250)"/>
+    <ellipse rx="133" ry="17.5" fill="var(--navy-250)" stroke="var(--navy-700)" stroke-width="2"/>
+    <ellipse rx="123" ry="12" fill="url(#inner-bowl)" stroke="var(--navy-700)" stroke-width="1.5"/></g>
+<g clip-path="url(#nest)"><g transform="translate(341 91) rotate(14)"><path d="M-132 0C-128 26 -116 66 -77 100Q-64 111 -47 112H47Q64 111 77 100C116 66 128 26 132 0Z" fill="url(#higher-bowl)" stroke="var(--blue-700)" stroke-width="2"/>
+    <path d="M-104 28Q-92 65 -63 86" fill="none" stroke="var(--navy-25)" stroke-width="7" opacity=".22" stroke-linecap="round"/>
+    <path d="M-48 111V116Q0 125 48 116V111" stroke="var(--blue-700)" stroke-width="2" fill="var(--blue-200)"/>
+    <ellipse rx="133" ry="17.5" fill="var(--blue-200)" stroke="var(--blue-700)" stroke-width="2"/>
+    <ellipse rx="123" ry="12" fill="url(#inner-bowl)" stroke="var(--blue-700)" stroke-width="1.5"/></g></g>
+<path d="M151 148C151 172 415 172 415 148" stroke="var(--navy-700)" fill="none" stroke-width="2"/>
+<path d="M37 91H140L205 75" fill="none" stroke="var(--navy-825)" stroke-width="1.6"/>
+<circle cx="205" cy="75" r="4.5" fill="var(--navy-825)"/>
+<path d="M506 197H457L412 149" stroke="var(--blue-700)" fill="none" stroke-width="1.7"/>
+<circle cx="412" cy="149" r="10" fill="none" stroke="var(--navy-825)" stroke-width="1.5"/>
+<circle cx="412" cy="149" r="5" stroke="var(--navy-825)" stroke-width="2" fill="var(--horizon-near)"/>
+<g font-size="22" font-weight="600" fill="var(--paper-strong)">
   <text x="36" y="79">第二只碗</text>
   <text x="511" y="227" text-anchor="end">碗沿接触</text>
 </g>
@@ -964,7 +964,7 @@
 </div>
 <div class="notes-main in-report"><article class="notes-article shell-prose">
 <section id="generalization-plan" class="experiment-protocol r-protocol"><div class="protocol-label"><span>真机 · 两套部署</span><span class="status-pill">翘起组已有结果</span></div><h2>同一套五碗任务，四种起始状态</h2>
-<div class="layout-examples"><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="#7993b6" stroke-width="1.4" fill="#f8fbff"/><circle cx="100" cy="63" r="21" fill="none" stroke="#c4d6ee"/><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(104 24) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(46 94) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g></svg><figcaption><span>01</span> 五碗分散</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="125" cy="63" r="26" stroke="#7993b6" stroke-width="1.4" fill="#f8fbff"/><circle cx="125" cy="63" r="21" fill="none" stroke="#c4d6ee"/><path d="M72 63H98M92 58L98 63 92 68" fill="none" stroke="#124fa4" stroke-width="2"/><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(104 24) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(46 94) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g></svg><figcaption><span>02</span> 盘子左右移 2 cm</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="#7993b6" stroke-width="1.4" fill="#f8fbff"/><circle cx="100" cy="63" r="21" fill="none" stroke="#c4d6ee"/><g transform="translate(100 66) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(100 56) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g></svg><figcaption><span>03</span> 已叠两只，剩三只</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="#7993b6" stroke-width="1.4" fill="#f8fbff"/><circle cx="100" cy="63" r="21" fill="none" stroke="#c4d6ee"/><g transform="translate(100 66) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(110 56) rotate(-27)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="#d7e7ff" stroke="#1556aa" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="#7aabef" stroke-width="1.3"/></g></svg><figcaption><span>04</span> 第二只碗倾斜</figcaption></figure></div><p>图示为四种布置。当前只报告第四组的五碗整局完成率差值。下列局数、配对与时限是完整测试方案，其他组的结果尚未在这里汇总。</p><p>固定 WFAN0 12,200 步与 π₀.₅ 12,000 步，使用同一控制器和每轮 16 个指令周期。比较整套部署，单独记录训练数据差异。这组实验与下方固定 WFAN0 权重的 A–E 消融分开计分。</p><p>四种起始条件为五碗分散、盘子水平偏移 2 cm（左右各 5 次）、两碗已叠稳、第二只碗倾斜且剩三只。每种 10 个配对布局，交替出场顺序，合计 80 局。对于初始倾斜组，另记前 45 秒能否自主恢复。未核对训练集前只称起始状态变化。</p><p>每局上限 150 秒，五碗同盘并稳定 2 秒算完成。另报全程零补抓完成率、首抓、补抓次数和用时。保留机械故障与人工接管的记录，报告全部启动的结果，再给出剔除故障后的分母和结果。每种条件每套策略只有 10 局，只适合初筛。</p><p>外观迁移另设单变量组，逐次只换桌布、光照、背景或碗的颜色与尺寸。先用相同布局完成基准再换条件，避免把目标偏移和外观变化混在一起。</p></section>
+<div class="layout-examples"><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="var(--navy-550)" stroke-width="1.4" fill="var(--paper-card)"/><circle cx="100" cy="63" r="21" fill="none" stroke="var(--navy-350)"/><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(104 24) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(46 94) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g></svg><figcaption><span>01</span> 五碗分散</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="125" cy="63" r="26" stroke="var(--navy-550)" stroke-width="1.4" fill="var(--paper-card)"/><circle cx="125" cy="63" r="21" fill="none" stroke="var(--navy-350)"/><path d="M72 63H98M92 58L98 63 92 68" fill="none" stroke="var(--blue-700)" stroke-width="2"/><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(104 24) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(46 94) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g></svg><figcaption><span>02</span> 盘子左右移 2 cm</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="var(--navy-550)" stroke-width="1.4" fill="var(--paper-card)"/><circle cx="100" cy="63" r="21" fill="none" stroke="var(--navy-350)"/><g transform="translate(100 66) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(100 56) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g></svg><figcaption><span>03</span> 已叠两只，剩三只</figcaption></figure><figure><svg viewBox="0 0 200 126" aria-hidden="true"><circle cx="100" cy="63" r="26" stroke="var(--navy-550)" stroke-width="1.4" fill="var(--paper-card)"/><circle cx="100" cy="63" r="21" fill="none" stroke="var(--navy-350)"/><g transform="translate(100 66) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(110 56) rotate(-27)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(33 33) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(169 37) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g><g transform="translate(151 92) rotate(0)"><ellipse rx="16" ry="14" fill="var(--chart-tint)" stroke="var(--blue-700)" stroke-width="2"/><ellipse rx="10" ry="8" fill="none" stroke="var(--blue-600)" stroke-width="1.3"/></g></svg><figcaption><span>04</span> 第二只碗倾斜</figcaption></figure></div><p>图示为四种布置。当前只报告第四组的五碗整局完成率差值。下列局数、配对与时限是完整测试方案，其他组的结果尚未在这里汇总。</p><p>固定 WFAN0 12,200 步与 π₀.₅ 12,000 步，使用同一控制器和每轮 16 个指令周期。比较整套部署，单独记录训练数据差异。这组实验与下方固定 WFAN0 权重的 A–E 消融分开计分。</p><p>四种起始条件为五碗分散、盘子水平偏移 2 cm（左右各 5 次）、两碗已叠稳、第二只碗倾斜且剩三只。每种 10 个配对布局，交替出场顺序，合计 80 局。对于初始倾斜组，另记前 45 秒能否自主恢复。未核对训练集前只称起始状态变化。</p><p>每局上限 150 秒，五碗同盘并稳定 2 秒算完成。另报全程零补抓完成率、首抓、补抓次数和用时。保留机械故障与人工接管的记录，报告全部启动的结果，再给出剔除故障后的分母和结果。每种条件每套策略只有 10 局，只适合初筛。</p><p>外观迁移另设单变量组，逐次只换桌布、光照、背景或碗的颜色与尺寸。先用相同布局完成基准再换条件，避免把目标偏移和外观变化混在一起。</p></section>
 </article></div>
   </div>
 </details>

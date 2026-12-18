@@ -47,15 +47,15 @@
       t('在 12k 配方中，预测损失穿过冻结的解码器训练 Bridge。可以在固定解码映射下研究不同时间条件。动作损失同样在预测特征处截断。','In our 12k recipe, forecast gradients flow through a frozen decoder to train the Bridge. This keeps the decoder mapping fixed across horizons. The forecast also stops action gradients.')]]
   ];
   const diagram=(i,k)=>{
-    const stroke=i?'#88b7ff':'#bbcad8';
+    const stroke=i?'var(--accent)':'var(--baseline)';
     const path=(d,dash='')=>`<path d="${d}" stroke="${stroke}" stroke-opacity=".62" stroke-dasharray="${dash}" fill="none"/>`;
     const txt=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${stroke}">${s}</text>`;
     const node=(x,y,s,size=50)=>`<rect x="${x-size/2}" y="${y-17}" width="${size}" height="34" fill="${stroke}" fill-opacity=".085" stroke="${stroke}" rx="3"/>${txt(x,y+4,s)}`;
-    const patch=(x,y,l,n=6)=>`<g>${Array.from({length:n*n},(_,m)=>`<rect x="${x-21+m%n*42/n}" y="${y-21+Math.floor(m/n)*42/n}" height="${42/n-1.1}" width="${42/n-1.1}" fill="${stroke}" opacity="${.45+.45*(m%n)/n}"/>`).join('')}${txt(x,y+43,l)}</g>`;
+    const patch=(x,y,l,n=6,ink=stroke)=>`<g>${Array.from({length:n*n},(_,m)=>`<rect x="${x-21+m%n*42/n}" y="${y-21+Math.floor(m/n)*42/n}" height="${42/n-1.1}" width="${42/n-1.1}" fill="${ink}" opacity="${.45+.45*(m%n)/n}"/>`).join('')}${txt(x,y+43,l)}</g>`;
     let fig;
     if(k===0){
       const pos=i?[[136,'+0.4 s',4],[233,'+0.8 s',4],[360,'+1.6 s',8]]:[[360,'T',6]];
-      fig=patch(36,73,t('当前','Now'))+path('M62 73H334','3 5')+pos.map(([x,label,n],j)=>path(`M36 48 C36 ${13+j*5} ${x} ${13+j*5} ${x} 48`)+patch(x,73,label,n)).join('');
+      fig=patch(36,73,t('当前','Now'))+path('M62 73H334','3 5')+pos.map(([x,label,n],j)=>path(`M36 48 C36 ${13+j*5} ${x} ${13+j*5} ${x} 48`)+patch(x,73,label,n,i?['var(--horizon-near)','var(--horizon-mid)','var(--horizon-far)'][j]:stroke)).join('');
     }else if(k===1){
       fig=i?node(200,24,'D  ·  384 tokens',170)+[0,1,2,3,4,5,6,7].map(j=>path(`M${131+20*j} 41L${32+48*j} 85`)).join('')+node(200,99,'g₁   g₂   ···   g₃₂',374):
         node(98,24,t('语义','Semantics'),124)+node(302,24,'C  +  P(T)',124)+path('M98 41V58H302V41M200 58V82')+node(200,99,'Alternate-DiT    ·    PE(tᵢ)',332);

@@ -21,17 +21,18 @@
 .reader .cover-copy .issue {letter-spacing:.05em}
 .reader .cover-actions#highlights {display:flex;align-items:center;gap:17px 28px;margin-top:26px;flex-wrap:wrap}
 .reader .cover-actions#highlights a {display:inline-flex;align-items:center;justify-content:space-between;gap:12px;font-size:.97rem;line-height:1.5;font-weight:560}
-.reader .cover-actions .motivation-jump {background:var(--accent);color:#051a3c;border-radius:6px;padding:12px 20px}
-.reader .cover-actions .motivation-jump:hover {background:var(--blue-200)}
-.reader .cover-actions .results-jump {color:var(--navy-200);border-bottom:1px solid var(--navy-600);padding-block:5px}
+.reader .cover-actions .motivation-jump {background:var(--btn-primary-bg);color:var(--btn-primary-fg);border:1px solid rgba(255, 255, 255, 0.12);box-shadow:var(--button-shadow);border-radius:6px;padding:12px 20px}
+.reader .cover-actions .motivation-jump:hover {background:var(--btn-primary-hover)}
+.reader .cover-actions .motivation-jump:active {background:var(--btn-primary-active)}
+.reader .cover-actions .results-jump {color:var(--navy-200);border-bottom:1px solid var(--navy-550);padding-block:5px}
 .reader .cover-actions .results-jump:hover {color:var(--accent);border-color:var(--accent)}
 .reader .cover-actions a span {transition:transform .15s ease}
 .reader .cover-actions a:hover span {transform:translateY(2px)}
 .reader #architecture.one-chapter {border-top:1px solid var(--navy-825);background:var(--navy-950);padding-top:clamp(36px,4vw,62px)}
 .reader .model-opening {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.22fr);column-gap:6%;align-items:end;margin:0 auto 31px}
 .model-opening h2 {font-size:clamp(2rem,3.48vw,3.42rem);font-weight:640;line-height:1.21;letter-spacing:-.049em;margin:16px 0 0;text-wrap:balance}
-.model-opening .model-intro p {font-size:clamp(1.02rem,1.29vw,1.18rem);line-height:1.8;color:var(--navy-300);margin:0}
-.model-opening .model-intro a {display:inline-flex;gap:8px;margin-top:10px;border-bottom:1px solid var(--navy-600);font-size:.93rem;line-height:1.84;color:var(--accent)}
+.model-opening .model-intro p {font-size:clamp(1.02rem,1.29vw,1.18rem);line-height:1.8;color:var(--navy-250);margin:0}
+.model-opening .model-intro a {display:inline-flex;gap:8px;margin-top:10px;border-bottom:1px solid var(--navy-550);font-size:.93rem;line-height:1.84;color:var(--accent)}
 .reader #architecture .path-guide {margin-top:27px;margin-bottom:0;padding-bottom:22px}
 .reader #architecture .path-guide p {font-size:1.02rem;line-height:1.86}
 .reader #architecture .component-origins {padding:0 0 38px;margin:0 auto 30px;border-bottom:1px solid var(--rule)}
@@ -40,9 +41,10 @@
 .reader #architecture-math .attention-matrix .permit {background:var(--navy-250);color:var(--navy-825)}
 .reader #architecture-math .attention-matrix .deny {background:var(--navy-200);color:var(--navy-700)}
 .reader .tools-bar {display:flex;justify-content:space-between;align-items:center;gap:8px 20px;margin:12px auto}
-.reader .tools-bar span {color:var(--navy-300);font-size:.97rem;font-weight:550}
-.reader .tools-bar button {border:1px solid var(--navy-650);background:transparent;color:var(--navy-250);border-radius:5px;padding:8px 15px;font-size:.88rem;line-height:1.45}
+.reader .tools-bar span {color:var(--navy-250);font-size:.97rem;font-weight:550}
+.reader .tools-bar button {border:1px solid var(--navy-700);background:transparent;color:var(--navy-250);border-radius:5px;padding:8px 15px;font-size:.88rem;line-height:1.45}
 .reader .tools-bar button:hover {background:var(--navy-850);color:var(--navy-100)}
+.reader .tools-bar button[aria-pressed=true] {background:var(--pill-active-bg);border-color:var(--pill-active-border);color:var(--pill-active-fg)}
 .reader #time-lab {background:var(--navy-925)}
 .reader #control-cycle {margin:25px auto 37px}
 .reader .rollout-copy {padding-bottom:6px}
@@ -79,8 +81,8 @@
 .one-chapter .fold-body {display:flow-root;padding:30px 0 40px}
 .one-chapter .fold-body>.shell-prose:first-child,.one-chapter .fold-body>.shell-stage:first-child {margin-top:0!important}
 .one-chapter .fold-body>.shell-prose:last-child,.one-chapter .fold-body>.shell-stage:last-child {margin-bottom:0!important}
-.reader :is(.dark-inset .fold-body,#heatmap-replay) {background:var(--navy-950);color:var(--navy-100);--body-copy:#c9daf2;--fine:#aabfdd;--rule:#294773;--marker:var(--blue-300);color-scheme:dark}
-.reader :is(.paper-inset .fold-body,.notes-main) {background:var(--paper);color:var(--navy-875);--body-copy:#263f62;--fine:#455f80;--rule:#c9d9f1;--marker:var(--blue-700);color-scheme:light}
+.reader :is(.dark-inset .fold-body,#heatmap-replay) {background:var(--navy-950);color:var(--navy-100);color-scheme:dark}
+.reader :is(.paper-inset .fold-body,.notes-main) {background:var(--paper);color:var(--paper-title);color-scheme:light}
 .reader .fold-body .notes-main {padding:10px 0 4px}
 .reader .fold-body .notes-article>section:first-child {margin-top:0}
 .reader .fold-body .notes-article>section:last-child {margin-bottom:0}
@@ -90,10 +92,10 @@
 .reader .notes-main :is(.formula,.formula-stack) {max-width:100%}
 .reader .fold-body .notes-article :is(p,li) {line-height:1.83}
 .reader #architecture .r-lineage article {border-color:var(--navy-750)}
-.reader #architecture .r-lineage article>span {color:#a3c9ff}
+.reader #architecture .r-lineage article>span {color:var(--blue-200)}
 .reader #architecture .r-lineage small {color:var(--navy-350)}
-#architecture .r-lineage small:before {background:#619dea}
-#architecture .r-lineage article:last-child small:before {border-color:#619dea;background:linear-gradient(90deg,#619dea 50%,transparent 50%)}
+#architecture .r-lineage small:before {background:var(--horizon-mid)}
+#architecture .r-lineage article:last-child small:before {border-color:var(--horizon-mid);background:linear-gradient(90deg,var(--horizon-mid) 50%,transparent 50%)}
 
 .reader #foresight #heatmap-replay {margin:22px auto 31px}
 .reader #foresight #heatmap-replay :is(#heat-note,.z5-review-note,.heat-links) {color:var(--navy-350)}
@@ -116,7 +118,7 @@
 .reader .one-chapter .appendix-start {margin-bottom:0}
 .reader .one-chapter .appendix-start .r-details:last-child {border-bottom:0}
 .reader .download-zone {display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:32px}
-.reader .download-zone a {color:var(--blue-800);border-bottom:1px solid var(--navy-600);font-size:1rem}
+.reader .download-zone a {color:var(--blue-700);border-bottom:1px solid var(--navy-550);font-size:1rem}
 .reader .field-report .boundary {max-width:100%}
 .reader .one-chapter #lawam {padding-block:20px 10px}
 .reader .one-chapter #experiment-matrix {padding:24px 0 12px}
@@ -125,19 +127,19 @@
 
 /* An inset can have the opposite background from the surrounding chapter. */
 .reader .one-chapter .protocol-label {color:var(--navy-700)}
-.reader :is(#correction-study,#robot-logs) .essay p,.reader #ablation-matrix .chapter-intro p {color:#c9daf2}
+.reader :is(#correction-study,#robot-logs) .essay p,.reader #ablation-matrix .chapter-intro p {color:var(--body-copy)}
 .reader :is(#correction-study,#robot-logs) .essay strong,.reader #correction-study .boundary summary,
 .reader :is(#correction-study,#robot-logs) .study-tag,.reader #ablation-matrix .chapter-intro .eyebrow {color:var(--blue-300)}
 .reader #correction-study .boundary {border-color:var(--navy-750)}
 .reader #correction-study .essay .recovery-note,.reader #ablation-matrix .ablation-panel .eyebrow {color:var(--navy-400)}
 .reader #ablation-matrix .status-badge.verified {color:var(--cyan-300)}
-.reader #ablation-matrix .status-badge.running {color:#f5c451}
+.reader #ablation-matrix .status-badge.running {color:var(--amber)}
 .reader #ablation-matrix .status-badge.planned {color:var(--navy-350)}
-.reader #memory .foresight-readout {padding:22px;background:var(--navy-925);color:var(--navy-100);border-radius:8px;margin-block:12px}
-.reader #memory .foresight-readout p,.reader #memory .foresight-readout small {color:var(--navy-350)}
-.reader #memory :is(#feature-grid-shape,#feature-readout-title) {color:var(--navy-150)}
+.reader #memory .foresight-readout {padding:22px;background:var(--paper-card);color:var(--paper-title);border:1px solid var(--paper-line);box-shadow:var(--paper-shadow);border-radius:8px;margin-block:12px}
+.reader #memory .foresight-readout p,.reader #memory .foresight-readout small {color:var(--body-copy)}
+.reader #memory :is(#feature-grid-shape,#feature-readout-title) {color:var(--paper-strong)}
 .reader #memory .allocation {background-color:var(--navy-925)}
-.reader .one-chapter .paper-inset .fold-body .diagnostic-card p {color:var(--navy-750)}
+.reader .one-chapter .paper-inset .fold-body .diagnostic-card p {color:var(--body-copy)}
 .reader #per-family .study-board .issue {color:var(--navy-750)}
 
 @media(max-width:1000px){
@@ -146,7 +148,7 @@
   .reader .model-opening:lang(en) h2 br {display:none}
   .reader .cover-actions#highlights {gap:14px}
   .reader .cover-actions#highlights a {font-size:.9rem;gap:7px}
-  .reader .cover-actions .motivation-jump {padding:11px 14px}
+  .reader .cover-actions .motivation-jump {background:var(--btn-primary-bg);color:var(--btn-primary-fg);border:1px solid rgba(255, 255, 255, 0.12);box-shadow:var(--button-shadow);border-radius:6px;padding:12px 20px}
   .reader .hero-subject {font-size:clamp(1.32rem,2.74vw,2rem)}
   .reader .cover:lang(en) .hero-subject {font-size:clamp(1.44rem,2.8vw,2rem)}
   .reader .cover-actions#highlights:lang(en) a {font-size:.83rem}
@@ -264,7 +266,7 @@
 .reader .rationale-layout .issue {color:var(--blue-700)}
 .reader .rationale-layout h2 {
   margin:16px 0 0;
-  color:#0a224a;
+  color:var(--paper-title);
   font-weight:640;
   font-size:clamp(1.72rem,2.7vw,2.48rem);
   line-height:1.24;
@@ -274,26 +276,26 @@
 .rationale-copy {grid-area:text}
 .reader .rationale-copy p {
   margin:0;
-  color:#203a5e;
+  color:var(--body-copy);
   font-size:clamp(1.04rem,1.23vw,1.15rem);
   line-height:1.87;
   text-wrap:pretty;
 }
 .reader .rationale-copy p+p {margin-top:18px}
 .reader .rationale-copy:lang(en) p {line-height:1.69}
-.reader .rationale-copy strong {color:#0c3270;font-weight:640}
+.reader .rationale-copy strong {color:var(--paper-strong);font-weight:640}
 .reader .rationale-copy .rationale-evidence {
   margin-top:23px;
   border-top:1px solid var(--navy-350);
   padding-top:15px;
-  color:#385572;
+  color:var(--fine);
   font-size:.93rem;
   line-height:1.75;
 }
 .reader .rationale-copy a,.reader .rationale-layout .model-jump {
   color:var(--blue-700);
   text-decoration:underline;
-  text-decoration-color:var(--navy-500);
+  text-decoration-color:var(--navy-450);
   text-underline-offset:5px;
 }
 .reader .rationale-copy a {font-weight:640;white-space:nowrap}
@@ -301,7 +303,7 @@
   grid-area:jump;display:inline-flex;gap:10px;justify-self:start;align-items:center;
   font-size:.97rem;line-height:1.6;font-weight:540;
 }
-.reader .rationale-layout a:hover {color:var(--blue-800);text-decoration-color:currentColor}
+.reader .rationale-layout a:hover {color:var(--blue-700);text-decoration-color:currentColor}
 @media(max-width:930px) {
   .reader .rationale-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"heading" "text" "jump";gap:20px;max-width:750px}
   .reader .rationale-layout h2 {margin-top:10px;font-size:clamp(1.86rem,5.55vw,2.34rem)}
@@ -383,7 +385,7 @@
 }
 .reader #training .objective-math .formula {
   font:510 clamp(.92rem,1.1vw,1.06rem)/1.95 var(--mono);
-  color:var(--navy-150);
+  color:var(--navy-200);
   margin:0;
   padding:0;
   background:none;
@@ -400,9 +402,9 @@
 .reader #gradient-routes .boundary :is(p,summary) {color:var(--body-copy)}
 .reader #gradient-routes .boundary summary {color:var(--marker)}
 .reader #foresight #allocation {margin-block:34px 14px;background-color:var(--navy-925)}
-.reader #foresight #allocation .budget-copy h3 {color:var(--navy-150)}
+.reader #foresight #allocation .budget-copy h3 {color:var(--navy-200)}
 .reader #foresight #allocation .budget-copy p {color:var(--navy-350)}
-.reader #foresight #allocation strong {color:#d6e7ff}
+.reader #foresight #allocation strong {color:var(--navy-200)}
 .reader #foresight #forecast-accuracy {margin-block:30px 36px}
 .reader #time-lab #difficulty {margin-top:0}
 .reader #time-lab #difficulty .narrative {margin-top:0}
@@ -415,7 +417,7 @@
   .reader .ablation-tabs {grid-template-columns:1fr}
   .reader .ablation-tabs button {border-right:0;padding:12px}
 }
-.reader #results .open-study.paper-inset+.open-study.paper-inset {border-top:1px solid var(--navy-300)}
+.reader #results .open-study.paper-inset+.open-study.paper-inset {border-top:1px solid var(--navy-250)}
 .reader #results .open-study:last-child .fold-body {padding-bottom:var(--text-gap)}
 .reader #results #scope {width:auto;max-width:875px;margin:24px 0 30px}
 .reader #results #scope h3 {font-size:1.3rem;margin-bottom:8px}

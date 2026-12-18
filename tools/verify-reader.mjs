@@ -86,6 +86,22 @@ const legacy={
   mechanism:'architecture', evidence:'forecast-study', denoising:'difficulty',
   experiments:'study-protocol', 'technical-notes':'resources'
 };
+// Keep the SVG, spatial budgets and sensitivity curves on one horizon order.
+const sharedStyles=load('assets/styles.css');
+const gridStyles=load('assets/field-report.css');
+const readerStyles=load('assets/reader.css');
+const theme=Object.fromEntries([...sharedStyles.matchAll(/(--[\w-]+)\s*:\s*([^;{}]+);/g)].map(([,key,value])=>[key,value.trim()]));
+assert.equal(Object.keys(theme).filter(k=>/^--navy-\d+$/.test(k)).length,19);
+assert.equal(theme['--paper-card'],'var(--navy-25)');
+assert.equal(theme['--navy-25'],'#ffffff');
+assert.equal(theme['--navy-200'],'#eef2f8');
+const horizons=['near','mid','far'];
+const gridKeys=[':first-child','',':last-child'];
+for (const [i,horizon] of horizons.entries()) {
+  const token='var(--horizon-'+horizon+')';
+  assert.ok(gridStyles.includes('.budget-grids>div'+gridKeys[i]+'{color:'+token),'Spatial budget '+horizon);
+  assert.ok(readerStyles.includes('.delay-'+i+' {--series:'+token),'Action shift '+horizon);
+}
 const byFile=new Map();
 for (const language of ['','zh/']) {
   const file=language+'index.html', doc=load(file);
@@ -116,10 +132,15 @@ for (const language of ['','zh/']) {
   assert.deepEqual([...resources.matchAll(/<details class="inplace[^"]*" id="([^"]+)"/g)].map(m=>m[1]),
     ['audit','compare-lawam','study-protocol']);
   assert.equal((doc.match(/class="chapter-topics"/g)||[]).length,6);
-  assert.match(doc,/<meta name="theme-color" content="#061633">/);
+  assert.ok(doc.includes('<meta name="theme-color" content="'+theme['--navy-975']+'">'));
+  const swatches=[...doc.matchAll(/<pattern id="arch-grid-(\d+)"[^>]*><rect [^>]*fill="([^"]+)"/g)];
+  assert.deepEqual(swatches.map(([,id,fill])=>[id,fill]),
+    data.model.horizons.map((seconds,i)=>[String(Math.round(seconds*10)).padStart(2,'0'),'var(--horizon-'+horizons[i]+')']));
+  assert.match(doc,/class="open-study paper-inset" id="bend-note">\s*<div class="fold-body paper">/);
   const sheets=[...doc.matchAll(/href="[^"]*assets\/([\w-]+\.css)([^"]*)"/g)];
+  assert.equal(sheets.length,11,file+' missing style sheet');
   assert.ok(sheets.some(([,name])=>name==='single-report.css'));
-  assert.ok(sheets.every(([,name,version])=>version==='?v=navy-1218'),file+' has mixed stylesheet versions');
+  assert.ok(sheets.every(([,name,version])=>version==='?v=midnight-1218'),file+' has mixed stylesheet versions');
 
   for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study','handover-observation','robot-logs','goal-profile',
     'architecture-svg','heatmap-replay','goal-similarity','attention','joint-attention','stream-attention',
@@ -235,4 +256,4 @@ for (const [file,{doc,ids}] of byFile) {
   for (const [,labels] of doc.matchAll(/\s(?:for|aria-labelledby|aria-controls|aria-describedby)="([^"]+)"/g))
     for (const id of labels.split(/\s+/)) assert.ok(ids.has(id),file+' missing '+id);
 }
-console.log('Verified visible bilingual chapters, appendix boundaries, forecast and intervention figures, legacy routes, controller and task comparisons, goal pool, interventions and RoboSPA means.');
+console.log('Verified Midnight Slate-Navy, horizon colors, visible bilingual chapters, appendix boundaries, forecast and intervention figures, legacy routes, controller and task comparisons, goal pool, interventions and RoboSPA means.');

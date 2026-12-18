@@ -444,9 +444,9 @@
       const ticks=width<390?[.0001,.001,.01]:[.0001,.0003,.001,.003,.01];
       let items=[0,.1,.2,.3].map(m=>grid(py(m),fmt(m,1))).join('')+tick(6,top,'MAE','start');
       items+=ticks.map(d=>tick(px(d),bottom+23,d)).join('');
-      items+=`<rect fill="#d4e6ff" opacity=".6" x="${px(cutoff)}" y="${top}" height="${bottom-top}" width="${x(1)-px(cutoff)}"/><path d="M${px(cutoff)} ${top}V${bottom}" stroke="#1f5bad" stroke-dasharray="3 4"/>`;
+      items+=`<rect fill="var(--chart-tint)" opacity=".6" x="${px(cutoff)}" y="${top}" height="${bottom-top}" width="${x(1)-px(cutoff)}"/><path d="M${px(cutoff)} ${top}V${bottom}" stroke="var(--blue-700)" stroke-dasharray="3 4"/>`;
       items+=tick(px(cutoff)-5,top+11,cutoffId.toUpperCase(),'end');
-      items+=bend.points.map(([d,m])=>`<circle cx="${px(d)}" cy="${py(m)}" r="${d>=cutoff?4.7:3.3}" fill="${d>=cutoff?'#174996':'#5a739c'}" fill-opacity="${d>=cutoff?1:.63}" stroke="#fff" stroke-width=".6"><title>${t('曲折度','Bend')} ${fmt(d,7)} · MAE ${fmt(m)}</title></circle>`).join('');
+      items+=bend.points.map(([d,m])=>`<circle cx="${px(d)}" cy="${py(m)}" r="${d>=cutoff?4.7:3.3}" fill="${d>=cutoff?'var(--ours-paper)':'var(--baseline-paper)'}" fill-opacity="${d>=cutoff?1:.63}" stroke="var(--paper-card)" stroke-width=".6"><title>${t('曲折度','Bend')} ${fmt(d,7)} · MAE ${fmt(m)}</title></circle>`).join('');
       return items;
     });
   }

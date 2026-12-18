@@ -8,6 +8,17 @@ function version(dir=root){return fs.readdirSync(dir,{withFileTypes:true}).map(e
 const server=http.createServer((req,res)=>{
   if(req.url==='/__version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({version:version()}));return;}
   let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{res.writeHead(400);res.end();return;}
+  // Keep /en/ bookmarkable without maintaining a second copy of the English page.
+  if (pathname==='/en' || pathname==='/zh') {
+    const url=new URL(req.url,'http://localhost');
+    res.writeHead(302,{Location:pathname+'/'+url.search});res.end();return;
+  }
+  if (pathname==='/en/' || pathname==='/en/index.html') {
+    const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
+      .replace(/\b(href|src|poster)="(?=assets\/|zh\/|results\.json")/g,'$1="../');
+    res.writeHead(200,{'Content-Type':types['.html'],'Content-Length':Buffer.byteLength(html),'Cache-Control':'no-cache'});
+    res.end(req.method==='HEAD' ? undefined : html);return;
+  }
   const target=path.resolve(root,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
   if(!target.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
   try{

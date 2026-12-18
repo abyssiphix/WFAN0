@@ -1,19 +1,19 @@
 /* Spatial indices in the patch matrix. Colors mark selection only. */
 #representation h3{margin:36px 0 14px;line-height:1.4;text-wrap:balance}
 #representation p+p{margin-top:15px}
-.patch-map{display:grid;grid-template-columns:minmax(172px,32%) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,44px);margin:28px 0;padding:clamp(20px,3vw,32px);border:1px solid var(--navy-800);border-radius:10px;background:var(--navy-900);color:var(--navy-150);color-scheme:dark}
-.patch-grid{--step:6.25%;--row:7;--col:9;position:relative;aspect-ratio:1;isolation:isolate;cursor:crosshair;touch-action:manipulation;background-color:var(--navy-800);box-shadow:0 0 0 1px var(--navy-650)}
+.patch-map{display:grid;grid-template-columns:minmax(172px,32%) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,44px);margin:28px 0;padding:clamp(20px,3vw,32px);border:1px solid var(--navy-825);border-radius:10px;background:var(--navy-900);color:var(--navy-200);color-scheme:dark}
+.patch-grid{--step:6.25%;--row:7;--col:9;position:relative;aspect-ratio:1;isolation:isolate;cursor:crosshair;touch-action:manipulation;background-color:var(--navy-825);box-shadow:0 0 0 1px var(--navy-700)}
 .patch-grid:before,.patch-grid:after,.patch-grid i{content:"";position:absolute;pointer-events:none}
 .patch-grid:before{inset:0;background:linear-gradient(to right,var(--navy-900) 1.5px,transparent 1.5px),linear-gradient(var(--navy-900) 1.5px,transparent 1.5px);background-size:var(--step) var(--step);z-index:1}
-.patch-grid:after{inset:0;background:linear-gradient(#b5d5ff36,#b5d5ff36) left calc(var(--row)*100%/15) / 100% var(--step) no-repeat,linear-gradient(#b5d5ff36,#b5d5ff36) calc(var(--col)*100%/15) top / var(--step) 100% no-repeat}
-.patch-grid i{left:calc(var(--col)*var(--step));top:calc(var(--row)*var(--step));width:var(--step);height:var(--step);background:var(--blue-300);box-shadow:0 0 18px #88b7ff80}
+.patch-grid:after{inset:0;background:linear-gradient(color-mix(in srgb,var(--blue-200) 21%,transparent),color-mix(in srgb,var(--blue-200) 21%,transparent)) left calc(var(--row)*100%/15) / 100% var(--step) no-repeat,linear-gradient(color-mix(in srgb,var(--blue-200) 21%,transparent),color-mix(in srgb,var(--blue-200) 21%,transparent)) calc(var(--col)*100%/15) top / var(--step) 100% no-repeat}
+.patch-grid i{left:calc(var(--col)*var(--step));top:calc(var(--row)*var(--step));width:var(--step);height:var(--step);background:var(--blue-300);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 50%,transparent)}
 .patch-map figcaption{min-width:0;color:var(--navy-200);font-size:1rem;line-height:1.5}
 .patch-kicker{display:block;font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;color:var(--navy-350)}
 .patch-map strong{display:block;margin:8px 0 14px;font-size:1.14rem;line-height:1.35;color:var(--navy-100)}
 .patch-map output{display:block;font-size:.91rem;color:var(--navy-400);font-variant-numeric:tabular-nums}
 .patch-row{display:flex;gap:2px 12px;flex-wrap:wrap;align-items:baseline;color:var(--accent);font:500 .89rem/1.65 var(--mono)}
 .patch-row b{font-size:1.16rem;font-weight:550}
-.patch-row span{color:var(--navy-300)}
+.patch-row span{color:var(--navy-250)}
 #patch-index{display:block;min-width:0;width:100%;margin:5px 0 7px;height:24px;accent-color:var(--accent);cursor:pointer}
 .patch-map small{display:block;color:var(--navy-400);line-height:1.65;font-size:.81rem}
 @media(max-width:600px){
@@ -40,8 +40,7 @@
 }
 .switches button:hover{color:white;border-color:var(--navy-450)}
 .switches [aria-pressed=true],.switches [aria-pressed=true]:hover{
-  background:var(--accent);border-color:var(--accent);color:var(--navy-875)
-}
+  background:var(--pill-active-bg);border-color:var(--pill-active-border);color:var(--pill-active-fg)}
 .lineage{
   --inset:clamp(26px,3.4vw,52px);padding:var(--inset);border-radius:10px;
 }
@@ -51,7 +50,7 @@
 .pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--navy-825)}
 .track{padding:28px var(--inset) 30px 0;min-width:0}
 .track-1{border-left:1px solid var(--navy-825);padding:28px 0 30px var(--inset)}
-.track-title{display:flex;align-items:center;justify-content:space-between;color:#bbcad8}
+.track-title{display:flex;align-items:center;justify-content:space-between;color:var(--navy-350)}
 .track-title span,.figure-note{font-size:.775rem;color:var(--navy-450)}
 .track-1 .track-title{color:var(--accent)}
 .track-graphic{padding:18px 0 16px}

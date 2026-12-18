@@ -121,8 +121,11 @@
     const count = data.cosine.length, size = map.width/count;
     const minimum = Math.min(...data.cosine.flat());
     $('cos-min').textContent = minimum.toFixed(8);
+    // The canvas and its CSS legend share the same three color stops.
+    const theme = getComputedStyle(document.documentElement);
+    const [a,b,c] = ['low','mid','high'].map(stop =>
+      theme.getPropertyValue('--heat-'+stop).trim().slice(1).match(/../g).map(pair=>parseInt(pair,16)));
     const color = f => {
-      const a = [19,46,88], b = [59,135,221], c = [112,240,252];
       const p = f<.55 ? f/.55 : (f-.55)/.45;
       const left = f<.55 ? a : b, right = f<.55 ? b : c;
       return 'rgb('+left.map((v,i) => Math.round(v+p*(right[i]-v))).join(',')+')';
