@@ -164,23 +164,10 @@
 .reader-refs {display:flex;gap:14px 23px;flex-wrap:wrap}
 .reader-refs a.r-link {color:var(--blue-700)}
 
-/* Goal vectors and per-layer terms */
+/* Goal-pool interventions and layer gates */
 .reader .goal-study {margin:68px auto 82px;padding-block:36px 16px;border-block:1px solid var(--rule);--rule:var(--navy-825);--fine:var(--navy-400)}
 .g-lead {max-width:860px}
 .reader .g-lead h3 {font-size:clamp(1.9rem,3vw,2.85rem);line-height:1.3;margin:12px 0 16px}
-.cos-lab {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:6%;margin:38px 0;align-items:center}
-.matrix-title,.cos-key,.cos-knobs span {display:flex;align-items:center;justify-content:space-between;gap:12px}
-.matrix-title,.cos-key {font:500 .83rem/1.5 var(--mono);color:var(--fine)}
-.matrix-title b {color:var(--accent);white-space:nowrap}
-.cos-frame {position:relative;margin-block:10px;aspect-ratio:1;background:var(--navy-950)}
-#cos-map {width:100%;height:100%;display:block;cursor:crosshair;touch-action:pan-y}
-#cos-point {pointer-events:none;position:absolute;width:3.125%;height:3.125%;outline:2px solid white;box-shadow:0 0 0 4px #000a;background:transparent}
-.cos-key i {height:9px;background:linear-gradient(90deg,var(--heat-low),var(--heat-mid) 55%,var(--heat-high));flex:1}
-.cos-knobs {display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0 14px;font-size:.96rem}
-.cos-knobs output {font:550 1.1rem/1.6 var(--mono);color:var(--accent)}
-.cos-knobs input {width:100%;accent-color:var(--accent);margin:6px 0 0;min-width:0}
-.cos-result {padding:17px 0;border-block:1px solid var(--rule);margin-bottom:18px}
-.cos-result strong {display:block;font:550 clamp(1.9rem,4vw,3.75rem)/1.3 var(--mono);letter-spacing:-.02em}
 .gate-panel {background:var(--navy-900);border:1px solid var(--rule);border-radius:8px;padding:clamp(20px,3vw,38px);margin:30px 0 42px}
 .gate-panel figcaption {max-width:880px}
 #gate-bars {display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:5px;margin:24px 0 8px}
@@ -217,9 +204,7 @@
 }
 @media (max-width:940px) {
   .reader .r-section p,.reader .goal-study p {font-size:1rem}
-  .reader .r-section .intervention,.reader .r-section .r-real,.reader .cos-lab {grid-template-columns:1fr}
-  .cos-lab {gap:24px}
-  .cos-lab>div {width:min(100%,500px);margin:auto}
+  .reader .r-section .intervention,.reader .r-section .r-real {grid-template-columns:1fr}
   .reader .r-real,.reader .intervention {gap:22px}
   .prefix-display {gap:20px}
   .reader .r-table {font-size:.97rem}
@@ -289,10 +274,8 @@
   #gate-bars {grid-template-columns:repeat(9,minmax(0,1fr));gap:8px 4px}
   #gate-bars button {grid-template-rows:72px auto}
   #gate-detail {grid-template-columns:repeat(2,1fr);gap:10px}
-  .cos-knobs {gap:14px}
-  .reader .cos-lab,.reader .gate-panel {margin-block:20px 30px}
+  .reader .gate-panel {margin-block:20px 30px}
   .reader .goal-study {margin-block:40px}
-  .reader .goal-study .cos-key {font-size:.76rem}
   .reader-mast {padding:24px 0 34px}
   .reader-mast .issue {margin-top:25px}
   .reader .reader-mast+.chapter {padding-top:40px}
@@ -319,6 +302,15 @@
   .reader .r-section .delay-values b {font-size:.82rem}
   #gate-detail b {font-size:.94rem}
   .reader .gate-panel {padding:14px 10px}
+}
+@media (max-width:700px) {
+  .reader .goal-study .r-table {min-width:0;font-size:clamp(.68rem,3.2vw,.9rem)}
+  .goal-study .r-table :is(th,td) {padding:11px clamp(2px,.8vw,5px)}
+  .goal-study .r-table th {font-size:inherit;line-height:1.45;text-wrap:pretty}
+  .goal-study .r-table thead {font-size:inherit}
+  .goal-study .r-table tr>:first-child {width:30%;padding-left:0}
+  .goal-study .r-table tr>:last-child {padding-right:0}
+  .goal-study .r-table td {letter-spacing:-.025em}
 }
 @media (prefers-reduced-motion:no-preference) {
   .prefix-row b,.mix-means b {transition:width .24s ease-out}

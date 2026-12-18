@@ -115,46 +115,8 @@
     refresh('all');
   }
 
-  function goals() {
+  function layerGates() {
     const data = study.goalPool;
-    const map = $('cos-map'), ctx = map.getContext('2d');
-    const count = data.cosine.length, size = map.width/count;
-    const minimum = Math.min(...data.cosine.flat());
-    $('cos-min').textContent = minimum.toFixed(8);
-    // The canvas and its CSS legend share the same three color stops.
-    const theme = getComputedStyle(document.documentElement);
-    const [a,b,c] = ['low','mid','high'].map(stop =>
-      theme.getPropertyValue('--heat-'+stop).trim().slice(1).match(/../g).map(pair=>parseInt(pair,16)));
-    const color = f => {
-      const p = f<.55 ? f/.55 : (f-.55)/.45;
-      const left = f<.55 ? a : b, right = f<.55 ? b : c;
-      return 'rgb('+left.map((v,i) => Math.round(v+p*(right[i]-v))).join(',')+')';
-    };
-    data.cosine.forEach((row, y) => row.forEach((v, x) => {
-      ctx.fillStyle = color((1-v)/(1-minimum));
-      ctx.fillRect(size*x, size*y, size-1, size-1);
-    }));
-    const row = $('cos-a'), column = $('cos-b'), marker = $('cos-point');
-    function read() {
-      const y = +row.value - 1, x = +column.value - 1;
-      $('cos-a-out').textContent = String(y+1).padStart(2,'0');
-      $('cos-b-out').textContent = String(x+1).padStart(2,'0');
-      $('cos-value').textContent = data.cosine[y][x].toFixed(8);
-      marker.style.top = y/count*100+'%';
-      marker.style.left = x/count*100+'%';
-    }
-    function pick(event) {
-      const r = map.getBoundingClientRect();
-      const index = f => Math.max(1, Math.min(count, Math.floor(f*count)+1));
-      column.value = index((event.clientX-r.left)/r.width);
-      row.value = index((event.clientY-r.top)/r.height);
-      read();
-    }
-    map.addEventListener('pointerdown', e => { map.setPointerCapture(e.pointerId); pick(e); });
-    map.addEventListener('pointermove', e => { if (map.hasPointerCapture(e.pointerId)) pick(e); });
-    [row, column].forEach(control => control.addEventListener('input', read));
-    read();
-
     const high = Math.max(...data.gates.map(g => g[1]));
     const titles = [t('有效门控','Effective gate'),t('平均加入量 L2','Mean term L2'),t('首末差 L2','First–last L2')];
     const items = data.gates.map(([gate, amplitude], i) => {
@@ -178,6 +140,6 @@
 
   if ($('prefix-check')) prefixChart();
   if ($('task-mix')) familyMeans();
-  if ($('cos-map')) goals();
+  if ($('gate-bars') && $('gate-detail')) layerGates();
   if ($('foresight-video') && $('heat-video')) transport();
 })();

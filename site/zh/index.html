@@ -3,26 +3,26 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081121">
 <title>WFAN0 技术报告 · 从视觉预测到双臂操作</title>
 <meta name="description" content="WFAN0 如何把三时距视觉预测用于双臂控制？查看交互式模型框架、五碗实拍、滚动控制过程、RoboSPA 长程任务与消融分析。">
-<link rel="icon" href="../assets/favicon.svg?v=focus-1218" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=focus-1218"><link rel="stylesheet" href="../assets/technical.css?v=focus-1218">
-<script src="../assets/report-data.js?v=framework-1217" defer></script><script src="../assets/app.js?v=focus-1218" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=focus-1218">
-<link rel="stylesheet" href="../assets/field-report.css?v=focus-1218">
-<script src="../assets/field-report.js?v=focus-1218" defer></script>
-<link rel="stylesheet" href="../assets/attention.css?v=focus-1218">
+<link rel="icon" href="../assets/favicon.svg?v=readout-1218" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=readout-1218"><link rel="stylesheet" href="../assets/technical.css?v=readout-1218">
+<script src="../assets/report-data.js?v=framework-1217" defer></script><script src="../assets/app.js?v=readout-1218" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=readout-1218">
+<link rel="stylesheet" href="../assets/field-report.css?v=readout-1218">
+<script src="../assets/field-report.js?v=readout-1218" defer></script>
+<link rel="stylesheet" href="../assets/attention.css?v=readout-1218">
 <script defer src="../assets/attention-12k.js?v=attention-1215"></script>
-<script defer src="../assets/attention.js?v=focus-1218"></script>
-<link rel="stylesheet" href="../assets/joint-attention.css?v=focus-1218">
+<script defer src="../assets/attention.js?v=readout-1218"></script>
+<link rel="stylesheet" href="../assets/joint-attention.css?v=readout-1218">
 <script defer src="../assets/joint-attention-12k.js?v=joint-1215"></script>
-<script defer src="../assets/joint-attention.js?v=focus-1218"></script>
-<link rel="stylesheet" href="../assets/dual-path.css?v=focus-1218">
-<link rel="stylesheet" href="../assets/stream-attention.css?v=focus-1218">
+<script defer src="../assets/joint-attention.js?v=readout-1218"></script>
+<link rel="stylesheet" href="../assets/dual-path.css?v=readout-1218">
+<link rel="stylesheet" href="../assets/stream-attention.css?v=readout-1218">
 <script defer src="../assets/streams-12200.js?v=sdh-1217"></script>
 <script defer src="../assets/stream-attention.js?v=sdh-1217"></script>
-<link rel="stylesheet" href="../assets/method-appendix.css?v=focus-1218">
-<script src="../assets/method-appendix.js?v=focus-1218" defer></script>
-<link rel="stylesheet" href="../assets/reader.css?v=focus-1218">
-<script defer src="../assets/reader.js?v=focus-1218"></script>
-<link rel="stylesheet" href="../assets/single-report.css?v=focus-1218">
-<script defer src="../assets/single-report.js?v=focus-1218"></script>
+<link rel="stylesheet" href="../assets/method-appendix.css?v=readout-1218">
+<script src="../assets/method-appendix.js?v=readout-1218" defer></script>
+<link rel="stylesheet" href="../assets/reader.css?v=readout-1218">
+<script defer src="../assets/reader.js?v=readout-1218"></script>
+<link rel="stylesheet" href="../assets/single-report.css?v=readout-1218">
+<script defer src="../assets/single-report.js?v=readout-1218"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner">
@@ -330,7 +330,7 @@
   <h3>动作时刻与去噪进度如何分别参与计算</h3>
   <p>动作块里有两种时间。第 i 步的预定执行时刻 t<sub>i</sub> 确定它在动作序列中的位置。流匹配时间 u 表示整段动作从噪声到控制目标的生成进度。一次去噪会同时更新全部 32 个动作位置，每个位置的 t<sub>i</sub> 始终固定。</p>
   <p><strong>第一条路径以动作时刻为查询条件。</strong>未来目标池将任务语义摘要、历史状态摘要和 t<sub>i</sub> 的编码组合成查询。四个注意力头在 D 的全部 384 个位置上分配权重，为第 i 步提取一个 1,024 维目标向量 g<sub>i</sub>。即使某一步的预定时刻落在两个预测时距之间，也可以联合读取三组预测。18 层动作专家各自学习一个门控系数，控制目标向量对本层动作特征的调制强度。</p>
-  <p><strong>第二条路径以当前动作特征发起查询。</strong>在 10 次去噪中，目标向量 g<sub>i</sub> 保持不变，经过它调制的动作特征却随 u 更新。每层都用这些特征重新查询语义、动态记忆、历史和动作序列。即使两步的目标向量很接近，它们也可以通过联合注意力读取不同的空间信息。后文通过<a href="#goal-similarity">目标向量相似度</a>和<a href="#influence-paths">分路径干预</a>分别考察这两种读取行为。</p>
+  <p><strong>第二条路径以当前动作特征发起查询。</strong>在 10 次去噪中，目标向量 g<sub>i</sub> 保持不变，经过它调制的动作特征却随 u 更新。每层都用这些特征重新查询语义、动态记忆、历史和动作序列。后文通过<a href="#goal-intervention">目标池干预</a>检验动作对时间查询的依赖，再用<a href="#influence-paths">分路径干预</a>比较两条路径对预测变化的响应。</p>
 </article>
 <article class="shell-prose narrative" id="expert-training">
   <div class="study-kicker">01.4　模型初始化</div>
@@ -371,7 +371,7 @@
 <details class="inplace paper-inset" id="architecture-math">
   <summary class="shell-stage"><span class="fold-code">计算细节</span><span class="fold-title">语义、动态与历史三条流怎样参与计算？</span><i aria-hidden="true"></i></summary>
   <div class="fold-body paper">
-<div class="shell-prose architecture-footnote"><details class="boundary"><summary>注意力方向与冻结参数</summary><div class="attention-explainer"><table class="attention-matrix"><caption>行读取列；有效性掩码另行生效</caption><thead><tr><th>↓ / →</th><th>S</th><th>D</th><th>H</th><th>A</th></tr></thead><tbody><tr><th>S</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>D</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>H</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>A</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td></tr></tbody></table><p>冻结解码器权重不等于阻断梯度：世界损失仍可穿过解码器训练 Bridge；预测特征在进入 D 读取器时 detach，动作损失不沿此路径回传。S 语义路径是否更新 VLM 由训练阶段决定。</p></div></details></div>
+<div class="shell-prose architecture-footnote"><details class="boundary"><summary>注意力方向与冻结参数</summary><div class="attention-explainer"><table class="attention-matrix"><caption>行读取列；有效性掩码另行生效</caption><thead><tr><th>↓ / →</th><th>S</th><th>D</th><th>H</th><th>A</th></tr></thead><tbody><tr><th>S</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>D</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>H</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>A</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td></tr></tbody></table><p>冻结解码器权重不等于阻断梯度：世界损失仍可穿过解码器训练 Bridge；预测特征在进入 D 读取器时 detach，动作损失不沿此路径回传。S 语义路径是否更新 VLM 由训练阶段决定。</p></div><p id="scale">真机适配版 WFAN0 约有 46.68 亿个参数，其中 39.43 亿个可训练，潜动作模型的 7.25 亿个参数保持冻结。共享的输入嵌入和输出权重只计一次。</p></details></div>
 <div class="notes-main in-report"><article class="notes-article shell-prose">
 <section id="temporal">
 <h2>双路径未来信息注入机制</h2>
@@ -816,16 +816,15 @@
 
 <section class="paper chapter one-chapter" id="comparison">
 <div class="shell-stage r-section">
-<header class="r-head"><div class="issue">05 &nbsp; / &nbsp; SO-101 真机测试</div><h2>SO-101 上的闭环控制与纠偏评测</h2></header>
+<header class="r-head"><div class="issue">05 &nbsp; / &nbsp; SO-101 真机测试</div><h2>SO-101 上的闭环控制与任务完成率</h2></header>
 <div class="chapter-topics" role="navigation" aria-label="五碗评测导读">
-  <a href="#so101-versions">训练数据</a>
+  <a href="#so101-versions">评测条件</a>
   <a href="#pilot">控制日志</a>
-  <a href="#recovery-check">纠偏结果</a>
-  <a href="#scale">训练开销</a>
+  <a href="#generalization">起始状态与计分</a>
 </div>
 <div class="r-split field-observations">
     <article id="handover-observation">
-      <small>控制日志 &nbsp; / &nbsp; 纠偏续训前</small>
+      <small>控制日志 &nbsp; / &nbsp; 相同控制配置</small>
       <h3>重规划边界的目标连续性</h3>
       <p>每次重新规划，我们比较上一段发出的最后一条指令与新计划的首个关节目标。相同控制配置下，WFAN0 的跨轮目标差中位数比 π₀.₅ <strong>低 35.6%</strong>，单次推理耗时中位数多 <strong>130 毫秒</strong>。</p>
       <p class="r-caption">两组分别有 57 次和 13 次运行下发了指令，布局未配对。动作幅度也会影响目标差，实际运动是否更平滑还要看关节反馈。</p>
@@ -835,17 +834,16 @@
       <small>起始状态变化 &nbsp; / &nbsp; 每个模型 10 局</small>
       <h3>初始状态扰动下的整局完成率</h3>
       <p class="finding">五碗叠放实验将第二只碗预置为倾斜状态，检验策略能否从部分完成的初始布局继续执行。该条件下，WFAN0 的整局完成率比 π₀.₅ <strong>高 20 个百分点</strong>。</p>
-      <p class="r-caption">这组测试使用纠偏续训后的 WFAN0。与 π₀.₅ 相比，WFAN0 额外使用了 34 条首碗纠偏示范。样本量有限，完成率差异涵盖训练数据和策略的共同影响，无法据此判断机器人是否主动纠偏。</p>
+      <p class="r-caption">WFAN0 比 π₀.₅ 额外使用了 34 条针对首次抓取的示范。两组训练数据不同、测试次数有限，这一差值只描述本次部署表现，无法单独归因于模型架构。</p>
       <a class="r-link" href="#generalization">查看起始摆法与计分规则 ↓</a>
     </article>
   </div>
 </div>
 <article class="shell-prose narrative" id="so101-versions">
-  <div class="study-kicker">05.1　训练与评测</div>
-  <h3>纠偏续训前后的数据划分</h3>
-  <p><strong>纠偏续训前。</strong>两套策略最终都使用 120 条训练示范，另留出 8 条。WFAN0 在训练初期只使用其中 80 条。我们在相同控制配置下比较两套策略的重规划日志，并用这一版 WFAN0 分析特征预测和两条读取路径的注意力。</p>
-  <p><strong>纠偏续训后。</strong>我们为 WFAN0 新增了 42 条针对首次抓取偏差的示范，其中 34 条用于训练、8 条单独留出。合并后共有 154 条训练示范与 16 条留出示范。我们用续训后的模型分析目标向量相似度、逐层门控和三流注意力。</p>
-  <p>跨策略比较衡量两套部署组合的表现，包含权重、训练数据和控制配置的共同影响。同一策略续训前后的离线对照则固定观测和初始噪声，用于估计动作分布对新数据的响应。两种比较采用不同的统计单位，分别汇总。</p>
+  <div class="study-kicker">05.1　评测条件</div>
+  <h3>控制日志与整局评测分别衡量什么？</h3>
+  <p><strong>控制日志衡量两次规划如何衔接。</strong>两套策略使用相同的控制配置，训练集最终都包含 120 条示范，另有 8 条留出示范。我们比较每次重规划时关节目标的变化幅度，并单独统计推理耗时。</p>
+  <p><strong>整局评测衡量任务能否完成。</strong>这组测试使用扩充训练集后的 WFAN0，训练示范从 120 条增加到 154 条。每个回合只按最终状态计分，关节目标变化的大小不影响得分。两组实验使用的 WFAN0 权重和统计单位都不同，不能从跨轮目标差推算整局成功率。</p>
 </article>
 <div class="open-study dark-inset" id="robot-logs">
   <div class="fold-body">
@@ -854,7 +852,7 @@
   <h3>重规划边界的关节目标差</h3>
   <p>设 c<sub>k</sub> 为第 k 轮实际下发的最后一条关节指令，a<sub>k+1,1</sub> 为下一轮动作块的第一个预测目标。我们在控制器限速前读取 a<sub>k+1,1</sub>，计算它与 c<sub>k</sub> 的逐关节绝对差。这样可以保留模型提出的目标变化幅度，避免限速器将一次较大的变化分摊到多个周期后掩盖边界差异。</p>
   <p>单次重规划的目标差取双臂 10 个关节绝对差的平均值，排除夹爪。我们先在每次运行内计算中位数与第 95 百分位数，再分别对各次运行的统计量取中位数。WFAN0 的 60 份记录中有 57 次发出了指令，π₀.₅ 的 13 次均有指令。分层汇总可避免控制段数量较多的运行获得更高权重。</p>
-  <p>纠偏续训前，WFAN0 和 π₀.₅ 的跨轮目标差中位数分别为 0.9054 和 1.4050，各次运行第 95 百分位数的中位数分别为 2.5267 和 3.8221。单次推理的中位耗时分别为 530 毫秒和 400 毫秒。<strong>WFAN0 在这批日志中表现出更小的跨轮目标变化，同时具有更长的推理延迟。</strong>物理运动的连续性还需结合关节反馈、速度和加速度评估。</p>
+  <p>WFAN0 和 π₀.₅ 的跨轮目标差中位数分别为 0.9054 和 1.4050，各次运行第 95 百分位数的中位数分别为 2.5267 和 3.8221。单次推理的中位耗时分别为 530 毫秒和 400 毫秒。<strong>WFAN0 在这批日志中表现出更小的跨轮目标变化，同时具有更长的推理延迟。</strong>物理运动的连续性还需结合关节反馈、速度和加速度评估。</p>
   <figure class="pilot-bars" aria-labelledby="pilot-caption">
     <figcaption id="pilot-caption">
       <strong>重规划时的目标变化与推理耗时</strong>
@@ -877,7 +875,7 @@
   <div class="fold-body paper">
 <div class="shell-stage tilt-study r-section"><div class="tilt-text"><h3>初始条件与成功判据</h3>
         <p>测试从部分完成的叠放状态开始。两只碗已置于盘中，第二只与下方碗沿单侧接触，三只待放。终局要求五只碗全部嵌合并保持稳定。</p>
-        <p>该判据只记录最终状态。要区分主动纠偏与后续接触引起的被动复位，需要标注首次纠偏动作、接触发生时刻及目标姿态变化，并在各次运行间使用相同的标注规则。</p>
+        <p>计分只看最终状态。无论倾斜的碗在下一次放置前恢复水平，还是在接触后落平，稳定嵌合的终局都计作成功。因此，完成率不能区分这两种过程。</p>
 </div>
       <figure class="tilt-scene"><svg class="tilt-illustration" viewBox="0 0 560 340" role="img" aria-labelledby="tilt-alt">
 <title id="tilt-alt">下碗在盘子中央，第二只碗倾斜，一侧靠在下碗边缘，图示未按比例绘制。</title>
@@ -922,50 +920,6 @@
 </div>
   </div>
 </details>
-<div class="open-study dark-inset" id="correction-study">
-  <div class="fold-body">
-<article class="shell-prose essay reveal" id="recovery-check">
-  <span class="issue study-tag">离线复核 &nbsp; / &nbsp; WFAN0</span>
-  <h3>纠偏续训对留出示范的影响</h3>
-  <p>对新增的 8 条留出示范，分别让纠偏续训前后的 WFAN0 在相同观测和初始噪声下生成动作。逐条比较生成动作与示范的归一化平均绝对误差（MAE），续训后 8 条示范的误差均下降。</p>
-  <figure class="recovery-chart" aria-labelledby="recovery-title">
-    <figcaption id="recovery-title">归一化动作 MAE · 越低越好</figcaption>
-    <div class="switches" role="group" aria-label="按动作窗口的起始时刻筛选">
-      <button type="button" data-recovery="recovery" aria-pressed="true">全部窗口</button>
-      <button type="button" data-recovery="before_close" aria-pressed="false">闭爪前</button>
-      <button type="button" data-recovery="carry_transition" aria-pressed="false">闭爪后</button>
-    </div>
-    <div class="recovery-values" aria-live="polite">
-      <div><span>续训前</span><b id="recovery-old"></b></div><div><span>续训后</span><b id="recovery-new"></b></div>
-      <div><span id="recovery-count"></span><b id="recovery-change"></b></div>
-    </div>
-    <div class="recovery-plot" role="group" aria-label="选择留出示范，查看两版模型的动作误差">
-      <div class="recovery-ticks" aria-hidden="true"></div>
-      <div id="recovery-series"></div>
-    </div>
-    <div class="recovery-detail" aria-live="polite" id="recovery-detail"></div>
-    <p class="recovery-note">每列是一条留出示范，按首次合爪指令前后的窗口起点分组。点选列可读数。</p>
-  </figure>
-  <p>全部 128 个纠偏窗口的动作 MAE 下降了 <strong data-recovery-total></strong>。在另外 8 条原任务留出示范的 116 个完整窗口上，同一指标从 <span data-original-old></span> 降至 <span data-original-new></span>，降幅为 <span data-original-change></span>。改善主要集中在这批首碗纠偏示范上。</p>
-  <details class="boundary"><summary>如何配对和计算动作误差？</summary>
-    <p>每条纠偏示范在首次合爪指令前、后各取 8 个起点。每个窗口用 4 份配对噪声做 10 步 Euler 积分，对 32 个动作位置、12 个有效控制维度计算归一化绝对误差，先在窗口内取均值，再按窗口平均。图中两点分别是该条示范所选窗口的平均值。</p>
-    <p>窗口可能重叠，128 个窗口来自 8 条示范。该比较同时包含新增数据与额外 200 步训练的影响，误差降幅不能换算为真机成功率的提升。</p>
-  </details>
-</article>
-<article class="shell-prose narrative" id="grasp-phases">
-  <div class="study-kicker">05.3　误差与操作阶段</div>
-  <h3>按首次合爪时刻分层的误差变化</h3>
-  <p>按窗口起点相对第一次合爪指令的时间拆开，差别更清楚。合爪前开始的 64 个窗口中，平均动作误差从 0.15872 降到 0.06612，64 个窗口都下降了。合爪后开始的 64 个窗口中，误差从 0.11281 降到 0.06883，有 60 个窗口下降。两组分别降低 58.34% 和 38.99%。窗口会跨过动作阶段，分组依据是起点。</p>
-  <p>对原始任务的留出示范采用相同评测，平均动作误差下降 0.73%。与纠偏示范相比，原始分布上的变化较小，说明拟合改善主要集中在补录数据覆盖的状态。评估它对实际控制的贡献，还需要分别测量对位偏差、首次抓取成功率和整局完成率。</p>
-</article>
-  </div>
-</div>
-<article class="shell-prose narrative" id="scale">
-  <div class="study-kicker">05.4　训练配置</div>
-  <h3>纠偏续训的参数规模与配置</h3>
-  <p>五碗版 WFAN0 共有约 46.68 亿个参数，其中约 39.43 亿个可训练，潜动作模型的约 7.25 亿个参数保持冻结。共享的输入嵌入与输出权重只计一次。</p>
-  <p>本轮续训在 4 张 RTX 4090 上使用 FSDP 全分片与 BF16 混合精度，全局批量为 64，共更新 200 步。</p>
-</article>
 </section>
 
 <section class="dark chapter one-chapter" id="forecast-study">
@@ -974,7 +928,7 @@
 <div class="chapter-topics" role="navigation" aria-label="机制分析导读">
   <a href="#vision-controls">输入替换</a>
   <a href="#prefix-check">动作前缀</a>
-  <a href="#goal-similarity">目标相似度</a>
+  <a href="#goal-intervention">目标池干预</a>
   <a href="#velocity-comparison">速度场</a>
   <a href="#discussion">结论</a>
 </div>
@@ -1008,12 +962,12 @@
   <p>另一种拆分方法让我们看清远端信息从哪里进入动作专家。保持目标池不变，只更新联合注意力的缓存。然后反过来固定缓存，只更新目标池。替换 1.6 秒预测时，前一种做法引起的平均动作变化是后一种的 <strong>9.06 倍</strong>。对 0.4 和 0.8 秒做同样的实验，比值分别为 4.83 和 5.88。只观察目标池，会低估另一条路径对远端特征的敏感程度。</p>
 </article>
 <div class="shell-stage r-section">
-<div class="r-split goal-peek"><div><small>纠偏续训前 &nbsp; / &nbsp; 注意力</small><h3>目标池的权重集中在近端</h3>
+<div class="r-split goal-peek"><div><small>时距权重 &nbsp; / &nbsp; SO-101</small><h3>目标池的权重集中在近端</h3>
  <p>按 50 毫秒的动作间隔计算，第 1 步和第 32 步相差 1.55 秒。目标池给 +0.4 秒的平均权重却始终落在 98.05% 到 98.17% 之间。另一条路径里，+1.6 秒仍占联合注意力分给动态流权重的 13.25%。两条路径的分母不同。</p>
  <a class="r-link" href="#attention">追踪两条读取路径 <span aria-hidden="true">↓</span></a></div>
- <div><small>纠偏续训后 &nbsp; / &nbsp; 目标向量</small><h3>32 个目标向量高度相似</h3>
- <p>续训后的另一次测量中，首末目标平均余弦为 <strong>0.999997</strong>，相对距离约 0.24%。让所有位置共用第 16 步的目标，动作平均改变 0.00081。将目标池输出置零，改变量达到 0.00704。结果更符合多个位置共享一个近期视觉条件的解释。</p>
- <a class="r-link" href="#goal-similarity">检查 32 × 32 矩阵与 18 层门控 <span aria-hidden="true">↓</span></a></div></div>
+ <div><small>目标池干预 &nbsp; / &nbsp; SO-101</small><h3>共享目标与移除目标的影响有多大？</h3>
+ <p>让 32 个动作位置共享第 16 步的目标，动作平均改变 0.00081。把目标池输出置零，改变量增至 0.00704。两组都保留联合注意力，因此可以单独观察目标调制这条路径的作用。</p>
+ <a class="r-link" href="#goal-intervention">对照各组动作误差 <span aria-hidden="true">↓</span></a></div></div>
 </div>
 <details class="inplace" id="readout-study">
   <summary class="shell-stage"><span class="fold-code">读取机制</span><span class="fold-title">目标池和联合注意力分别在读什么？</span><i aria-hidden="true"></i></summary>
@@ -1021,10 +975,10 @@
 <div class="shell-prose chapter-intro reveal">
 
   <h2>目标池与联合注意力的权重分布</h2>
-  <p class="lead">我们使用纠偏续训前的 WFAN0，从 8 条 SO-101 留出示范中选取 116 个完整窗口，同时记录目标池和联合注意力的权重。<strong>两条路径采用不同的归一化范围。</strong>比较时距偏好时，需要先将联合注意力限制在动态分区内，再计算各时距的相对占比。</p>
+  <p class="lead">我们用原训练集训练 WFAN0 后，从 8 条 SO-101 留出示范中选取 116 个完整窗口，同时记录目标池和联合注意力的权重。<strong>两条路径采用不同的归一化范围。</strong>比较时距偏好时，需要先将联合注意力限制在动态分区内，再计算各时距的相对占比。</p>
   <p>只看分给动态记忆的注意力，1.6 秒分区在<a class="path-jump" data-lane="goal" href="#attention">路径 01 · 未来目标池</a>中平均占 <strong>0.00042%</strong>，在<a class="path-jump" data-lane="joint" href="#joint-attention">路径 02 · 联合注意力</a>中占 <strong>13.25%</strong>。这说明只看目标池会漏掉动作专家对远端预测的读取。</p>
   <p>在同一观测和初始噪声下，我们用当前特征替换 1.6 秒的预测。<a class="path-jump" href="#route-test">分路径对照</a>显示，只更新联合注意力的条件缓存，平均动作改变量是只更新目标池时的 <strong>9.06 倍</strong>。这个比值衡量离线动作输出对替换的敏感度，不能据此推断任务成功率。</p>
-  <a class="sdh-jump" href="#stream-attention"><span>续训后 · 三流注意力 ↓</span><span>末步动态权重为首步的 <strong>2.34 倍</strong></span><span><strong>116/116</strong> 个窗口后段均值更高</span></a>
+  <a class="sdh-jump" href="#stream-attention"><span>三流注意力 ↓</span><span>末步动态权重为首步的 <strong>2.34 倍</strong></span><span><strong>116/116</strong> 个窗口后段均值更高</span></a>
 </div>
 <figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
   <header class="attention-heading">
@@ -1196,7 +1150,7 @@
 </figure><figure class="shell-stage reveal" id="stream-attention" aria-labelledby="sdh-title">
   <header class="sdh-head">
     <div class="sdh-title">
-      <span class="eyebrow">SO-101　/　纠偏续训后　·　离线分析</span>
+      <span class="eyebrow">SO-101　/　扩充训练集　·　离线分析</span>
       <h3 id="sdh-title">动作序列后段，动态流占比更高</h3>
       <p>在 8 条留出示范上，我们按动作位置汇总联合注意力分给动态流 D 的权重，比较动作块内 32 个位置的分布。</p>
     </div>
@@ -1266,43 +1220,28 @@
 </details>
 <div class="open-study" id="goal-profile">
   <div class="fold-body">
-<section class="shell-stage goal-study" id="goal-similarity" aria-labelledby="similarity-title">
-   <div class="g-lead"><div class="issue">FUTUREGOALPOOL &nbsp; / &nbsp; SO-101</div>
-   <h3 id="similarity-title">逐对查看目标向量的差异</h3>
-   <p>我们在纠偏续训后直接比较池化投影后的 1,024 维向量。即使两个查询读同一个时距，它们仍可能看向不同位置，或从同一片区域提取不同的信号。</p></div>
-   <figure class="cos-lab">
-    <div><div class="matrix-title"><b>32 × 32</b><span>行与列均为动作位置</span></div>
-     <div class="cos-frame"><canvas id="cos-map" width="704" height="704" aria-label="目标相似度矩阵，拖动或使用旁边两个滑块读取数值"></canvas><i id="cos-point"></i></div>
-     <div class="cos-key"><span>1.000000</span><i></i><span id="cos-min"></span></div></div>
-    <figcaption><small>同一窗口内的目标对</small><h4>选择两个位置</h4>
-     <div class="cos-knobs"><label><span>行 <output id="cos-a-out">01</output></span><input id="cos-a" type="range" min="1" max="32" value="1" step="1"></label><label><span>列 <output id="cos-b-out">32</output></span><input id="cos-b" type="range" min="1" max="32" value="32" step="1"></label></div>
-     <div class="cos-result" aria-live="polite"><small>平均余弦相似度</small><strong id="cos-value">0.99999705</strong></div>
-     <p>色阶放大了百万分之几的差异。第 1 步和第 32 步的平均 L2 距离为 <strong>0.3116</strong>，相对于第一步的向量长度约为 <strong>0.243%</strong>。在同一条示范里保持动作位置相同、换一个观测窗口，相对距离为 8.486%。</p>
-     <p class="r-caption">每个窗口先比较向量，再在示范内平均，最后对 8 条示范等权。首末位置在 +0.4 秒区域的空间权重总变差为 0.634%。</p>
-    </figcaption>
-   </figure>
+<section class="shell-stage goal-study" id="goal-intervention" aria-labelledby="goal-intervention-title">
+  <div class="goal-change" id="shared-goal">
+    <div class="g-lead"><div class="issue">06.3　目标池干预 · 扩充训练集</div>
+      <h3 id="goal-intervention-title">时间查询对动作生成的影响</h3>
+      <p>我们固定模型权重、观测和初始噪声，只改变目标池的读取方式。原始策略按每一步的预定执行时刻查询动态记忆。我们分别让所有位置共用同一查询时刻、倒置查询时刻的顺序，或将目标池输出置零。三组均保留动作顺序，动作专家仍可通过联合注意力读取完整的动态记忆。</p>
+    </div>
+ <div class="r-scroll" role="region" aria-label="目标池干预结果" tabindex="0"><table class="r-table"><thead><tr><th scope="col">查询设置</th><th scope="col">动作改变量</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead><tbody><tr><th scope="row">原始逐步查询</th><td>0.0000000</td><td>0.0912637</td><td>—</td></tr><tr><th scope="row">共享第 16 步 · 0.80 s</th><td>0.0008086</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">共享第 1 步 · 0.05 s</th><td>0.0008129</td><td>0.0912641</td><td>+0.0000004</td></tr><tr><th scope="row">共享第 32 步 · 1.60 s</th><td>0.0008130</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">倒置查询时间顺序</th><td>0.0008124</td><td>0.0912597</td><td>−0.0000040</td></tr><tr><th scope="row">目标池输出置零</th><td>0.0070443</td><td>0.0923356</td><td>+0.0010719</td></tr></tbody></table></div>
+    <p id="timing-result"><strong>移除目标池信号对动作的影响约为共享第 16 步目标的 8.71 倍。</strong>将目标池输出置零后，8 条留出示范的动作 MAE 都上升。改用共享目标或反转查询时间时，整体 MAE 的变化绝对值均小于 0.000005。在这批窗口上，模型利用了目标池提供的视觉信息，对查询时刻的精确取值却不敏感。</p>
+    <p>即使各步共享目标，动作序列仍保留位置编码。去噪过程中，联合注意力也会根据每一步的动作特征更新读取结果。因此，多个位置可以使用相同的视觉条件，生成各自不同的控制目标。</p>
+    <details class="r-details"><summary>配对与统计方法</summary><div><p>评测取自 8 条原任务留出示范，共 116 个完整窗口。每个窗口使用 8 份固定初始噪声，每组与原始策略配对 928 次。每次生成 32 步动作，保留 12 个有效维度，进行 10 次 Euler 更新。动作改变量比较生成结果与原策略输出，MAE 则比较生成结果与示范。</p>
+      <p>作为参照，只更换初始噪声时，原策略的平均动作差为 0.02089。该值按每个窗口内 8 份原始输出的 28 个配对计算。</p>
+ <p>区间按示范分组有放回重采样，枚举 8⁸ 种抽法，未校正多重比较。不同版本与不同窗口集的 MAE 不宜直接相减。</p>
+ <a class="r-link" href="../results.json">下载门控与干预统计数据 <span aria-hidden="true">↓</span></a></div></details>
+  </div>
    <figure class="gate-panel" id="gate-study"><figcaption><h4>目标向量进入每层时，有多强？</h4>
    <p>每层给条件向量加上 tanh(γ<sub>ℓ</sub>) × g<sub>i</sub>。条形长度表示加入项的平均 L2 范数。选择一层，比较它加入了多少信号，以及首末目标让这项信号改变了多少。</p></figcaption>
    <div id="gate-bars" role="group" aria-label="选择专家层"></div>
    <div id="gate-detail" aria-live="polite"></div>
    <p class="r-caption">根据模型的门控系数和记录的目标向量复算，未包含低精度相加时的舍入及后续网络变换。门控正负表示加权方向，无法直接推断任务贡献。</p></figure>
-<div class="goal-change" id="shared-goal"><h4>让全段共享一个目标，动作会变多少？</h4>
- <p>第 16 步的时间是 0.8 秒。把每个查询的时间都改成它，所有位置得到同一个目标，仍能读取三组预测。倒序实验只反转查询时间，动作位置顺序和其他条件都保持不变。</p>
- <div class="r-scroll" role="region" aria-label="目标池干预结果" tabindex="0"><table class="r-table"><thead><tr><th scope="col">查询设置</th><th scope="col">动作改变量</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead><tbody><tr><th scope="row">原始逐步查询</th><td>0.0000000</td><td>0.0912637</td><td>—</td></tr><tr><th scope="row">共享第 16 步 · 0.80 s</th><td>0.0008086</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">共享第 1 步 · 0.05 s</th><td>0.0008129</td><td>0.0912641</td><td>+0.0000004</td></tr><tr><th scope="row">共享第 32 步 · 1.60 s</th><td>0.0008130</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">倒置查询时间顺序</th><td>0.0008124</td><td>0.0912597</td><td>−0.0000040</td></tr><tr><th scope="row">目标池输出置零</th><td>0.0070443</td><td>0.0923356</td><td>+0.0010719</td></tr></tbody></table></div>
- <p>目标池置零引起的动作变化是共享第 16 步目标的 <strong>8.71 倍</strong>，8 条示范的 MAE 均上升。固定或倒置时间时，MAE 变化绝对值都不到 0.000005。在这些窗口上，动作生成依赖目标池提供的条件，对查询时刻的精确取值却不敏感。</p>
- <p>换一份初始动作噪声，保持观测和预测不变，原模型的平均动作差为 <strong>0.02089</strong>。同一份预测可以伴随不同动作。当前实现没有在每次去噪后根据候选动作重算未来，也没有要求每条轨迹和预测逐一吻合。是否出现左右手选择冲突，还需标注多解场景。</p>
- <details class="r-details"><summary>配对、精度与统计方法</summary><div><p>8 条原任务留出示范，共 116 个完整窗口。每窗 8 份固定初始噪声，在相同观测下配对 928 次。每次预测 32 步、12 个有效维度，使用 10 次 Euler 更新。动作改变量比较两种生成结果，MAE 比较生成动作与示范。更换噪声的参照在每窗对 8 份原始输出两两比较。目标向量采用 BF16 存储，余弦和距离在导出后用双精度计算。</p>
- <p>区间按示范分组有放回重采样，枚举 8⁸ 种抽法，未校正多重比较。不同版本与不同窗口集的 MAE 不宜直接相减。</p>
- <a class="r-link" href="../results.json">下载矩阵、门控和配对区间数据 <span aria-hidden="true">↓</span></a></div></details>
- </div></section>
+</section>
   </div>
 </div>
-<article class="shell-prose narrative" id="timing-result">
-  <div class="study-kicker">06.3　目标向量</div>
-  <h3>时间查询带来了多少区分度？</h3>
-  <p>把一个位置的目标向量换到另一个位置，与把同一位置的目标换到另一次观测中，产生的差别并不对称。前者比较同一场景里的时间分工，后者比较视野和状态更新后，目标向量会改变多少。在纠偏续训后的模型中，跨观测变化明显大于同一观测内首末位置的差异。</p>
-  <p>对应的动作替换也显示，保留一个共享目标与彻底移除目标之间有可测差别。32 步共用第 16 步的目标，动作 MAE 几乎不变。把整个目标池输出清零，8 条示范的 MAE 都升高。<strong>就这项任务而言，目标池更像是在提取当前场景下各步都能用的近期条件。</strong>动作序列仍有各自的位置表示，联合注意力也在每轮更新，所以接近的目标向量完全可以产生不同的关节动作。</p>
-</article>
 <article class="shell-prose narrative" id="velocity-comparison">
   <div class="study-kicker">06.4　动作与速度场</div>
   <h3>速度场误差与最终动作误差</h3>
@@ -1373,7 +1312,7 @@
   <div class="study-kicker">06.5　讨论与结论</div>
   <h3>从未来特征到动作生成</h3>
   <p>WFAN0 研究的是如何将少数未来时刻的空间预测用于一整段连续动作。模型为每个动作位置引入预定执行时刻，同时保留跨时距的空间网格，供动作专家在去噪过程中反复查询。每轮重规划都根据最新观测更新预测，使有限的 1.6 秒预测窗口能随长程任务向前移动。</p>
-  <p>两条路径的测量结果揭示了一个重要区别。<strong>赋予各个动作位置独立的时间查询，并不保证它们会学到彼此不同的目标。</strong>在留出示范上，目标池对近期预测分配了较高权重，不同位置的目标向量也很接近。分路径干预则显示，改变远端预测仍能通过联合注意力影响生成动作。仅观察目标池的权重，会遗漏这部分影响。</p>
+  <p><strong>两条读取路径对预测信息的使用方式不同。</strong>在留出示范上，目标池把大部分权重分给近期预测。保留池化信号、让各步共享同一目标时，动作误差变化很小。分路径干预则显示，远端预测仍能通过联合注意力影响生成动作。仅看目标池的时距权重，会低估远端预测的作用。</p>
   <p>固定权重的干预可以检验已训练策略如何使用预测信息。要判断这些信息在训练中带来了多少闭环收益，还需在相同数据、计算预算和控制协议下，分别训练只读取当前特征、加入单终点预测和加入三时距预测的策略，比较它们在同一组场景上的整局完成率。</p>
 </article>
 </section>

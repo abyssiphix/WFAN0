@@ -46,52 +46,6 @@
   put('[data-study="quiet-copy"]',quiet(far.current_mse.estimate,hot.copy_mse));
   put('[data-study="quiet-prediction"]',quiet(far.causal_mse.estimate,hot.prediction_mse));
 
-  // Locked observation windows and noise draws, separate from closed-loop estimates.
-  const probe=data.realRobot?.correctionProbe;
-  const demoSeries=$('#recovery-series');
-  if(probe && demoSeries){
-    const reduction=r=>fmt(100*(1-r.mae_12200/r.mae_12000),2)+'%';
-    put('[data-recovery-total]',reduction(probe.recovery));
-    put('[data-original-old]',fmt(probe.original.mae_12000,5));
-    put('[data-original-new]',fmt(probe.original.mae_12200,5));
-    put('[data-original-change]',reduction(probe.original));
-    // One shared axis across the three views. Plot a pair per demo, not per window.
-    const views=all('[data-recovery]').map(b=>probe[b.dataset.recovery]);
-    const ceiling=Math.ceil(5*Math.max(...views.flatMap(v=>v.mae_by_demo.flat())))/5;
-    $('.recovery-ticks').innerHTML=Array.from({length:5},(_,i)=>
-      `<span style="bottom:${i*25}%">${fmt(ceiling*i/4,2)}</span>`).join('');
-    const demoName=i=>t('示范 ','Demo ')+String(i+1).padStart(2,'0');
-    let selected=0,active=probe.recovery;
-    const points=active.mae_by_demo.map((pair,i)=>{
-      const button=document.createElement('button');
-      button.type='button';
-      button.innerHTML=`<i aria-hidden="true"></i><span>${String(i+1).padStart(2,'0')}</span>`;
-      button.addEventListener('click',()=>selectDemo(i));
-      demoSeries.append(button);
-      return button;
-    });
-    function selectDemo(index){
-      selected=index;
-      points.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
-      const [a,b]=active.mae_by_demo[index];
-      put('#recovery-detail',demoName(index)+'   ·   '+fmt(a,5)+' → '+fmt(b,5));
-    }
-    group('recovery','recovery',key=>{
-      active=probe[key];
-      put('#recovery-old',fmt(active.mae_12000,5));
-      put('#recovery-new',fmt(active.mae_12200,5));
-      put('#recovery-count',active.windows+t(' 个窗口',' windows'));
-      put('#recovery-change',(active.mae_12200>active.mae_12000?'+':'−')+reduction(active).replace('-',''));
-      active.mae_by_demo.forEach(([a,b],i)=>{
-        const point=points[i];
-        point.style.setProperty('--before',(a/ceiling*100)+'%');
-        point.style.setProperty('--after',(b/ceiling*100)+'%');
-        point.setAttribute('aria-label',demoName(i)+t('，续训前 ', ', before corrective training ')+fmt(a,5)+t('，续训后 ', ', after corrective training ')+fmt(b,5));
-      });
-      selectDemo(selected);
-    });
-  }
-
   const pilot=study.so101_pilot;
   const handoverDrop=fmt(100*(1-pilot.wfan.handover_p50/pilot.pi05.handover_p50),1)+'%';
   put('#stat-handover','−'+handoverDrop);

@@ -16,21 +16,20 @@
 2. [视觉预测](https://abyssiphix.github.io/WFAN0/zh/#foresight)对照预测和实拍，用[留出示范](https://abyssiphix.github.io/WFAN0/zh/#visual-evaluation)比较特征误差与高变化区域。
 3. [动作控制](https://abyssiphix.github.io/WFAN0/zh/#time-lab)区分 32 个目标、10 次积分与 16 条控制指令，用真机日志说明[目标推进](https://abyssiphix.github.io/WFAN0/zh/#execution-progress)、观测延迟和滚动重规划。
 4. [仿真评测](https://abyssiphix.github.io/WFAN0/zh/#results)比较 RoboSPA 的 [14 个任务族](https://abyssiphix.github.io/WFAN0/zh/#robospa-table)，分析任务构成对平均差值的影响，并报告 [LIBERO 跨任务表现](https://abyssiphix.github.io/WFAN0/zh/#libero-analysis)。
-5. [真机测试](https://abyssiphix.github.io/WFAN0/zh/#comparison)分别报告控制衔接、起始状态变化、[首碗纠偏结果](https://abyssiphix.github.io/WFAN0/zh/#recovery-check)与[续训配置](https://abyssiphix.github.io/WFAN0/zh/#scale)。翘碗对照只报告这批试验的完成率差值。
+5. [真机测试](https://abyssiphix.github.io/WFAN0/zh/#comparison)比较[重规划时的目标变化与推理耗时](https://abyssiphix.github.io/WFAN0/zh/#pilot)，并说明[初始状态改变后的任务完成率](https://abyssiphix.github.io/WFAN0/zh/#bowl-completion)及两组实验各自的训练条件。
 6. [机制分析](https://abyssiphix.github.io/WFAN0/zh/#forecast-study)按输入内容、动作位置和读取路径解释干预结果，最后给出[讨论与结论](https://abyssiphix.github.io/WFAN0/zh/#discussion)。
 
 [技术附录](https://abyssiphix.github.io/WFAN0/zh/#resources)提供[预测误差与输入干预统计](https://abyssiphix.github.io/WFAN0/zh/#audit)，以及 [WFAN0 与 LaWAM 的设计对照](https://abyssiphix.github.io/WFAN0/zh/#lawam)。
 
 ## 计算口径与辅助工具
 
-- [目标向量与门控](https://abyssiphix.github.io/WFAN0/zh/#goal-similarity) 使用 12,200 步检查点。离线运行 `tools/build-goal-summary.py` 接受测量目录、18 个原始门控值的本地 JSON 数组文件和输出文件名。仅将汇总输出放入 `diagnostics1217.goalPool`，不提交输入文件。矩阵先在每个窗口内计算，按示范等权平均。门控加入量按公式复算。
+- [目标池干预](https://abyssiphix.github.io/WFAN0/zh/#goal-intervention)比较共享目标、倒置查询时刻和移除目标池信号对动作的影响。[逐层门控](https://abyssiphix.github.io/WFAN0/zh/#gate-study)展示各层加入的目标信号。用离线脚本 `tools/build-goal-summary.py` 生成汇总时，传入测量目录、18 个原始门控值的本地 JSON 数组文件和输出文件名。仅将汇总输出放入 `diagnostics1217.goalPool`，不提交输入文件。
 - [动作前缀](https://abyssiphix.github.io/WFAN0/zh/#prefix-check) 使用公开 12k 干预的双路径结果，按动作位置截取。独立控制记录决定参考范围，不能推出实测关节改变量。
 - [任务构成](https://abyssiphix.github.io/WFAN0/zh/#task-mix) 以 14 个公开任务族等权计算平均值，支持逐项留出。逐项差值和平均差距均在显示前才舍入。
 
 - [附录 B](https://abyssiphix.github.io/WFAN0/zh/#lawam) 对照 WFAN0 和 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 的预测目标、动作读取和训练路径。访问 `#lawam` 时自动展开附录 B。两套完整策略尚未在同一预算下重训对比。
 - [单终点与三时域干预](https://abyssiphix.github.io/WFAN0/zh/#forecast-study) 从 `report_study.libero_intervention.mse` 读取同一份 WFAN0 权重的测量值。109 条 LIBERO 示范共 128 个窗口，在流匹配时刻 u = 0.5 测得六轴速度场 MSE 为 0.1410 和 0.1171，相对下降 17.0%。该结果仅描述固定权重的输入干预。
-- [第二只碗翘起](https://abyssiphix.github.io/WFAN0/zh/#bowl-completion)的五碗整局完成率，WFAN0 较 π₀.₅ 高 **20 个百分点**，每套策略各 10 局。WFAN0 使用 12,200 步版本，额外用 34 条纠偏示范续训了 200 步，π₀.₅ 使用 12,000 步版本。这是小样本部署对比，无法单独判断主动恢复或模型结构的贡献。侧视图为起始状态示意，开场录像另取自 12k 常规演示。
-- [首碗纠偏离线复核](https://abyssiphix.github.io/WFAN0/zh/#recovery-check)使用 `realRobot.correctionProbe`。8 条纠偏留出示范 × 每条 16 个窗口，分首次合爪指令前、后各 8 个起点。图中每列对应一条示范在 12,000 步与 12,200 步的归一化动作 MAE。另列 8 条原任务留出示范的 116 个完整窗口。
+- [第二只碗翘起](https://abyssiphix.github.io/WFAN0/zh/#bowl-completion)的五碗整局完成率，WFAN0 较 π₀.₅ 高 **20 个百分点**，每套策略各 10 局。WFAN0 额外使用了 34 条针对首次抓取的示范。两组训练数据不同，样本量有限，无法单独判断主动恢复或模型结构的贡献。侧视图为起始状态示意，开场录像取自常规演示。
 - 开场的 `site/assets/media/so101-five-bowls.mp4` 记录一次真机执行。播放时将顶视画面与同期腕部特写交替呈现，剪去双臂回原点的片尾。热力图、三层图、滑动对照与四列图均取自同一段录像的顶视机位，位于 `site/assets/media/z5_step12000/so101-064115/`。两段视频可在同一帧之间跳转。桌面裁切和透视校正只影响展示。
 - 更换录像时，同步更新 `step12000.visualization`、`videos` 中的 `step12000_execution` 和中英文正文的媒体路径。核对帧率、时间戳、色阶、章节与校验值。图集尺寸和取景偏移见 `comparison` 与 `review_panel`，`source_quad_xy` 按左上、右上、左下、右下记录原画面内的四角。
 
@@ -82,7 +81,7 @@ LIBERO 1,943/2,000 = 97.15% 与 RoboSPA 历史结果来自归档聚合；不能�
 
 ## 校验与发布
 
-运行 `node tools/verify-reader.mjs`，核对两种语言、内部链接、数据同步、目标矩阵与门控、动作改变量和任务族均值。发布前通过本地 HTTP 和 `file://` 检查中英文报告、十个旧地址的跳转、浏览器控制台、录像解码与阶段跳转、图表及语言切换，再核对线上版本。
+运行 `node tools/verify-reader.mjs`，核对两种语言、内部链接、数据同步、目标池干预、逐层门控、动作改变量和任务族均值。发布前通过本地 HTTP 和 `file://` 检查中英文报告、十个旧地址的跳转、浏览器控制台、录像解码与阶段跳转、图表及语言切换，再核对线上版本。
 
 `.github/workflows/pages.yml` 将 `site/` 发布到 GitHub Pages。推送到 `main` 后自动部署，部署成功后核验中英文线上页面。分享顶部的 `github.io` 链接即可。
 

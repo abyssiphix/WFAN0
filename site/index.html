@@ -3,26 +3,26 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081121">
 <title>WFAN0 Technical Report · Visual forecasts for dual-arm control</title>
 <meta name="description" content="Explore the WFAN0 architecture, three visual forecast horizons and two paths into the action expert, with five-bowl footage, controller logs, RoboSPA results and ablations.">
-<link rel="icon" href="assets/favicon.svg?v=focus-1218" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=focus-1218"><link rel="stylesheet" href="assets/technical.css?v=focus-1218">
-<script src="assets/report-data.js?v=framework-1217" defer></script><script src="assets/app.js?v=focus-1218" defer></script><link rel="stylesheet" href="assets/step12000.css?v=focus-1218">
-<link rel="stylesheet" href="assets/field-report.css?v=focus-1218">
-<script src="assets/field-report.js?v=focus-1218" defer></script>
-<link rel="stylesheet" href="assets/attention.css?v=focus-1218">
+<link rel="icon" href="assets/favicon.svg?v=readout-1218" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=readout-1218"><link rel="stylesheet" href="assets/technical.css?v=readout-1218">
+<script src="assets/report-data.js?v=framework-1217" defer></script><script src="assets/app.js?v=readout-1218" defer></script><link rel="stylesheet" href="assets/step12000.css?v=readout-1218">
+<link rel="stylesheet" href="assets/field-report.css?v=readout-1218">
+<script src="assets/field-report.js?v=readout-1218" defer></script>
+<link rel="stylesheet" href="assets/attention.css?v=readout-1218">
 <script defer src="assets/attention-12k.js?v=attention-1215"></script>
-<script defer src="assets/attention.js?v=focus-1218"></script>
-<link rel="stylesheet" href="assets/joint-attention.css?v=focus-1218">
+<script defer src="assets/attention.js?v=readout-1218"></script>
+<link rel="stylesheet" href="assets/joint-attention.css?v=readout-1218">
 <script defer src="assets/joint-attention-12k.js?v=joint-1215"></script>
-<script defer src="assets/joint-attention.js?v=focus-1218"></script>
-<link rel="stylesheet" href="assets/dual-path.css?v=focus-1218">
-<link rel="stylesheet" href="assets/stream-attention.css?v=focus-1218">
+<script defer src="assets/joint-attention.js?v=readout-1218"></script>
+<link rel="stylesheet" href="assets/dual-path.css?v=readout-1218">
+<link rel="stylesheet" href="assets/stream-attention.css?v=readout-1218">
 <script defer src="assets/streams-12200.js?v=sdh-1217"></script>
 <script defer src="assets/stream-attention.js?v=sdh-1217"></script>
-<link rel="stylesheet" href="assets/method-appendix.css?v=focus-1218">
-<script src="assets/method-appendix.js?v=focus-1218" defer></script>
-<link rel="stylesheet" href="assets/reader.css?v=focus-1218">
-<script defer src="assets/reader.js?v=focus-1218"></script>
-<link rel="stylesheet" href="assets/single-report.css?v=focus-1218">
-<script defer src="assets/single-report.js?v=focus-1218"></script>
+<link rel="stylesheet" href="assets/method-appendix.css?v=readout-1218">
+<script src="assets/method-appendix.js?v=readout-1218" defer></script>
+<link rel="stylesheet" href="assets/reader.css?v=readout-1218">
+<script defer src="assets/reader.js?v=readout-1218"></script>
+<link rel="stylesheet" href="assets/single-report.css?v=readout-1218">
+<script defer src="assets/single-report.js?v=readout-1218"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner">
@@ -330,7 +330,7 @@
   <h3>Command time and denoising time play different roles</h3>
   <p>Two time variables govern action generation. The scheduled execution time t<sub>i</sub> identifies command i within the chunk. Flow time u describes the progress of the entire sequence from noise to control targets. Each denoising step updates all 32 commands together while every t<sub>i</sub> remains fixed.</p>
   <p><strong>The first path queries memory by command time.</strong> FutureGoalPool combines summaries of task semantics and state history with an encoding of t<sub>i</sub>. Four attention heads distribute weights over all 384 positions in D to extract a 1,024-dimensional goal vector g<sub>i</sub>. A command scheduled between two forecasts can still draw on all three. Each of the 18 expert layers learns a gate that controls how strongly the goal modulates its action features.</p>
-  <p><strong>The second path queries memory with the current action features.</strong> Across 10 denoising steps, g<sub>i</sub> remains fixed while the action features it modulates evolve with u. Each layer uses those features to query semantics, dynamics, history and the action sequence jointly. Two commands with similar goals can still read different spatial information. We examine both behaviors through <a href="#goal-similarity">goal similarity</a> and <a href="#influence-paths">interventions on the two paths</a>.</p>
+  <p><strong>The second path queries memory with the current action features.</strong> Across 10 denoising steps, g<sub>i</sub> remains fixed while the action features it modulates evolve with u. Each layer uses those features to query semantics, dynamics, history and the action sequence jointly. We test whether the policy depends on precise query timing through <a href="#goal-intervention">goal-pool interventions</a> and compare the two readouts with <a href="#influence-paths">path-specific interventions</a>.</p>
 </article>
 <article class="shell-prose narrative" id="expert-training">
   <div class="study-kicker">01.4　Initialization</div>
@@ -371,7 +371,7 @@
 <details class="inplace paper-inset" id="architecture-math">
   <summary class="shell-stage"><span class="fold-code">Equations</span><span class="fold-title">How the three streams interact</span><i aria-hidden="true"></i></summary>
   <div class="fold-body paper">
-<div class="shell-prose architecture-footnote"><details class="boundary"><summary>Attention direction and frozen parameters</summary><div class="attention-explainer"><table class="attention-matrix"><caption>Rows read columns; validity masks also apply</caption><thead><tr><th>↓ / →</th><th>S</th><th>D</th><th>H</th><th>A</th></tr></thead><tbody><tr><th>S</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>D</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>H</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>A</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td></tr></tbody></table><p>Frozen decoder weights do not block all gradients: world losses still train the bridge through the decoder. Predicted features are detached at the D reader, blocking the action-loss path through P. Whether the semantic route updates the VLM depends on the training stage.</p></div></details></div>
+<div class="shell-prose architecture-footnote"><details class="boundary"><summary>Attention direction and frozen parameters</summary><div class="attention-explainer"><table class="attention-matrix"><caption>Rows read columns; validity masks also apply</caption><thead><tr><th>↓ / →</th><th>S</th><th>D</th><th>H</th><th>A</th></tr></thead><tbody><tr><th>S</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>D</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>H</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>A</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td></tr></tbody></table><p>Frozen decoder weights do not block all gradients: world losses still train the bridge through the decoder. Predicted features are detached at the D reader, blocking the action-loss path through P. Whether the semantic route updates the VLM depends on the training stage.</p></div><p id="scale">The policy adapted for the physical robot has approximately 4.668 billion parameters. Of these, 3.943 billion are trainable and 725 million in the latent action model stay frozen. Tied input and output weights count once.</p></details></div>
 <div class="notes-main in-report"><article class="notes-article shell-prose">
 <section id="temporal">
 <h2>Dual-path future conditioning</h2>
@@ -816,16 +816,15 @@
 
 <section class="paper chapter one-chapter" id="comparison">
 <div class="shell-stage r-section">
-<header class="r-head"><div class="issue">05 &nbsp; / &nbsp; SO-101 robot tests</div><h2>Closed-loop control and corrective training on SO-101</h2></header>
+<header class="r-head"><div class="issue">05 &nbsp; / &nbsp; SO-101 robot tests</div><h2>Closed-loop control and task completion on SO-101</h2></header>
 <div class="chapter-topics" role="navigation" aria-label="Robot studies">
-  <a href="#so101-versions">Training data</a>
+  <a href="#so101-versions">Evaluation setup</a>
   <a href="#pilot">Control logs</a>
-  <a href="#recovery-check">Corrections</a>
-  <a href="#scale">Training cost</a>
+  <a href="#generalization">Initial state and scoring</a>
 </div>
 <div class="r-split field-observations">
     <article id="handover-observation">
-      <small>Controller logs &nbsp; / &nbsp; Before corrective training</small>
+      <small>Controller logs &nbsp; / &nbsp; Matched settings</small>
       <h3>Target continuity at replanning boundaries</h3>
       <p>At each handover, we compared the last command sent with the first joint target in the new plan. With the same controller settings, WFAN0 had a <strong>35.6% smaller</strong> median target change than π₀.₅. Median inference took <strong>130 ms longer</strong>.</p>
       <p class="r-caption">The logs contain 57 and 13 runs with commands, respectively, without matched layouts. Motion amplitude can affect the gap. Assessing physical smoothness requires joint feedback.</p>
@@ -835,17 +834,16 @@
       <small>Changed initial state &nbsp; / &nbsp; 10 trials per policy</small>
       <h3>Completion under an initial-state perturbation</h3>
       <p class="finding">The five-bowl evaluation starts from a partially completed stack with the second bowl tilted. Under this condition, WFAN0’s full-episode completion rate exceeded π₀.₅’s by <strong>20 percentage points</strong>.</p>
-      <p class="r-caption">This comparison uses WFAN0 after additional training on 34 first-grasp correction demonstrations that π₀.₅ did not receive. With few trials and different training data, the completion gap cannot establish deliberate recovery or isolate an architectural effect.</p>
+      <p class="r-caption">WFAN0 trained on 34 additional first-grasp demonstrations that π₀.₅ did not receive. The small sample and different training data limit this comparison to the two deployments. It cannot isolate the effect of architecture.</p>
       <a class="r-link" href="#generalization">See the setup and scoring rules ↓</a>
     </article>
   </div>
 </div>
 <article class="shell-prose narrative" id="so101-versions">
-  <div class="study-kicker">05.1　Training and evaluation</div>
-  <h3>Data splits before and after corrective training</h3>
-  <p><strong>Before corrective training.</strong> Both policies used 120 training demonstrations by the end of training, with eight held out. WFAN0 started with 80 of the training demonstrations. We compare replanning logs under the same controller settings and use this version of WFAN0 to study feature forecasts and attention in the two readout paths.</p>
-  <p><strong>After corrective training.</strong> We added 42 first-grasp correction demonstrations for WFAN0, using 34 for training and holding out eight. This brought the totals to 154 training and 16 held-out demonstrations. We use the updated policy to analyze goal similarity, layer gates and attention across the three streams.</p>
-  <p>The cross-policy comparison reflects each deployment’s weights, training data and control settings. The within-policy replay fixes observations and initial noise before and after corrective training to measure how the generated actions changed after training. The two comparisons use different units of analysis and are reported separately.</p>
+  <div class="study-kicker">05.1　Evaluation setup</div>
+  <h3>What do the logs and the task trials measure?</h3>
+  <p><strong>Controller logs measure the transition between plans.</strong> Both policies used the same controller settings and finished training with 120 demonstrations each, with eight more held out. We measure how much the joint targets change at replanning boundaries and report inference time separately.</p>
+  <p><strong>Task trials measure completion.</strong> For these trials the WFAN0 training set grew from 120 to 154 demonstrations. Each episode is scored only on its final state. The two studies use different WFAN0 weights and units of analysis, so the change in joint targets cannot predict the completion rate from these data alone.</p>
 </article>
 <div class="open-study dark-inset" id="robot-logs">
   <div class="fold-body">
@@ -854,7 +852,7 @@
   <h3>Joint-target differences at replanning boundaries</h3>
   <p>Let c<sub>k</sub> be the final joint command issued in cycle k and a<sub>k+1,1</sub> the first predicted target of the next chunk. We read a<sub>k+1,1</sub> before rate limiting and compute its absolute difference from c<sub>k</sub> for each joint. This preserves the size of the proposed transition before the controller spreads it across multiple cycles.</p>
   <p>Each boundary value averages absolute differences over ten arm joints, excluding the grippers. We compute the median and 95th percentile within each run and take the median of each statistic across runs. Commands were issued in 57 of 60 WFAN0 records and all 13 π₀.₅ records. Aggregating by run prevents longer executions from receiving more weight.</p>
-  <p>Before corrective training, the median boundary differences were 0.9054 for WFAN0 and 1.4050 for π₀.₅. The corresponding medians of within-run 95th percentiles were 2.5267 and 3.8221. Median inference times were 530 and 400 ms. <strong>These logs show smaller target changes for WFAN0 alongside higher inference latency.</strong> Evaluating physical smoothness also requires joint feedback, velocity and acceleration.</p>
+  <p>The median boundary differences were 0.9054 for WFAN0 and 1.4050 for π₀.₅. The corresponding medians of within-run 95th percentiles were 2.5267 and 3.8221. Median inference times were 530 and 400 ms. <strong>These logs show smaller target changes for WFAN0 alongside higher inference latency.</strong> Evaluating physical smoothness also requires joint feedback, velocity and acceleration.</p>
   <figure class="pilot-bars" aria-labelledby="pilot-caption">
     <figcaption id="pilot-caption">
       <strong>Target changes and inference time</strong>
@@ -877,7 +875,7 @@
   <div class="fold-body paper">
 <div class="shell-stage tilt-study r-section"><div class="tilt-text"><h3>Initial condition and success criterion</h3>
         <p>The test begins with two bowls in the target area, the upper bowl resting on one side of the lower rim. Three objects remain. Completion requires all five bowls to be nested and stable at the end of the episode.</p>
-        <p>This criterion records the terminal state. Distinguishing an active correction from passive settling under later contact requires consistent annotations of corrective motion, contact onset and object pose changes across runs.</p>
+        <p>Only the final state counts. The tilted bowl may settle before the next placement or on contact with another bowl. Both outcomes count if the final stack is stable, so the score does not distinguish how the bowl settled.</p>
 </div>
       <figure class="tilt-scene"><svg class="tilt-illustration" viewBox="0 0 560 340" role="img" aria-labelledby="tilt-alt">
 <title id="tilt-alt">The bottom bowl is on the plate. One side of the upper bowl rests against the lower rim. Diagram not to scale.</title>
@@ -922,50 +920,6 @@
 </div>
   </div>
 </details>
-<div class="open-study dark-inset" id="correction-study">
-  <div class="fold-body">
-<article class="shell-prose essay reveal" id="recovery-check">
-  <span class="issue study-tag">HELD-OUT ACTIONS &nbsp; / &nbsp; WFAN0</span>
-  <h3>Effect of corrective training on held-out demonstrations</h3>
-  <p>We replayed the eight held-out correction demonstrations through WFAN0 before and after corrective training, using identical observations and initial noise. Normalized action mean absolute error (MAE) fell on all eight demonstrations.</p>
-  <figure class="recovery-chart" aria-labelledby="recovery-title">
-    <figcaption id="recovery-title">Normalized action MAE · lower is better</figcaption>
-    <div class="switches" role="group" aria-label="Filter by window start">
-      <button type="button" data-recovery="recovery" aria-pressed="true">All windows</button>
-      <button type="button" data-recovery="before_close" aria-pressed="false">Before close</button>
-      <button type="button" data-recovery="carry_transition" aria-pressed="false">After close</button>
-    </div>
-    <div class="recovery-values" aria-live="polite">
-      <div><span>Before tuning</span><b id="recovery-old"></b></div><div><span>After tuning</span><b id="recovery-new"></b></div>
-      <div><span id="recovery-count"></span><b id="recovery-change"></b></div>
-    </div>
-    <div class="recovery-plot" role="group" aria-label="Choose a held-out demonstration to inspect both errors">
-      <div class="recovery-ticks" aria-hidden="true"></div>
-      <div id="recovery-series"></div>
-    </div>
-    <div class="recovery-detail" aria-live="polite" id="recovery-detail"></div>
-    <p class="recovery-note">Each column is one held-out demonstration. Windows are grouped by whether they start before or after the first gripper-close command. Select a column for values.</p>
-  </figure>
-  <p>Across 128 corrective windows, action MAE fell by <strong data-recovery-total></strong>. On 116 complete windows from eight separate demonstrations of the original task, MAE went from <span data-original-old></span> to <span data-original-new></span>, a <span data-original-change></span> decrease. Most of the change was concentrated in the corrective set.</p>
-  <details class="boundary"><summary>How were errors paired and averaged?</summary>
-    <p>For each corrective demonstration we sampled eight starts before and eight after the first close command. Each window used four matched noise draws and ten Euler steps. We averaged normalized absolute error over 32 action positions, 12 active coordinates and the four draws, then averaged across windows. Each pair of points shows the means for one demonstration.</p>
-    <p>Windows can overlap. The 128 windows come from eight demonstrations. The comparison combines new data with 200 additional updates. The error reduction cannot be converted into a gain in robot success rate.</p>
-  </details>
-</article>
-<article class="shell-prose narrative" id="grasp-phases">
-  <div class="study-kicker">05.3　Error by phase</div>
-  <h3>Error by window onset relative to first closure</h3>
-  <p>Grouping windows by when they start relative to the first close command reveals a difference. Across the 64 windows starting before closure, mean action error fell from 0.15872 to 0.06612. All 64 improved. For the 64 starting after closure it fell from 0.11281 to 0.06883, with 60 improving. Those are reductions of 58.34% and 38.99%. A window can cross the phase boundary, so the grouping describes its start.</p>
-  <p>The same evaluation on the original held-out set gave a 0.73% reduction in mean action error. The much smaller shift on the original distribution suggests that the improved fit is concentrated in states covered by the new data. Its control implications require separate measurements of alignment error, first-grasp success and episode completion.</p>
-</article>
-  </div>
-</div>
-<article class="shell-prose narrative" id="scale">
-  <div class="study-kicker">05.4　Training configuration</div>
-  <h3>Trainable parameters during continued training</h3>
-  <p>The five-bowl policy has approximately 4.668 billion parameters. About 3.943 billion are trainable and 725 million in the latent action model remain frozen. The count includes tied input and output weights once.</p>
-  <p>For the 200 additional updates, we used four RTX 4090 GPUs, fully sharded data parallelism (FSDP), BF16 mixed precision and a global batch size of 64.</p>
-</article>
 </section>
 
 <section class="dark chapter one-chapter" id="forecast-study">
@@ -974,7 +928,7 @@
 <div class="chapter-topics" role="navigation" aria-label="Mechanism studies">
   <a href="#vision-controls">Inputs</a>
   <a href="#prefix-check">Action prefix</a>
-  <a href="#goal-similarity">Goal similarity</a>
+  <a href="#goal-intervention">Goal pool</a>
   <a href="#velocity-comparison">Velocity</a>
   <a href="#discussion">Conclusions</a>
 </div>
@@ -1008,12 +962,12 @@
   <p>We can also isolate the two readout paths. In one pass we keep the goal pool fixed and refresh only the joint attention cache. In the other we hold the cache fixed and refresh only the goals. Replacing the 1.6 second forecast changes actions <strong>9.06 times as much</strong> in the first setting as in the second. The ratios are 4.83 and 5.88 at 0.4 and 0.8 seconds. Studying only the goal pool would miss the sensitivity of the other path to distant features.</p>
 </article>
 <div class="shell-stage r-section">
-<div class="r-split goal-peek"><div><small>Before corrective training &nbsp; / &nbsp; Attention</small><h3>The goal pool favors the nearest horizon</h3>
+<div class="r-split goal-peek"><div><small>Horizon weights &nbsp; / &nbsp; SO-101</small><h3>The goal pool favors the nearest horizon</h3>
  <p>Positions 1 and 32 are nominally 1.55 s apart. Across all 32, the goal pool assigns 98.05–98.17% of its average weight to +0.4 s. In joint attention, +1.6 s still receives 13.25% of the weight within the dynamic stream. The denominators differ.</p>
  <a class="r-link" href="#attention">Trace the two paths <span aria-hidden="true">↓</span></a></div>
- <div><small>After corrective training &nbsp; / &nbsp; Goal vectors</small><h3>How different are the 32 goals?</h3>
- <p>After further training, the first and last goals have a mean cosine of <strong>0.999997</strong> and a relative distance of 0.24%. Sharing position 16’s goal shifts actions by 0.00081 on average. Zeroing the pool shifts them by 0.00704. This fits a largely shared near-term visual condition.</p>
- <a class="r-link" href="#goal-similarity">Inspect the 32 × 32 matrix and 18 gates <span aria-hidden="true">↓</span></a></div></div>
+ <div><small>Goal-pool intervention &nbsp; / &nbsp; SO-101</small><h3>How much do actions change if goals are shared or removed?</h3>
+ <p>Sharing the goal from position 16 across all 32 actions shifted the output by 0.00081 on average. Zeroing the goal pool raised the shift to 0.00704. Joint attention remained active in both tests, isolating the change in the goal-modulation path.</p>
+ <a class="r-link" href="#goal-intervention">Compare action errors <span aria-hidden="true">↓</span></a></div></div>
 </div>
 <details class="inplace" id="readout-study">
   <summary class="shell-stage"><span class="fold-code">Readouts</span><span class="fold-title">Compare goal pooling with joint attention</span><i aria-hidden="true"></i></summary>
@@ -1021,10 +975,10 @@
 <div class="shell-prose chapter-intro reveal">
 
   <h2>Weight distributions in both readouts</h2>
-  <p class="lead">Before corrective training, we recorded both readouts on 116 complete windows from eight held-out SO-101 demonstrations. <strong>The two paths normalize their weights over different sets of tokens.</strong> To compare horizon preferences, we first restrict joint attention to the dynamics partition and then compute the relative share of each horizon.</p>
+  <p class="lead">With WFAN0 trained on the original dataset, we recorded both readouts on 116 complete windows from eight held-out SO-101 demonstrations. <strong>The two paths normalize their weights over different sets of tokens.</strong> To compare horizon preferences, we first restrict joint attention to the dynamics partition and then compute the relative share of each horizon.</p>
   <p>Among weights assigned to dynamic memory, the 1.6 s partition accounts for <strong>0.00042%</strong> on average in <a class="path-jump" data-lane="goal" href="#attention">01 · FutureGoalPool</a> and <strong>13.25%</strong> in <a class="path-jump" data-lane="joint" href="#joint-attention">02 · joint attention</a>. Looking only at the goal pool would miss how the expert reads the far horizon.</p>
   <p>We held the observation and initial noise fixed and replaced the 1.6 s forecast with current features. In this <a class="path-jump" href="#route-test">path-specific test</a>, updating only the joint attention cache changed actions by <strong>9.06×</strong> as much on average as updating only the goal pool. This ratio measures offline output sensitivity. It cannot establish an improvement in task success.</p>
-  <a class="sdh-jump" href="#stream-attention"><span>After corrective training · Three streams ↓</span><span>Last vs. first D share <strong>2.34×</strong></span><span>Higher late mean in <strong>116/116</strong> windows</span></a>
+  <a class="sdh-jump" href="#stream-attention"><span>Three streams ↓</span><span>Last vs. first D share <strong>2.34×</strong></span><span>Higher late mean in <strong>116/116</strong> windows</span></a>
 </div>
 <figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
   <header class="attention-heading">
@@ -1196,7 +1150,7 @@
 </figure><figure class="shell-stage reveal" id="stream-attention" aria-labelledby="sdh-title">
   <header class="sdh-head">
     <div class="sdh-title">
-      <span class="eyebrow">SO-101　/　AFTER CORRECTIVE TRAINING　·　OFFLINE ANALYSIS</span>
+      <span class="eyebrow">SO-101　/　EXPANDED TRAINING SET　·　OFFLINE ANALYSIS</span>
       <h3 id="sdh-title">Later actions give more weight to dynamics</h3>
       <p>Across eight held-out demonstrations, we aggregate joint attention assigned to dynamics D at each of the 32 command positions.</p>
     </div>
@@ -1266,43 +1220,28 @@
 </details>
 <div class="open-study" id="goal-profile">
   <div class="fold-body">
-<section class="shell-stage goal-study" id="goal-similarity" aria-labelledby="similarity-title">
-   <div class="g-lead"><div class="issue">FUTUREGOALPOOL &nbsp; / &nbsp; SO-101</div>
-   <h3 id="similarity-title">How different are the 32 goals?</h3>
-   <p>Here we examine the 1,024-dimensional outputs of the goal pool after corrective training. Two queries can prefer the same horizon while reading different locations or extracting different signals.</p></div>
-   <figure class="cos-lab">
-    <div><div class="matrix-title"><b>32 × 32</b><span>Rows and columns = action positions</span></div>
-     <div class="cos-frame"><canvas id="cos-map" width="704" height="704" aria-label="Goal similarities. Use the adjacent sliders to read each cell."></canvas><i id="cos-point"></i></div>
-     <div class="cos-key"><span>1.000000</span><i></i><span id="cos-min"></span></div></div>
-    <figcaption><small>Within-window goal pairs</small><h4>Choose two positions</h4>
-     <div class="cos-knobs"><label><span>Row <output id="cos-a-out">01</output></span><input id="cos-a" type="range" min="1" max="32" value="1" step="1"></label><label><span>Column <output id="cos-b-out">32</output></span><input id="cos-b" type="range" min="1" max="32" value="32" step="1"></label></div>
-     <div class="cos-result" aria-live="polite"><small>Mean cosine similarity</small><strong id="cos-value">0.99999705</strong></div>
-     <p>The scale magnifies differences of a few parts per million. Positions 1 and 32 are <strong>0.3116</strong> apart in mean L2 distance, about <strong>0.243%</strong> relative to the first goal. Across windows of the same demonstration, the same position differs by 8.486% on average.</p>
-     <p class="r-caption">We compare vectors within each window, average within demonstrations, then weight the eight demonstrations equally. First-to-last total variation in the near-horizon spatial weights is 0.634%.</p>
-    </figcaption>
-   </figure>
+<section class="shell-stage goal-study" id="goal-intervention" aria-labelledby="goal-intervention-title">
+  <div class="goal-change" id="shared-goal">
+    <div class="g-lead"><div class="issue">06.3　GOAL POOL · EXPANDED TRAINING SET</div>
+      <h3 id="goal-intervention-title">How query timing affects action generation</h3>
+      <p>We hold model weights, observations and initial noise fixed. The original policy queries memory at each action’s scheduled time. We then share one query time across positions, reverse the query times while keeping the action order, or set the pool output to zero. The action expert retains joint attention to the full dynamics memory in every condition.</p>
+    </div>
+ <div class="r-scroll" role="region" aria-label="Goal pool test results" tabindex="0"><table class="r-table"><thead><tr><th scope="col">Condition</th><th scope="col">Action shift</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead><tbody><tr><th scope="row">Original timing</th><td>0.0000000</td><td>0.0912637</td><td>—</td></tr><tr><th scope="row">Share position 16 · 0.80 s</th><td>0.0008086</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">Share position 1 · 0.05 s</th><td>0.0008129</td><td>0.0912641</td><td>+0.0000004</td></tr><tr><th scope="row">Share position 32 · 1.60 s</th><td>0.0008130</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">Reverse query times</th><td>0.0008124</td><td>0.0912597</td><td>−0.0000040</td></tr><tr><th scope="row">Zero pool output</th><td>0.0070443</td><td>0.0923356</td><td>+0.0010719</td></tr></tbody></table></div>
+    <p id="timing-result"><strong>Zeroing the goal pool changed actions 8.71 times as much as sharing the goal from position 16.</strong> Action MAE increased on all eight held-out demonstrations when the pool output was zeroed. With shared or reversed query times, aggregate MAE changed by less than 0.000005 in absolute terms. In these windows, the policy used the pooled visual signal but showed little sensitivity to precise query timing.</p>
+    <p>Each position retains its own encoding even when the goals are shared. Joint attention also updates its readout from each position’s evolving action features. These mechanisms allow the same pooled visual signal to condition different commands.</p>
+    <details class="r-details"><summary>Pairing and estimation</summary><div><p>Eight held-out demonstrations from the original task provided 116 complete windows. Eight fixed noise draws per window yield 928 paired comparisons against the original policy for each condition. We generate 32 actions with 12 active coordinates and 10 Euler updates. Action shift compares each output with the original policy’s output. MAE compares it with the demonstration.</p>
+      <p>For context, changing only the initial noise produced a mean action difference of 0.02089. This reference uses all 28 pairs among the eight original outputs in each window.</p>
+ <p>Intervals enumerate all 8⁸ bootstrap draws of entire demonstrations, without correction for multiple comparisons. Avoid comparing MAE across different policies and window sets.</p>
+ <a class="r-link" href="results.json">Download gate and intervention statistics <span aria-hidden="true">↓</span></a></div></details>
+  </div>
    <figure class="gate-panel" id="gate-study"><figcaption><h4>How large is each layer’s goal term?</h4>
    <p>Each layer adds tanh(γ<sub>ℓ</sub>) × g<sub>i</sub> to its conditioning vector. Bar height shows the mean L2 norm of that term. Select a layer to compare its size with the change between the first and last goals.</p></figcaption>
    <div id="gate-bars" role="group" aria-label="Select expert layer"></div>
    <div id="gate-detail" aria-live="polite"></div>
    <p class="r-caption">Reconstructed from learned gates and recorded goals, before low-precision addition rounding and downstream transformations. Gate signs indicate direction. Task impact requires intervention.</p></figure>
-<div class="goal-change" id="shared-goal"><h4>What if every position shares one goal?</h4>
- <p>Position 16 corresponds to 0.8 s. Setting every query to that time gives all positions the same goal, with all three forecasts available. Reversal only reverses the query times, keeping the action order and other conditions intact.</p>
- <div class="r-scroll" role="region" aria-label="Goal pool test results" tabindex="0"><table class="r-table"><thead><tr><th scope="col">Condition</th><th scope="col">Action shift</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead><tbody><tr><th scope="row">Original timing</th><td>0.0000000</td><td>0.0912637</td><td>—</td></tr><tr><th scope="row">Share position 16 · 0.80 s</th><td>0.0008086</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">Share position 1 · 0.05 s</th><td>0.0008129</td><td>0.0912641</td><td>+0.0000004</td></tr><tr><th scope="row">Share position 32 · 1.60 s</th><td>0.0008130</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">Reverse query times</th><td>0.0008124</td><td>0.0912597</td><td>−0.0000040</td></tr><tr><th scope="row">Zero pool output</th><td>0.0070443</td><td>0.0923356</td><td>+0.0010719</td></tr></tbody></table></div>
- <p>Zeroing the pool shifts actions <strong>8.71×</strong> as much as sharing position 16’s goal, and raises MAE in all eight demonstrations. Fixed or reversed times change MAE by less than 0.000005 in absolute terms. The policy uses the pooled signal but shows little sensitivity to exact query timing here.</p>
- <p>Varying only the initial noise produces a mean action difference of <strong>0.02089</strong> for the original policy. One forecast can accompany several actions. The model neither rolls out a new future for each denoised candidate nor enforces trajectory-by-trajectory agreement. Hand-choice conflicts require annotated scenes with multiple valid solutions.</p>
- <details class="r-details"><summary>Pairing, precision and estimates</summary><div><p>Eight held-out original demonstrations supplied 116 complete windows, each with eight noise draws for 928 matched comparisons. Each sample uses 10 Euler updates, 32 positions and 12 active coordinates. Action shift compares outputs. MAE compares outputs with demonstrations. The noise reference uses all 28 pairs of original draws per window. Goals were captured in BF16. Distances were computed in double precision.</p>
- <p>Intervals enumerate all 8⁸ bootstrap draws of entire demonstrations, without correction for multiple comparisons. Avoid comparing MAE across different policies and window sets.</p>
- <a class="r-link" href="results.json">Download matrix, gates and paired intervals <span aria-hidden="true">↓</span></a></div></details>
- </div></section>
+</section>
   </div>
 </div>
-<article class="shell-prose narrative" id="timing-result">
-  <div class="study-kicker">06.3　Goal vectors</div>
-  <h3>How much do time queries distinguish positions?</h3>
-  <p>Changing positions within an observation and changing observations at a fixed position probe different effects. The first compares temporal specialization within a scene. The second asks how much the goal changes when the view and state update. After corrective training, variation across observations substantially exceeds the difference between the first and last goals from a single observation.</p>
-  <p>The intervention also distinguishes sharing a goal from removing it altogether. Giving every position the goal from step 16 barely changes action MAE. Zeroing the goal pool raises MAE on all eight demonstrations. <strong>For this task, the pool appears to extract a near-term condition that many action positions can share.</strong> Each action still has its own positional representation and joint attention updates throughout denoising. Similar goals can therefore yield very different joint targets.</p>
-</article>
 <article class="shell-prose narrative" id="velocity-comparison">
   <div class="study-kicker">06.4　Actions and velocity fields</div>
   <h3>Velocity-field error and final action error</h3>
@@ -1373,7 +1312,7 @@
   <div class="study-kicker">06.5　Discussion</div>
   <h3>From future features to action generation</h3>
   <p>WFAN0 studies how sparse forecasts in time can inform a dense sequence of actions. It assigns a scheduled time to each command and retains spatial grids across all horizons for the expert to query throughout denoising. Replanning refreshes the forecasts from the latest observation, advancing a 1.6-second window through a longer task.</p>
-  <p>The two readouts reveal an important distinction. <strong>Giving each command its own time query does not guarantee that it will learn a distinct goal.</strong> On held-out demonstrations the pool gave substantial weight to near-term predictions and produced similar goals across positions. Intervening on the two paths separately showed that changes to the distant forecast could still affect generated actions through joint attention. Pooling weights alone would miss that effect.</p>
+  <p><strong>The two readout paths use forecast information differently.</strong> The goal pool assigned most of its weight to near-term predictions. Sharing a pooled goal across positions barely changed imitation error on held-out demonstrations. The path-specific tests showed that distant forecasts could still influence the actions through joint attention. Horizon weights from the pool alone would miss that effect.</p>
   <p>These interventions show how the trained policy uses a forecast. Estimating its contribution to closed-loop success requires training policies with current features alone, one future endpoint or all three horizons, then measuring completion on the same scenes under matched data, compute and control settings.</p>
 </article>
 </section>

@@ -120,11 +120,8 @@
 
 /* An inset can have the opposite background from the surrounding chapter. */
 
-.reader :is(#correction-study,#robot-logs) .essay p {color:var(--body-copy)}
-.reader :is(#correction-study,#robot-logs) .essay strong,.reader #correction-study .boundary summary,
-.reader :is(#correction-study,#robot-logs) .study-tag {color:var(--blue-300)}
-.reader #correction-study .boundary {border-color:var(--navy-750)}
-.reader #correction-study .essay .recovery-note {color:var(--navy-400)}
+.reader #robot-logs .essay p {color:var(--body-copy)}
+.reader #robot-logs .essay strong,.reader #robot-logs .study-tag {color:var(--blue-300)}
 .reader #memory .foresight-readout {padding:22px;background:var(--paper-card);color:var(--paper-title);border:1px solid var(--paper-line);box-shadow:var(--paper-shadow);border-radius:8px;margin-block:12px}
 .reader #memory .foresight-readout p,.reader #memory .foresight-readout small {color:var(--body-copy)}
 .reader #memory :is(#feature-grid-shape,#feature-readout-title) {color:var(--paper-strong)}
@@ -402,9 +399,8 @@
 .reader #results #scope h3 {font-size:1.3rem;margin-bottom:8px}
 .reader #results #scope p {font-size:1.05rem;line-height:1.8}
 .reader #results.one-chapter,#time-lab.one-chapter {padding-bottom:0}
-.reader #comparison :is(#robot-logs,#correction-study) .fold-body {padding-block:var(--text-gap)}
+.reader #comparison #robot-logs .fold-body {padding-block:var(--text-gap)}
 .reader #comparison #generalization {margin-block:24px}
-.reader #comparison #scale {margin-bottom:0}
 .reader #forecast-study .solo-table {width:min(805px,100%);margin:33px auto 0}
 .reader #forecast-study .r-section .solo-table .r-table caption {font-size:.91rem}
 .reader #forecast-study .goal-peek {border-block:1px solid var(--rule);padding-block:29px}
@@ -443,7 +439,7 @@
 .reader .tools-bar .chapter-topics {margin:0}
 .reader .tools-bar {align-items:center;border-top:1px solid var(--rule);padding-top:21px}
 .reader .tools-bar button {flex:none}
-.reader .one-chapter :is(#delay-check,#placement,#robospa-table,#goal-similarity,#prefix-check,#allocation,#representation,#pot-replay) {
+.reader .one-chapter :is(#delay-check,#placement,#robospa-table,#goal-intervention,#prefix-check,#allocation,#representation,#pot-replay) {
   scroll-margin-top:var(--anchor-offset,92px);
 }
 @media(max-width:760px) {

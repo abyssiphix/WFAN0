@@ -118,8 +118,8 @@ for (const language of ['','zh/']) {
   const inlineStudies=['inputs','time-bridge','expert-training','adaptation','training','gradient-routes',
     'heatmap-reading','patch-budget','visual-evaluation','patch-errors','execution-progress',
     'visible-progress','robospa-table','task-scope','libero-analysis','placement',
-    'so101-versions','pilot','recovery-check','grasp-phases','scale','vision-controls','influence-paths',
-    'goal-similarity','velocity-comparison','discussion'];
+    'so101-versions','pilot','vision-controls','influence-paths',
+    'goal-intervention','shared-goal','gate-study','velocity-comparison','discussion'];
   let depth=0, bodyIds=[];
   for (const el of doc.matchAll(/<\/?[a-zA-Z][^>]*>/g)) {
     if (el[0]==='</details>') depth--;
@@ -146,10 +146,10 @@ for (const language of ['','zh/']) {
   const sheets=[...doc.matchAll(/href="[^"]*assets\/([\w-]+\.css)([^"]*)"/g)];
   assert.equal(sheets.length,11,file+' missing style sheet');
   assert.ok(sheets.some(([,name])=>name==='single-report.css'));
-  assert.ok(sheets.every(([,name,version])=>version==='?v=focus-1218'),file+' has mixed stylesheet versions');
+  assert.ok(sheets.every(([,name,version])=>version==='?v=readout-1218'),file+' has mixed stylesheet versions');
 
-  for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study','handover-observation','robot-logs','goal-profile',
-    'architecture-svg','heatmap-replay','goal-similarity','attention','joint-attention','stream-attention',
+  for (const key of ['expand-report','five-bowls','bowl-completion','generalization','scale','handover-observation','robot-logs','goal-profile',
+    'architecture-svg','heatmap-replay','goal-intervention','gate-bars','gate-detail','attention','joint-attention','stream-attention',
     'prefix-check','pilot','control-cycle','task-mix','lawam','command-protocol','audit','step12000-audit','discussion'])
     assert.ok(ids.has(key),file+' lacks '+key);
   const fragment = (from,to) => {
@@ -194,11 +194,9 @@ for (const language of ['','zh/']) {
   assert.match(fragment('time-lab','results'),/id="delay-check"[\s\S]*id="command-protocol"[\s\S]*id="deployment"/);
   const execution=fragment('execution-progress','command-protocol');
   assert.ok(execution.includes(String(data.model.flow_steps)) && execution.includes(String(data.model.chunk)));
-  const corrections=fragment('grasp-phases','scale');
-  for (const key of ['before_close','carry_transition','original']) {
-    const {mae_12000:a,mae_12200:b}=data.realRobot.correctionProbe[key];
-    assert.ok(corrections.includes((100*(1-b/a)).toFixed(2)+'%'),file+' '+key+' MAE mismatch');
-  }
+  assert.doesNotMatch(doc,/correction-study|recovery-check|data-recovery|recovery-chart|grasp-phases|goal-similarity|cos-lab|cos-map|cos-knobs|cos-result|0\.999997|目标向量相似度|纠偏续训|corrective training/i);
+  assert.doesNotMatch(load('assets/field-report.js'),/correctionProbe|recovery-series/);
+  assert.doesNotMatch(load('assets/reader.js'),/cos-map|cos-point|data\.cosine/);
   const paths=fragment('influence-paths','readout-study');
   for (const row of prefix.byPosition)
     for (const part of [row.slice(0,8),row.slice(16)])
@@ -227,14 +225,13 @@ for (const language of ['','zh/']) {
   assert.doesNotMatch(tilt,/\b(?:50|70|87|99)(?:\.0)?%|\b[57]\s*\/\s*10\b|data-field=/);
   assert.ok(tilt.includes(language?'20 个百分点':'20 percentage points'));
   assert.ok(tilt.includes(language?'10 局':'10 trials per policy'));
-  assert.ok(tilt.includes(language?'34 条':'34 first-grasp'));
-  assert.match(tilt,language?/纠偏续训后/:/after additional training/);
+  assert.ok(tilt.includes(tilted.wfanAdditionalCorrectiveDemos+(language?' 条针对首次抓取的示范':' additional first-grasp demonstrations')));
+  assert.ok(robot.includes('120') && robot.includes('154'),file+' missing training set sizes');
   const visibleCopy=doc.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ');
   assert.doesNotMatch(visibleCopy,/\b(?:12(?:\.2)?k|10k|20k|12[ ,]?[02]00|22[ ,]?500)\b|step\s*12[02]00/i);
-  assert.match(fragment('correction-study','grasp-phases'),language?/续训前[\s\S]*续训后/:/Before[\s\S]*After/);
   assert.ok(robot.includes(handoverDrop) && robot.includes(delayCost+(language?' 毫秒':' ms')));
-  assert.match(fragment('generalization','correction-study'),/class="tilt-illustration"/);
-  assert.match(fragment('goal-profile','velocity-test'),/id="goal-similarity"/);
+  assert.match(fragment('generalization','forecast-study'),/class="tilt-illustration"/);
+  assert.match(fragment('goal-profile','velocity-test'),/id="goal-intervention"[\s\S]*id="shared-goal"[\s\S]*id="gate-study"/);
   assert.doesNotMatch(doc,/tabletop\/|(?:evidence|mechanism|experiments|technical-notes|denoising)\.html/);
   const header=doc.match(/<header class="site-header">([\s\S]+?)<\/header>/)[1];
   assert.match(header,/<a class="site-brand" href="#approach" aria-label="OmniDimension 维泛智能/);
@@ -249,7 +246,7 @@ for (const language of ['','zh/']) {
     assert.ok(doc.includes(data.step12000.z2[id].action_mae.estimate.toFixed(5)));
   assert.ok(doc.includes(data.step12000.z1.dense.at(-1).reduction.estimate.toFixed(2)+'%'));
   assert.ok(doc.includes('69.3%'));
-  assert.ok(doc.includes(pool.cosine[0][31].toFixed(6)));
+  assert.ok(doc.includes((no_pool.shift/constant_080.shift).toFixed(2)),file+' missing goal-pool effect ratio');
   for (const row of Object.values(pool.variants)) {
     assert.ok(doc.includes(row.shift.toFixed(7)));
     assert.ok(doc.includes(row.mae.toFixed(7)));

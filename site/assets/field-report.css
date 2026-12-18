@@ -711,43 +711,6 @@
   .cover-completion b strong{font-size:1.15em}
 }
 
-/* Paired action error by held-out demonstration. */
-.recovery-chart{background:var(--navy-900);border:1px solid var(--navy-825);border-radius:10px;padding:clamp(16px,3vw,32px);margin:26px 0}
-.recovery-chart figcaption{color:var(--navy-200);font-size:1.04rem;font-weight:560;line-height:1.6}
-.recovery-chart .switches{margin-top:14px}
-.recovery-chart .switches button{min-height:38px}
-.recovery-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0 26px}
-.recovery-values>div{display:grid;gap:4px;color:var(--accent)}
-.recovery-values>div:first-child{color:var(--baseline)}
-.recovery-values>div:last-child{text-align:right}
-.recovery-values span{color:var(--navy-350);font:500 .85rem/1.55 var(--mono)}
-.recovery-values>div:not(:last-child) span:before{content:"";display:inline-block;width:9px;height:9px;background:var(--accent);border-radius:100%;margin-right:7px}
-.recovery-values>div:first-child span:before{background:var(--baseline)}
-.recovery-values b{font:500 clamp(1.36rem,2.5vw,1.88rem)/1.3 var(--mono);letter-spacing:-.05em}
-.recovery-plot{height:158px;position:relative;margin:0 0 31px 44px}
-.recovery-ticks span{position:absolute;left:0;right:0;height:1px;background:var(--navy-825);display:flex;align-items:center;font:400 .78rem/1 var(--mono);color:var(--navy-400);text-indent:-43px}
-#recovery-series{display:flex;position:absolute;inset:0}
-#recovery-series button{position:relative;flex:1;min-width:0;background:transparent;border:0;padding:0;color:var(--navy-350);cursor:pointer}
-#recovery-series button[aria-pressed=true],#recovery-series button:hover{background:var(--pill-active-bg);color:var(--pill-active-fg);border-color:var(--pill-active-border);box-shadow:inset 0 0 0 1px var(--pill-active-border)}
-#recovery-series button span{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font:.79rem/1.5 var(--mono)}
-#recovery-series button i{position:absolute;left:50%;width:2px;margin-left:-1px;top:calc(100% - max(var(--before),var(--after)));bottom:min(var(--before),var(--after));background:linear-gradient(var(--navy-450),var(--blue-300))}
-#recovery-series button:before,#recovery-series button:after{content:"";position:absolute;left:50%;z-index:1;transform:translate(-50%,50%);border-radius:50%;width:10px;height:10px;bottom:var(--before);background:var(--baseline)}
-#recovery-series button:after{background:var(--accent);bottom:var(--after)}
-#recovery-series button[aria-pressed=true]:after{box-shadow:0 0 0 5px color-mix(in srgb,var(--blue-200) 14%,transparent)}
-.recovery-detail{text-align:center;padding-top:12px;color:var(--navy-200);font:500 .93rem/1.65 var(--mono)}
-.field-report .essay .recovery-chart .recovery-note{font-size:.86rem;line-height:1.7;margin-top:14px;border-top:1px solid var(--navy-825);padding-top:14px;color:var(--navy-400)}
-@media(max-width:540px){
-  .recovery-values{gap:4px}
-  .recovery-values span{font-size:.73rem}
-  .recovery-values b{font-size:clamp(.9rem,4.3vw,1.32rem)}
-  .recovery-chart .switches{gap:6px}
-  .recovery-chart .switches button{flex:1;padding:8px 4px;font-size:.78rem;text-wrap:balance}
-  .recovery-plot{margin-left:36px;height:140px}
-  .recovery-ticks span{text-indent:-36px;font-size:.72rem}
-  .recovery-detail{font-size:.8rem}
-  #recovery-series button span{font-size:.73rem}
-}
-
 /* Each pair starts at zero. The two handover percentiles share a scale. */
 .pilot-bars{margin:28px 0 0;padding:clamp(16px,3vw,32px);border:1px solid var(--navy-825);border-radius:9px;background:var(--navy-900)}
 .pilot-bars figcaption{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin-bottom:17px}
