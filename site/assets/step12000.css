@@ -26,8 +26,6 @@
 .evidence-table th,.evidence-table td{padding:13px 12px;border-bottom:1px solid #3f4c42;vertical-align:top;min-width:115px}
 .evidence-table thead th{color:#e3ede0;font-weight:500;background:#202c22}.evidence-table tbody th{font-weight:500;color:#d8e8da}
 .evidence-more{border-top:1px solid #46574a;margin-top:24px;padding-top:18px}.evidence-more summary{cursor:pointer;font-size:.9375rem;color:#cbe1d0;padding-bottom:8px}
-.gate-heading{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.gate-heading h4{margin:0}
-.gate-values{display:flex;gap:30px;flex-wrap:wrap;padding:20px 0 28px;font:.9375rem/1.7 var(--mono)}.gate-values strong{display:block;font-size:2rem;color:#cbe5d9}
 .pending-note{border-left:2px solid #d8bd70;padding:12px 20px;color:#d7d6ba;font-size:.9375rem;max-width:800px}
 .measured-row{grid-template-columns:minmax(150px,220px) minmax(180px,1fr) 160px}.measured-value{white-space:nowrap;font-size:.875rem}
 .metric-direction,.metric-ci{font-size:.8125rem;color:#bdcdbb;line-height:1.7}.metric-ci{margin-top:7px}
@@ -36,7 +34,7 @@
 .ablation-line-tabs button{display:flex;align-items:center;gap:8px}.ablation-line-tabs .status-badge{font-size:.6875rem;padding:2px 6px}
 .notes-main .evidence-detail{background:#f4f7ee;border-color:#b6c7af;color:#344b34;padding:22px}.notes-main .evidence-detail h4{color:#263b29}
 .notes-main .evidence-table th,.notes-main .evidence-table td{border-color:#b3c4aa;color:#2b422d}.notes-main .evidence-table thead th{background:#e5eddf}
-.notes-main .evidence-more{border-color:#aabea1}.notes-main .evidence-more summary{color:#355c42}.notes-main .gate-values strong{color:#235744}
+.notes-main .evidence-more{border-color:#aabea1}.notes-main .evidence-more summary{color:#355c42}
 .section-label{font-family:var(--mono);font-size:.8125rem;line-height:1.5;letter-spacing:.055em;text-transform:uppercase;display:block}.notes-main .section-label{color:#526447}
 /* Verified evidence stays visible in the main narrative without study tabs. */
 .forecast-accuracy{margin-top:32px;scroll-margin-top:100px}
@@ -66,13 +64,5 @@
 .posterior-cosines strong{color:#52664d}.posterior-cosines b{color:#4d6047}
 .forecast-footnote{margin-top:24px;max-width:800px;color:#52694c;font-size:.8125rem;line-height:1.85}
 .forecast-footnote p+p{margin-top:10px}.forecast-footnote a{margin-top:18px;color:#315b40;font-size:.875rem}
-.mechanism-evidence{margin-top:30px;scroll-margin-top:100px}.mechanism-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.mechanism-card{padding:30px 32px;background:linear-gradient(145deg,#253129,#1b231e 70%);border:1px solid #4a5d4e;border-radius:7px}
-.mechanism-card-top{display:flex;align-items:center;justify-content:space-between;gap:20px}.mechanism-card .eyebrow{color:#a8c1ac}
-.mechanism-card h3{margin:22px 0 24px;font-size:1.55rem;line-height:1.45;letter-spacing:-.025em;color:#e2eae0}
-.mechanism-number{display:flex;gap:25px;align-items:baseline;flex-wrap:wrap;margin-bottom:22px}.mechanism-number strong{font:3.8rem/1.15 var(--mono);letter-spacing:-.06em;color:#c0dec9}.mechanism-number span{font:.8125rem/1.6 var(--mono);color:#b5c8b9}
-.mechanism-pair{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;padding:15px 0;border-block:1px solid #3e5042;color:#b8cabb;font:.8125rem/1.6 var(--mono)}.mechanism-pair b{font-size:1rem;font-weight:500;margin-left:10px;color:#e0ebdf}
-.mechanism-card p{max-width:550px;font-size:.9375rem;line-height:1.85;color:#becbbd;margin:20px 0 12px}.mechanism-card>small{display:block;color:#9fb29f;font-size:.8125rem;line-height:1.8}
-.mechanism-footer{display:flex;justify-content:space-between;gap:30px;align-items:baseline;padding-top:20px;color:#b4c4b3;font-size:.8125rem}.mechanism-footer a{font-size:.8125rem;color:#c4d9c6}
 .research-matrix{margin-top:72px;color-scheme:dark}.notes-main .research-matrix .status-badge.verified{color:#a6d6bd;border-color:#5a9d86}.notes-main .research-matrix .status-badge.running{color:#ddc287;border-color:#927546}.notes-main .research-matrix .status-badge.planned{color:#b7bdc2;border-color:#697b70}
 @media(max-width:900px){.z5-keyframes{grid-template-columns:1fr}.z5-stage .foresight-media{padding:18px}.measured-row{grid-template-columns:1fr 150px}.measured-row>span:first-child{grid-column:1/-1}.evidence-detail{padding:18px}}

@@ -41,6 +41,7 @@
   });
   const oldTargets = {
     'positioning':'initialization',
+    'rollout-study':'execution-progress', 'solver-check':'execution-progress', 'mechanism-evidence':'execution-progress',
     'real-robot-board':'bowl-completion', 'core-metrics':'architecture',
     'completion-title':'bowl-completion', 'completion-source':'bowl-completion',
     'completion-scope':'bowl-completion', 'stat-reduction':'visual-evaluation',

@@ -390,23 +390,15 @@
 
 /* The original desktop evidence modules use intrinsic grid widths. Reflow the
    numeric intervals and labels with the chart instead of cropping the tables. */
-.field-report .mechanism-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.mechanism-card,.forecast-card,.forecast-plot,.cosine-row>div{min-width:0}
-.mechanism-card-top,.mechanism-footer,.showcase-evidence-heading{flex-wrap:wrap}
+.forecast-card,.forecast-plot,.cosine-row>div{min-width:0}
+.showcase-evidence-heading{flex-wrap:wrap}
 @media(max-width:1020px){
  .field-report .forecast-card{padding:28px}
  .field-report .cosine-head,.field-report .cosine-row{gap:12px;padding-inline:8px}
  .field-report .cosine-row>div:not(:first-child) small{white-space:normal}
- .field-report .mechanism-card{padding:25px}
- .field-report .mechanism-pair{gap:12px}
 }
 @media(max-width:760px){
- .field-report .mechanism-grid{grid-template-columns:minmax(0,1fr)}
- .field-report .mechanism-card,.field-report .forecast-card{padding:20px}
- .field-report .mechanism-number{gap:10px}
- .field-report .mechanism-number strong{font-size:2.65rem}
- .field-report .mechanism-footer,.field-report .mechanism-card-top{gap:12px}
- .field-report .mechanism-footer a{white-space:normal}
+ .field-report .forecast-card{padding:20px}
  .field-report .forecast-row{grid-template-columns:1fr auto;gap:7px;padding:12px 0}
  .field-report .forecast-value{font-size:1.5rem;grid-area:1/2}
  .field-report .forecast-horizon{font-size:1rem}

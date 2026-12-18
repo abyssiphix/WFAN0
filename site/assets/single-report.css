@@ -404,12 +404,17 @@
 .reader #foresight #allocation .budget-copy p {color:#c5d4c6}
 .reader #foresight #allocation strong {color:#dfedcd}
 .reader #foresight #forecast-accuracy {margin-block:30px 36px}
-.reader #time-lab :is(#difficulty,#solver-check) {margin-top:0}
+.reader #time-lab #difficulty {margin-top:0}
 .reader #time-lab #difficulty .narrative {margin-top:0}
 .reader #time-lab #bend-note {margin-top:28px}
 .reader #time-lab #difficulty .shell-prose:last-child {margin-bottom:0}
 .reader #time-lab #bend-note .fold-body {padding-bottom:var(--text-gap)}
 .reader #results #per-family {margin-top:32px}
+.reader .ablation-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:540px) {
+  .reader .ablation-tabs {grid-template-columns:1fr}
+  .reader .ablation-tabs button {border-right:0;padding:12px}
+}
 .reader #results .open-study.paper-inset+.open-study.paper-inset {border-top:1px solid #ccd7c9}
 .reader #results .open-study:last-child .fold-body {padding-bottom:var(--text-gap)}
 .reader #results #scope {width:auto;max-width:875px;margin:24px 0 30px}

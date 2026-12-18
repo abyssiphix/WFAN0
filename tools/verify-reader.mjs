@@ -98,7 +98,7 @@ for (const language of ['','zh/']) {
   assert.deepEqual(allIds.filter(id=>chapters.includes(id)),chapters);
   // The research narrative must remain accessible when every disclosure is closed.
   const inlineStudies=['inputs','time-bridge','expert-training','adaptation','training','gradient-routes',
-    'heatmap-reading','patch-budget','visual-evaluation','patch-errors','execution-progress','solver-check',
+    'heatmap-reading','patch-budget','visual-evaluation','patch-errors','execution-progress',
     'difficulty','visible-progress','robospa-table','failure-stages','libero-analysis','placement',
     'so101-versions','pilot','recovery-check','grasp-phases','scale','vision-controls','influence-paths',
     'goal-similarity','velocity-comparison','discussion'];
@@ -116,7 +116,7 @@ for (const language of ['','zh/']) {
   assert.deepEqual([...resources.matchAll(/<details class="inplace[^"]*" id="([^"]+)"/g)].map(m=>m[1]),
     ['audit','compare-lawam','study-protocol']);
   assert.equal((doc.match(/class="chapter-topics"/g)||[]).length,6);
-  assert.ok(doc.includes('single-report.css?v=longform-1217'));
+  assert.ok(doc.includes('single-report.css?v=control-1218'));
 
   for (const key of ['expand-report','five-bowls','bowl-completion','generalization','correction-study','handover-observation','robot-logs','goal-profile',
     'architecture-svg','heatmap-replay','goal-similarity','attention','joint-attention','stream-attention',
@@ -149,10 +149,11 @@ for (const language of ['','zh/']) {
       assert.ok(visual.includes(f[m].estimate.toFixed(5)),file+' feature loss mismatch');
     assert.ok(visual.includes(f.reduction.estimate.toFixed(2)+'%'));
   }
-  const solver=fragment('solver-check','command-protocol');
-  for (const p of data.step12000.z4.filter(r=>[5,10].includes(r.n)))
-    for (const m of ['vs_n50_rmse','vs_gt_mae'])
-      assert.ok(solver.includes(p[m].estimate.toFixed(5)),file+' integration mismatch');
+  // The public control chapter covers execution and denoising, without solver or cache checks.
+  assert.doesNotMatch(doc,/solver-check|rollout-study|mechanism-evidence|data-step12000-systems|\bZ[34]\b|Z1–Z4/);
+  assert.match(fragment('denoising-curve','sampling'),/03\.2/);
+  const execution=fragment('execution-progress','command-protocol');
+  assert.ok(execution.includes(String(data.model.flow_steps)) && execution.includes(String(data.model.chunk)));
   const corrections=fragment('grasp-phases','scale');
   for (const key of ['before_close','carry_transition','original']) {
     const {mae_12000:a,mae_12200:b}=data.realRobot.correctionProbe[key];
@@ -166,7 +167,7 @@ for (const language of ['','zh/']) {
   assert.match(model,/id="dual-path"/);
   assert.match(fragment('architecture','initialization'),/id="architecture-svg"/);
   assert.match(fragment('initialization','architecture-math'),/class="r-lineage"/);
-  assert.match(fragment('time-lab','rollout-study'),/id="control-cycle"/);
+  assert.match(fragment('time-lab','command-protocol'),/id="control-cycle"/);
   assert.match(fragment('results','comparison'),/id="task-mix"/);
   const robot=fragment('comparison','forecast-study');
   const tilt=fragment('bowl-completion','robot-logs');
