@@ -22,7 +22,8 @@
   const play = $('#query-auto');
   const modes = [...panel.querySelectorAll('[data-attn-head]')];
   const slots = $('#attention-slots');
-  const colors = ['#5ef2c8','#d8ff70','#bca5ff'];
+  const theme = getComputedStyle(panel);
+  const colors = ['near','mid','far'].map(h=>theme.getPropertyValue('--horizon-'+h).trim());
   const columns = [];
   const cards = [];
   const lines = [];

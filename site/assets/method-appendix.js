@@ -47,7 +47,7 @@
       t('在 12k 配方中，预测损失穿过冻结的解码器训练 Bridge。可以在固定解码映射下研究不同时间条件。动作损失同样在预测特征处截断。','In our 12k recipe, forecast gradients flow through a frozen decoder to train the Bridge. This keeps the decoder mapping fixed across horizons. The forecast also stops action gradients.')]]
   ];
   const diagram=(i,k)=>{
-    const stroke=i?'#d8ff70':'#bbcad8';
+    const stroke=i?'#88b7ff':'#bbcad8';
     const path=(d,dash='')=>`<path d="${d}" stroke="${stroke}" stroke-opacity=".62" stroke-dasharray="${dash}" fill="none"/>`;
     const txt=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${stroke}">${s}</text>`;
     const node=(x,y,s,size=50)=>`<rect x="${x-size/2}" y="${y-17}" width="${size}" height="34" fill="${stroke}" fill-opacity=".085" stroke="${stroke}" rx="3"/>${txt(x,y+4,s)}`;
