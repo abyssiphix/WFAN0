@@ -12,9 +12,7 @@
   const W = data.mean;
   const U = W.length, L = W[0].length, N = W[0][0].length;
   const labels = pool.horizons.map(h => '+'+h.toFixed(1)+' s');
-  const theme = getComputedStyle(root);
-  const colors = ['--stream-d','--horizon-near','--horizon-mid','--horizon-far']
-    .map(name=>theme.getPropertyValue(name).trim());
+  const colors = ['#82d3ff','#5ef2c8','#d8ff70','#bca5ff'];
   const streams = [t('语义','Semantics'),t('动态','Dynamics'),t('历史','History'),t('动作','Actions')];
   const range = n => Array.from({length:n},(_,i)=>i);
   const mean = v => v[0].map((_,j)=>v.reduce((sum,row)=>sum+row[j],0)/v.length);
@@ -72,7 +70,7 @@
   $('.ja-map-key').after(mobile);
   const localValues = [...mobile.querySelectorAll('b')];
   const ramp = (v,k) => {
-    const lo = [11,33,70], end = colors[k].slice(1).match(/../g).map(s=>parseInt(s,16));
+    const lo = [17,28,25], end = colors[k].slice(1).match(/../g).map(s=>parseInt(s,16));
     const f = Math.max(0,Math.min(1,v/ceilings[k]));
     return 'rgb('+lo.map((x,i)=>Math.round(x+(end[i]-x)*f)).join(',')+')';
   };
@@ -181,7 +179,7 @@
       '<path d="M4 42 H126 M4 23 H126 M4 4 H126" fill="none" stroke="currentColor" stroke-width="0.6" stroke-opacity=".22"/>'+
       '<path d="'+curve+' L126,42 L4,42 Z" fill="currentColor" opacity=".15"/>'+
       '<path d="'+curve+'" fill="none" vector-effect="non-scaling-stroke" stroke-width="1.7" stroke="currentColor" stroke-linejoin="round"/>'+
-      '<circle r="3.6" fill="currentColor" stroke="#0a2046" stroke-width="1.1" /></svg>');
+      '<circle r="3.6" fill="currentColor" stroke="#0b1714" stroke-width="1.1" /></svg>');
     spec.dot=btn.querySelector('circle');
     spec.points=points;
     btn.setAttribute('aria-controls','ja-action ja-map');

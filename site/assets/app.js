@@ -317,14 +317,7 @@
       note:say('预测进入共享记忆 D 之后，未来目标池和联合注意力分别读取这份记忆。','The forecasts feed memory D. Both the goal pool and joint attention read from this memory.'),
       link:'#allocation',label:say('查看三个时距的网格','Explore the three grids')
     },
-    act:{
-      shape:'18 blocks · width 1024 · 8 heads · FFN 4096',
-      title:say('以视觉预测为条件生成动作','Generating actions from visual forecasts'),
-      copy:say('动作专家从高斯噪声出发，根据语义 S、动态记忆 D、历史 H 和每步的目标向量估计速度场。每次积分同时更新 32 个动作位置。经过 10 次 Euler 积分，模型得到完整动作块。','Starting from Gaussian noise, the expert estimates a velocity field conditioned on semantics S, dynamics D, history H and the goal vector for each command. Each update refines all 32 positions. Ten Euler steps produce the complete action chunk.'),
-      formula:'vθ(Aᵤ, u | S, D, H, g₁:₃₂)   →   A₁:₃₂',
-      note:say('动作时刻 tᵢ 决定目标查询中的时间编码。去噪进度 u 随积分更新，同一轮规划中的目标向量保持不变。','Command time tᵢ sets the time encoding in each goal query. Flow time u changes with integration while the goals stay fixed within the plan.'),
-      link:'#time-queries',label:say('查看两种时间变量','How the two time variables work')
-    }
+    act:{shape:'18 blocks · width 1024 · 8 heads · FFN 4096',title:say('结构化条件，流匹配动作。','Structured conditions, flow-matched actions.'),copy:say('S/D/H 可以互读，且不读取含噪动作 A。动作分支读取全部流，复用条件 KV 与时间目标，经过 10 次 Euler 积分生成 32 步动作。SO-101 真机每 16 个控制周期重新观测，推进的目标数随动作幅度变化。','S/D/H read each other and exclude noisy actions A. Actions read all streams. Ten Euler updates reuse cached conditions and time goals to generate 32 waypoints. The SO-101 replans after 16 control ticks. The number of waypoints reached varies with the motion.'),formula:'vθ(Aᵤ, u | S, D, H, g₁:₃₂)   →   A₁:₃₂',note:say('新的观测到来后，模型重新生成未来预测、目标向量和各层条件缓存。','Each new observation starts a fresh set of forecasts, goals and per-layer caches.'),link:'#control-cycle',label:say('查看执行循环','See the execution cycle')}
   };
 
   const architecture=$('.architecture-stage');
@@ -371,8 +364,7 @@
     inspectNode('dual');
   }
 
-  const theme = getComputedStyle(document.documentElement);
-  const colors = ['near','mid','far'].map(h=>theme.getPropertyValue('--horizon-'+h).trim());
+  const colors=['#5ef2c8','#d8ff70','#b3a0ed'];
 
   // One recorded command sequence. Flow updates refine the whole chunk before commands start.
   let stopCycle = ()=>{};

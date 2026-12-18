@@ -137,8 +137,8 @@
       t('只留终点时，专家仍能看到远端目标。把 D 置零还会一起移除当前画面和显式差分，因而两种干预测量的范围不同。',
         'The endpoint test retains the distant goal. Setting D to zero also removes the current features and their explicit differences, making it a broader intervention.')],
     language:[['full','no_semantic_language','no_bridge_language','no_language'],
-      t('单独屏蔽动作专家的直接语言输入，比只屏蔽时间桥中的语言输入带来更大的误差增量。同时屏蔽两条路径时误差最高。若要检验策略对指令语义的依赖，还需控制场景布局，改变指令并记录目标选择。',
-        'Masking direct language input to the action expert increases error more than masking language in the temporal bridge alone. Masking both yields the highest error. A test of instruction following would hold scene layout fixed, vary the instruction and record target selection.')],
+      t('单独关闭进入专家的语言条件，比只关闭时间桥中的语言条件影响更大。两者都关闭时误差最高。要检验物体选择是否随指令改变，可以固定布局后对调蓝色和橙色的目标侧。',
+        'Masking the direct language path has a larger effect than masking language in the bridge alone. Removing both gives the highest error in this group. Swapping the color rule in a fixed scene would directly test target selection.')],
     readout:[['full','no_goal_pool','endpoint'],
       t('关闭逐动作读取后，专家仍能通过联合注意力访问三个预测。它的误差略低于完整输入。仅保留终点则同时改变可见时刻和 token 数量。',
         'Without the timed lookup, joint attention still sees all three forecasts. Error is slightly lower than with the full model. Keeping just the endpoint changes both the visible horizons and the token count.')]
@@ -371,9 +371,9 @@
       $('#scene-replay').href='#five-bowls';
       put('#frame-time',`${t('播放','Edit')} ${time.toFixed(1)} s · ${t('原片','Source')} ${source_time.toFixed(1)} → ${(source_time+horizons[delay]).toFixed(1)} s`);
       put('#frame-copy',[
-        t('比较运动区域和静态背景的特征变化幅度。实测变化较弱的区域有助于识别预测中的多余响应。','Compare the magnitude of feature changes in moving regions and the static background. Patches with little measured change help identify excess forecast response.'),
-        t('拖动分界线，对照预测与实测高响应区的中心位置、边界和覆盖范围。','Drag the divider to compare the centers, boundaries and extent of high-response regions in the forecast and the measurement.'),
-        t('遮挡关系发生变化时，运动主体与新显露的背景都可能引起特征变化。读图时应分开检查这两类区域。','Changes in occlusion can produce feature changes on both moving objects and newly visible background. Inspect the two regions separately.')
+        t('左臂靠近第一只碗。比较左腕附近的亮区与右侧静止的碗。','The left arm approaches the first bowl. Compare the wrist region with the stationary bowls on the right.'),
+        t('第一只碗移向盘子。拖动分界线，比较两侧亮区在左臂和盘沿附近的范围。','The first bowl moves over the plate. Drag the divider to compare the bright areas near the left arm and the rim of the plate.'),
+        t('右臂从下方提起第三只碗。注意夹爪后面露出的桌面，以及碗与中央堆叠区域之间的变化。','The right arm lifts the third bowl. Look at the newly exposed table and the space between the bowl and the stack.')
       ][scene]);
     };
     group('scene',scene,v=>{scene=+v;drawReview();});
@@ -444,9 +444,9 @@
       const ticks=width<390?[.0001,.001,.01]:[.0001,.0003,.001,.003,.01];
       let items=[0,.1,.2,.3].map(m=>grid(py(m),fmt(m,1))).join('')+tick(6,top,'MAE','start');
       items+=ticks.map(d=>tick(px(d),bottom+23,d)).join('');
-      items+=`<rect fill="#d4e6ff" opacity=".6" x="${px(cutoff)}" y="${top}" height="${bottom-top}" width="${x(1)-px(cutoff)}"/><path d="M${px(cutoff)} ${top}V${bottom}" stroke="#1f5bad" stroke-dasharray="3 4"/>`;
+      items+=`<rect fill="#dbe8b8" opacity=".6" x="${px(cutoff)}" y="${top}" height="${bottom-top}" width="${x(1)-px(cutoff)}"/><path d="M${px(cutoff)} ${top}V${bottom}" stroke="#4b6527" stroke-dasharray="3 4"/>`;
       items+=tick(px(cutoff)-5,top+11,cutoffId.toUpperCase(),'end');
-      items+=bend.points.map(([d,m])=>`<circle cx="${px(d)}" cy="${py(m)}" r="${d>=cutoff?4.7:3.3}" fill="${d>=cutoff?'#174996':'#5a739c'}" fill-opacity="${d>=cutoff?1:.63}" stroke="#fff" stroke-width=".6"><title>${t('曲折度','Bend')} ${fmt(d,7)} · MAE ${fmt(m)}</title></circle>`).join('');
+      items+=bend.points.map(([d,m])=>`<circle cx="${px(d)}" cy="${py(m)}" r="${d>=cutoff?4.7:3.3}" fill="${d>=cutoff?'#225324':'#46677c'}" fill-opacity="${d>=cutoff?1:.63}" stroke="#fff" stroke-width=".6"><title>${t('曲折度','Bend')} ${fmt(d,7)} · MAE ${fmt(m)}</title></circle>`).join('');
       return items;
     });
   }
