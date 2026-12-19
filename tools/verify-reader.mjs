@@ -112,6 +112,7 @@ for (const [i,horizon] of horizons.entries()) {
 }
 assert.doesNotMatch(load('assets/field-report.js'),/row\.adaptation|12,[02]00/);
 assert.doesNotMatch(load('assets/app.js'),/STEP 12000|· step12000 ·/);
+assert.doesNotMatch(load('assets/app.js'),/RoboSPA 此接口读取驱动目标|verified physical qpos/);
 const byFile=new Map();
 for (const language of ['','zh/']) {
   const file=language+'index.html', doc=load(file);
