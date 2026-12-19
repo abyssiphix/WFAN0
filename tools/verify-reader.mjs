@@ -62,7 +62,15 @@ assert.equal(training.trainable+training.frozenLAM, training.countedOnce);
 assert.deepEqual(data.model.horizons.map(n=>n*1000-data.report_study.so101_pilot.wfan.frame_age_ms),[-245,155,955]);
 const families=data.report_study.robospa.rows;
 assert.equal(families.length,14);
+assert.equal(families[0].task.zh,'五碗摆放');
 assert.equal(families[6].task.zh,'重复双臂抬锅');
+const bowls=data.videos.find(clip=>clip.id==='latent_five_bowls');
+assert.equal(bowls.src,data.video.file);
+assert.equal(bowls.fps,data.video.fps);
+assert.ok(bowls.chapters.every(c=>c.time>=0 && c.time<data.video.duration_seconds));
+const clips=[data.pot_replay.horizons.src,data.pot_replay.arms.src,bowls.src];
+assert.equal(new Set(clips).size,3);
+for(const file of clips) assert.ok(fs.statSync(path.join(root,file)).size>0);
 assert.equal(families[12].task.zh,'薯条面包分区');
 for (const [k,...expected] of [[-1,9.71,2.21],[6,8.15,-.23],[12,12.38,4.46]]) {
   const kept=families.filter((_,i)=>i!==k);
@@ -117,7 +125,7 @@ for (const language of ['','zh/']) {
   // The research narrative must remain accessible when every disclosure is closed.
   const inlineStudies=['inputs','time-bridge','expert-training','adaptation','training','gradient-routes',
     'heatmap-reading','patch-budget','visual-evaluation','patch-errors','execution-progress',
-    'visible-progress','robospa-table','task-scope','libero-analysis','placement',
+    'pot-replay','visible-progress','robospa-table','task-scope','libero-analysis','placement',
     'so101-versions','pilot','vision-controls','influence-paths',
     'goal-intervention','shared-goal','gate-study','velocity-comparison','discussion'];
   let depth=0, bodyIds=[];
@@ -140,13 +148,17 @@ for (const language of ['','zh/']) {
     data.model.horizons.map((seconds,i)=>[String(Math.round(seconds*10)).padStart(2,'0'),'var(--horizon-'+horizons[i]+')']));
   // Keep supporting evidence while excluding generic examples and unfinished protocols.
   assert.match(resources,/data-step12000-summary/);
+  assert.doesNotMatch(resources,/两套完整策略|two full policies|Comparing the full policies/);
+  assert.deepEqual([...resources.matchAll(/<h3>([AB]\.\d)/g)].map(m=>m[1]),['B.1','B.2','B.3']);
+  assert.doesNotMatch(doc,/href="[^"]*results\.json"|data-export|download-zone|WFAN0-results\.json/);
+  assert.match(resources,/class="home-jump" href="#approach"/);
   assert.doesNotMatch(doc,/id="(?:patch-index|bend-note|difficulty|denoising-curve|sampling|tail-plot|task-failures|failure-stages|stage-funnel|return-error|generalization-plan|causal-study|robot-ablation|ablation-matrix|experiment-matrix|study-protocol|evidence)"/);
   assert.doesNotMatch(doc,/去噪曲折度|轨迹直度|高曲折度|各阶段的累积损失|终局判定的几何约束|证据来源与待核对项|E0–E6|ORDERED CLICK \/ L5|RETURN-TO-ORIGIN \/ PHYSICAL CRITERIA/i);
   assert.deepEqual([...doc.matchAll(/FIG\. (\d\d)\b/g)].map(m=>m[1]), ['01','02']);
   const sheets=[...doc.matchAll(/href="[^"]*assets\/([\w-]+\.css)([^"]*)"/g)];
   assert.equal(sheets.length,11,file+' missing style sheet');
   assert.ok(sheets.some(([,name])=>name==='single-report.css'));
-  assert.ok(sheets.every(([,name,version])=>version==='?v=readout-1218'),file+' has mixed stylesheet versions');
+  assert.ok(sheets.every(([,name,version])=>version==='?v=replay-1219'),file+' has mixed stylesheet versions');
 
   for (const key of ['expand-report','five-bowls','bowl-completion','generalization','scale','handover-observation','robot-logs','goal-profile',
     'architecture-svg','heatmap-replay','goal-intervention','gate-bars','gate-detail','attention','joint-attention','stream-attention',
@@ -208,6 +220,17 @@ for (const language of ['','zh/']) {
   assert.match(fragment('time-lab','command-protocol'),/id="control-cycle"/);
   const simulation=fragment('results','comparison');
   assert.match(simulation,/id="task-mix"/);
+  assert.equal((simulation.match(/<video\b/g)||[]).length,1,file+' expected one simulation player');
+  assert.doesNotMatch(doc,/id="(?:replay-notes|robospa-study|video-stage|demonstration)"/);
+  const replay=fragment('pot-replay','visible-progress');
+  assert.deepEqual([...replay.matchAll(/data-pot="([^"]+)"/g)].map(m=>m[1]),['horizons','arms','bowls']);
+  assert.ok(replay.includes(data.pot_replay.horizons.src));
+  for (const model of ['wfan','pi05'])
+    assert.ok(replay.includes('id="pot-'+model+'">'+families[6][model][1]+'%'));
+  assert.doesNotMatch(doc,/budget-plan|已检查中期训练配置|LIBERO 配置与结果的绑定|近期或中期优先只展示|config-to-result binding|inspected mid-training config|proposed 384-token layouts/);
+  assert.deepEqual([...doc.matchAll(/data-budget="([^"]+)"/g)].map(m=>m[1]),['mixed','near','middle','full']);
+  const estimator=doc.match(/<details class="boundary"><summary>(?:可选终点估计器|Optional endpoint estimator)[\s\S]*?<\/details>/)?.[0];
+  assert.match(estimator,/RoboSPA.*λ<sub>F<\/sub>.*0\.01.*λ<sub>align<\/sub>.*LIBERO.*λ<sub>align<\/sub>.*0\.05/);
   for (const id of ['robospa-table','task-scope','libero-analysis','libero-board','placement'])
     assert.ok(simulation.includes('id="'+id+'"'),file+' missing simulation comparison '+id);
   assert.ok(simulation.includes(data.libero.success_percent.toFixed(2)+'%'));
@@ -232,6 +255,9 @@ for (const language of ['','zh/']) {
   assert.ok(robot.includes(handoverDrop) && robot.includes(delayCost+(language?' 毫秒':' ms')));
   assert.match(fragment('generalization','forecast-study'),/class="tilt-illustration"/);
   assert.match(fragment('goal-profile','velocity-test'),/id="goal-intervention"[\s\S]*id="shared-goal"[\s\S]*id="gate-study"/);
+  const pairing=fragment('shared-goal','gate-study');
+  assert.match(pairing,/116[\s\S]*928[\s\S]*0\.02089/);
+  assert.doesNotMatch(pairing,/8⁸|区间按示范分组|Avoid comparing MAE|results\.json/);
   assert.doesNotMatch(doc,/tabletop\/|(?:evidence|mechanism|experiments|technical-notes|denoising)\.html/);
   const header=doc.match(/<header class="site-header">([\s\S]+?)<\/header>/)[1];
   assert.match(header,/<a class="site-brand" href="#approach" aria-label="OmniDimension 维泛智能/);

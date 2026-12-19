@@ -3,26 +3,26 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081121">
 <title>WFAN0 技术报告 · 从视觉预测到双臂操作</title>
 <meta name="description" content="WFAN0 如何把三时距视觉预测用于双臂控制？查看交互式模型框架、五碗实拍、滚动控制过程、RoboSPA 长程任务与消融分析。">
-<link rel="icon" href="../assets/favicon.svg?v=readout-1218" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=readout-1218"><link rel="stylesheet" href="../assets/technical.css?v=readout-1218">
-<script src="../assets/report-data.js?v=framework-1217" defer></script><script src="../assets/app.js?v=readout-1218" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=readout-1218">
-<link rel="stylesheet" href="../assets/field-report.css?v=readout-1218">
-<script src="../assets/field-report.js?v=readout-1218" defer></script>
-<link rel="stylesheet" href="../assets/attention.css?v=readout-1218">
+<link rel="icon" href="../assets/favicon.svg?v=replay-1219" type="image/svg+xml"><link rel="stylesheet" href="../assets/styles.css?v=replay-1219"><link rel="stylesheet" href="../assets/technical.css?v=replay-1219">
+<script src="../assets/report-data.js?v=framework-1217" defer></script><script src="../assets/app.js?v=replay-1219" defer></script><link rel="stylesheet" href="../assets/step12000.css?v=replay-1219">
+<link rel="stylesheet" href="../assets/field-report.css?v=replay-1219">
+<script src="../assets/field-report.js?v=replay-1219" defer></script>
+<link rel="stylesheet" href="../assets/attention.css?v=replay-1219">
 <script defer src="../assets/attention-12k.js?v=attention-1215"></script>
-<script defer src="../assets/attention.js?v=readout-1218"></script>
-<link rel="stylesheet" href="../assets/joint-attention.css?v=readout-1218">
+<script defer src="../assets/attention.js?v=replay-1219"></script>
+<link rel="stylesheet" href="../assets/joint-attention.css?v=replay-1219">
 <script defer src="../assets/joint-attention-12k.js?v=joint-1215"></script>
-<script defer src="../assets/joint-attention.js?v=readout-1218"></script>
-<link rel="stylesheet" href="../assets/dual-path.css?v=readout-1218">
-<link rel="stylesheet" href="../assets/stream-attention.css?v=readout-1218">
+<script defer src="../assets/joint-attention.js?v=replay-1219"></script>
+<link rel="stylesheet" href="../assets/dual-path.css?v=replay-1219">
+<link rel="stylesheet" href="../assets/stream-attention.css?v=replay-1219">
 <script defer src="../assets/streams-12200.js?v=sdh-1217"></script>
 <script defer src="../assets/stream-attention.js?v=sdh-1217"></script>
-<link rel="stylesheet" href="../assets/method-appendix.css?v=readout-1218">
-<script src="../assets/method-appendix.js?v=readout-1218" defer></script>
-<link rel="stylesheet" href="../assets/reader.css?v=readout-1218">
-<script defer src="../assets/reader.js?v=readout-1218"></script>
-<link rel="stylesheet" href="../assets/single-report.css?v=readout-1218">
-<script defer src="../assets/single-report.js?v=readout-1218"></script>
+<link rel="stylesheet" href="../assets/method-appendix.css?v=replay-1219">
+<script src="../assets/method-appendix.js?v=replay-1219" defer></script>
+<link rel="stylesheet" href="../assets/reader.css?v=replay-1219">
+<script defer src="../assets/reader.js?v=replay-1219"></script>
+<link rel="stylesheet" href="../assets/single-report.css?v=replay-1219">
+<script defer src="../assets/single-report.js?v=replay-1219"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header"><div class="header-inner">
@@ -363,8 +363,8 @@
 <details class="boundary"><summary>四条梯度路径与监督目标</summary>
 <div class="technical-table-wrap"><table><thead><tr><th scope="col">路径</th><th scope="col">梯度行为</th></tr></thead><tbody><tr><th scope="row">世界预测监督 → 桥接器</th><td>解码器权重冻结，但梯度可穿过解码器训练潜变量桥接器。配方允许时，世界预测损失也会训练共享语义部分。</td></tr><tr><th scope="row">动作损失 → D 读取器</th><td>P 在进入动态读取器前 detach。动作损失训练读取器与动作专家，但不经这条预测特征路径回传到桥接器。</td></tr><tr><th scope="row">动作损失 → S / VLM</th><td>该训练阶段解冻 VLM 时，语义路径仍可训练。P 的 detach 并不冻结全部共享语义学习。</td></tr><tr><th scope="row">监督目标构建</th><td>DINO 特征和后验潜变量目标在无梯度状态下计算。未来观测和完整示范动作块仅用于训练监督。</td></tr></tbody></table></div>
 </details>
-<details class="boundary"><summary>可选终点估计器与中训练配方</summary>
-<p>可选终点估计器 F 将当前视觉特征、因果历史与完整动作块映射为潜变量，它属于训练组件。其监督与动作对齐损失随配方变化：RoboSPA 使用 λ<sub>F</sub> = 0.01、λ<sub>align</sub> = 0；随附 LIBERO 配置使用冻结的外部 F 与 λ<sub>align</sub> = 0.05；已检查中期训练配置不启用这两项。LIBERO 配置与结果的绑定仍未补齐。</p>
+<details class="boundary"><summary>可选终点估计器与损失权重</summary>
+<p>训练时，可选终点估计器 F 将当前视觉特征、因果历史与完整动作块映射为潜变量。RoboSPA 配置将估计器的监督损失权重 λ<sub>F</sub> 设为 0.01，动作对齐损失权重 λ<sub>align</sub> 设为 0。随附的 LIBERO 配置冻结外部估计器 F，并将 λ<sub>align</sub> 设为 0.05。</p>
 </details>
 </article>
 </div>
@@ -447,7 +447,7 @@
 <div class="shell-stage allocation dark reveal" id="allocation">
    <div class="budget-copy"><span class="issue">SPATIAL BUDGET</span>
      <h3>一半的动态 token，<br>保留终点的完整网格</h3>
-     <p>每个时距保留 16×16 个位置，共需 768 个 token。WFAN0 对前两个时距的当前与预测特征做空间池化，远端仍使用 16×16。这样可以用 384 个 token 表达三段变化，代价是近端网格更粗。</p><p class="budget-plan">近期或中期优先只展示两种待测方案，均保持 384 个位置。训练时仅采用远端保留完整网格的布局。</p>
+     <p>每个时距保留 16×16 个位置，共需 768 个 token。WFAN0 对前两个时距的当前与预测特征做空间池化，远端仍使用 16×16。这样可以用 384 个 token 表达三段变化，代价是近端网格更粗。</p>
      <div class="switches" role="group" aria-label="空间分配方案"><button type="button" data-budget="mixed" aria-pressed="true">WFAN0</button><button type="button" data-budget="near" aria-pressed="false">近期优先</button><button type="button" data-budget="middle" aria-pressed="false">中期优先</button><button type="button" data-budget="full" aria-pressed="false">全分辨率参照</button></div>
    </div>
    <div><div class="budget-grids" id="budget-grids" aria-hidden="true"></div><output id="budget-result" aria-live="polite"></output><small>与三个完整的 16&nbsp;×&nbsp;16 网格相比，WFAN0 的动态 token 数减少了 50%。</small></div>
@@ -662,7 +662,7 @@
 <div class="shell-stage r-section">
 <header class="r-head"><div class="issue">04 &nbsp; / &nbsp; 长程仿真 · RoboSPA</div><h2>在 14 个任务族中，10 项 L3 成绩领先</h2><p>RoboSPA 按整局完成情况计分，每个任务族在 L3 和更长的 L5 各测试 100 局。在 L3 超过公开 π₀.₅ 成绩的 10 个任务族里，WFAN0 有 8 项在 L5 仍然领先。按全部 14 项等权平均，优势从 9.71 个百分点收窄到 2.21 个百分点。</p></header>
 <div class="chapter-topics" role="navigation" aria-label="仿真评测导读">
-  <a href="#pot-replay">抬锅回放</a>
+  <a href="#pot-replay">抬锅与叠碗</a>
   <a href="#robospa-table">14 项成绩</a>
   <a href="#libero-analysis">LIBERO</a>
   <a href="#placement">双摩卡壶</a>
@@ -678,23 +678,26 @@
 <figure class="shell-stage pot-replay dark reveal" id="pot-replay" aria-labelledby="pot-title">
   <div class="pot-content">
     <span class="issue">ROBOSPA L5 &nbsp; / &nbsp; 仿真回放</span>
-    <h3 id="pot-title">双臂协同任务的多时距预测</h3>
-    <div class="switches" role="group" aria-label="选择抬锅回放视图">
-      <button type="button" data-pot="horizons" aria-pressed="true" aria-controls="pot-video">三个预测时刻</button>
-      <button type="button" data-pot="arms" aria-pressed="false" aria-controls="pot-video">锅与双臂</button>
+    <h3 id="pot-title">双臂抬锅的三时距预测</h3>
+    <div class="switches" role="group" aria-label="仿真任务与预测视图">
+      <button type="button" data-pot="horizons" aria-pressed="true" aria-controls="pot-video">抬锅 <span>三时距</span></button>
+      <button type="button" data-pot="arms" aria-pressed="false" aria-controls="pot-video">抬锅 <span>区域</span></button>
+      <button type="button" data-pot="bowls" aria-pressed="false" aria-controls="pot-video">叠碗 <span>区域</span></button>
     </div>
-    <p id="pot-reading" aria-live="polite">左上是实际执行的仿真画面。右上、左下和右下分别展示 0.4、0.8 和 1.6 秒后的预测变化。注意夹爪接近两侧把手时，亮区如何从机械臂延伸到锅身。</p>
-    <div class="pot-score"><span><small>WFAN0 · L5</small>97%</span><span><small>π₀.₅ · L5</small>63%</span></div>
-    <p class="pot-note">每档 100 局 · π₀.₅ 取自 RoboSPA 论文表 15。热图表示预测特征变化幅度。</p>
+    <p id="pot-reading" aria-live="polite">左上是双臂抬锅的仿真回放。右上、左下和右下分别显示模型预测的 0.4、0.8 和 1.6 秒后的特征变化。切换到抬锅区域视图，可以在同一时刻分别查看锅和双臂。</p>
+    <div class="pot-score"><span><small>WFAN0 · L5</small><strong id="pot-wfan">97%</strong></span><span><small>π₀.₅ · L5</small><strong id="pot-pi05">63%</strong></span></div>
+    <p class="pot-note">视频展示一个回合。WFAN0 的成功率按该任务 100 局统计，π₀.₅ 的成绩取自 RoboSPA 论文表 15。</p>
   </div>
   <div class="pot-media">
-    <video id="pot-video" width="1440" height="1192" src="../assets/media/pot-horizons.mp4" poster="../assets/media/pot-horizons.jpg" controls playsinline muted preload="none" aria-label="RoboSPA 双臂抬锅仿真回放" aria-describedby="pot-reading"></video>
+    <video id="pot-video" width="1440" height="1192" src="../assets/media/pot-horizons.mp4" poster="../assets/media/pot-horizons.jpg" controls playsinline muted preload="none" aria-labelledby="pot-title" aria-describedby="pot-reading"></video>
     <div class="take-controls" hidden>
       <button type="button" id="pot-play" aria-controls="pot-video">播放</button>
-      <input type="range" id="pot-progress" min="0" max="21.466666666666665" step="0.06666666666666667" value="0" aria-label="双臂抬锅回放进度">
+      <input type="range" id="pot-progress" min="0" max="21.466666666666665" step="0.06666666666666667" value="0" aria-label="仿真回放进度">
       <span id="pot-time">0:00 / 0:22</span>
+      <select id="pot-speed" aria-controls="pot-video" aria-label="回放倍速"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
       <button type="button" id="pot-expand" aria-controls="pot-video">全屏</button>
     </div>
+    <div id="pot-chapters" role="group" aria-label="跳转到五碗叠放的复查时刻" hidden></div>
   </div>
 </figure>
 <article class="shell-prose narrative" id="visible-progress">
@@ -703,25 +706,6 @@
   <p>WFAN0 的预测窗口覆盖 1.6 秒，状态历史覆盖约 0.7 秒。更长的任务依赖反复观测与重规划。只要当前场景保留了足够的任务进度，策略就能从最新的空间关系和近期状态推断下一阶段需要的动作。不同任务对这类信息的依赖程度，会影响我们如何解读长程评测。</p>
   <p><strong>相同的阶段数可以对应不同的记忆需求。</strong>如果多段操作历史产生了相同的当前观测与近期状态，却要求不同的后续动作，有限窗口内的信息就存在歧义。增加预测时距可以扩大模型描述未来的范围，却无法补回输入中已经缺失的历史信息。</p>
 </article>
-<details class="inplace" id="replay-notes">
-  <summary class="shell-stage"><span class="fold-code">L5</span><span class="fold-title">仿真回放与区域预测对照</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body">
-<article class="shell-prose essay reveal" id="robospa-study">
-  <span class="issue study-tag">ROBOSPA / 14 TASK FAMILIES</span>
-  <h3>双臂协同任务的区域分解</h3>
-  <p>上方回放提供同一回合的两种观测方式。多时距视图比较各时间尺度的特征变化，区域视图利用仿真器的分区分别展示机器人本体和操作对象上的变化。区域标签只用于可视化，模型推理时不接收这些标签。</p>
-  <p>重复双臂抬锅任务在 L3 和 L5 上分别完成 93/100 和 97/100 局，公开 π₀.₅ 两档均为 63%。L5 的差值为 34 个百分点，在 14 项中最大。选取该回合用于展示预测过程，所有成功率均按完整评测集计算。</p>
-</article><div class="playback dark"><div class="shell-stage showcase reveal" id="demonstration">
-<div class="showcase-tabs" id="video-tabs" role="tablist" aria-label="RoboSPA 仿真回放"></div>
-<div class="showcase-hud"><div id="video-hud"></div><div id="video-view" hidden class="segmented" role="group" aria-label="模型视图"><button type="button" data-view="compare" aria-pressed="true">同屏对比 · WFAN0 vs π₀.₅</button><button type="button" data-view="wfan" aria-pressed="false">仅看 WFAN0</button><button type="button" data-view="pi05" aria-pressed="false">仅看 π₀.₅</button></div></div>
-<div id="video-stage" class="video-stage" role="tabpanel" tabindex="0"></div>
-<div class="video-caption"><strong id="video-caption-title"></strong><p id="video-caption"></p></div>
-<div class="video-controls" id="video-controls"><div class="transport"><button type="button" id="video-play">播放</button><button type="button" id="video-replay">重播</button><button type="button" id="video-mute">开启声音</button><button type="button" id="video-prev-frame" aria-label="上一帧">−1 帧</button><button type="button" id="video-next-frame" aria-label="下一帧">+1 帧</button><div id="video-speed" class="segmented" role="group" aria-label="播放倍速"><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button><button type="button" data-speed="4" aria-pressed="false">4×</button></div><span id="video-clock" class="mono" aria-live="off">00:00 / 00:00</span></div><label class="sr-only" for="video-seek">同步播放进度</label><input type="range" id="video-seek" min="0" max="1000" step="1" value="0"><div id="video-chapters" class="video-chapters" role="group" aria-label="任务子阶段与复查点"></div></div>
-<div class="showcase-note"><span id="video-chapter-note"></span><details><summary>评测与视频协议</summary><p id="video-protocol"></p></details></div></div>
-</div>
-  </div>
-</details>
-
 <div class="open-study paper-inset" id="per-family">
   <div class="fold-body paper">
 <article class="shell-prose essay reveal">
@@ -1231,8 +1215,7 @@
     <p>即使各步共享目标，动作序列仍保留位置编码。去噪过程中，联合注意力也会根据每一步的动作特征更新读取结果。因此，多个位置可以使用相同的视觉条件，生成各自不同的控制目标。</p>
     <details class="r-details"><summary>配对与统计方法</summary><div><p>评测取自 8 条原任务留出示范，共 116 个完整窗口。每个窗口使用 8 份固定初始噪声，每组与原始策略配对 928 次。每次生成 32 步动作，保留 12 个有效维度，进行 10 次 Euler 更新。动作改变量比较生成结果与原策略输出，MAE 则比较生成结果与示范。</p>
       <p>作为参照，只更换初始噪声时，原策略的平均动作差为 0.02089。该值按每个窗口内 8 份原始输出的 28 个配对计算。</p>
- <p>区间按示范分组有放回重采样，枚举 8⁸ 种抽法，未校正多重比较。不同版本与不同窗口集的 MAE 不宜直接相减。</p>
- <a class="r-link" href="../results.json">下载门控与干预统计数据 <span aria-hidden="true">↓</span></a></div></details>
+    </div></details>
   </div>
    <figure class="gate-panel" id="gate-study"><figcaption><h4>目标向量进入每层时，有多强？</h4>
    <p>每层给条件向量加上 tanh(γ<sub>ℓ</sub>) × g<sub>i</sub>。条形长度表示加入项的平均 L2 范数。选择一层，比较它加入了多少信号，以及首末目标让这项信号改变了多少。</p></figcaption>
@@ -1337,7 +1320,7 @@
   <div class="shell-prose notes-article">
     <div class="eyebrow">附录 B / 方法与来源</div>
     <h2 id="appendix-title">WFAN0 与 LaWAM 的设计对照</h2>
-    <p>WFAN0 是本项目名称，技术文档中的策略实现为 WFANVLA。WFAN0 和 LaWAM 都用潜动作描述视觉变化。这里比较的是预测目标、动作专家读取信息的方式和训练时的梯度路径。我们尚未在相同数据、硬件和训练预算下复现两套完整策略，因此本节只比较设计。</p>
+    <p>WFAN0 和 LaWAM 都用潜动作描述视觉变化。本节从预测目标、动作专家读取信息的方式和训练时的梯度路径三个方面比较两者的设计。</p>
   </div>
 <figure class="lineage shell-stage" aria-labelledby="lens-title">
   <figcaption><div><span class="issue">FIG. B1 &nbsp; / &nbsp; POLICY DESIGN</span>
@@ -1356,22 +1339,21 @@
   <div class="figure-note">机制示意。图中 T 表示各自动作块的终点，图示不假定两者时长或控制频率相同。 <a href="https://arxiv.org/html/2606.15768v2" target="_blank" rel="noopener">LaWAM v2 · Sec. 3 &amp; App. E ↗</a></div>
 </figure>
   <div class="shell-prose notes-article appendix-body">
-    <h3>A.1　预测目标与物理时间</h3>
+    <h3>B.1　预测目标与物理时间</h3>
     <p>LaWAM 的潜空间世界模型 LaWM 根据当前特征和潜动作预测动作块终点的空间视觉子目标。原工作也在动作查询中使用物理时间编码，用以表达不同采样频率下各动作的执行时刻。</p>
     <p>WFAN0 在预测和读取两个阶段都使用物理时间。共享的时间桥根据 0.4、0.8 和 1.6 秒三个预测时距，从同一当前特征构造三份未来表示。读取时，动作的目标时刻参与构造查询，32 个位置都能访问三个时距的完整记忆，无需在相邻时距间按固定规则插值。</p>
-    <h3>A.2　动作专家读到了什么？</h3>
+    <h3>B.2　动作专家读到了什么？</h3>
     <p>LaWAM 的 Alternate-DiT 在语义上下文与当前和终点特征之间交替读取。WFAN0 增加了带时距标记的多时刻记忆。动作位置以任务语义、因果状态历史和动作结束时刻为条件，通过 FutureGoalPool 从完整记忆读取目标，交给各层门控。动作专家还会在每次去噪时，通过联合注意力再次读取包括动态记忆在内的条件和动作序列。</p>
     <p>两者还存在本体输入与动作表示差异。LaWAM 原文用视觉和语言作输入、采用末端执行器动作标签。本次 WFAN0 真机配置读取机器人状态，输出 SO-101 的双臂绝对关节目标。因此，仅用两篇报告中的数字不能分离时间接口的贡献。</p>
-    <h3>A.3　哪些参数会被训练？</h3>
+    <h3>B.3　哪些参数会被训练？</h3>
     <p>LaWAM 第二阶段允许未来特征损失更新前向解码器。WFAN0 的 SO-101 配方固定解码器参数，同时保留预测损失穿过解码器、回到时间桥的梯度路径。动作损失在预测表示进入动态流之前停止回传。这两处设置分别决定哪些参数会更新，以及一项损失能训练哪些上游模块。</p>
-    <p>正文中的单终点实验共用同一份 WFAN0 权重，只移除两个近期时距的动态输入。这样的干预保留了 WFAN0 的其他结构和训练历史。若要比较两套完整策略，还需统一观测、动作接口、训练预算和闭环评测协议。</p>
+    <p>正文中的单终点实验固定 WFAN0 的权重，保留 1.6 秒的预测，移除 0.4 秒和 0.8 秒的动态输入。其余网络结构和训练历史保持不变。</p>
     <p class="appendix-links"><a href="https://arxiv.org/html/2606.15768v2">Chen et al. · LaWAM v2, Sec. 3, E.3–E.6 ↗</a><a href="#architecture">返回 WFAN0 架构 ↗</a><a href="#forecast-study">查看单终点干预 ↗</a></p>
   </div>
 </section>
   </div>
 </details>
 
-<div class="shell-stage download-zone"><a href="../results.json" download="WFAN0-results.json">下载报告汇总数据 &nbsp; ↓ JSON</a>
- <a class="home-jump" href="#approach">回到开头 ↑</a></div>
+<div class="shell-stage report-end"><a class="home-jump" href="#approach">回到开头 ↑</a></div>
 </section>
 </main><footer class="site-footer shell-stage"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>视觉预测与双臂长程操作</p><a href="#resources">技术说明</a><a href="#discussion">结论</a></footer></body></html>

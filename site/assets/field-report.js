@@ -225,38 +225,91 @@
     video.addEventListener('webkitendfullscreen',()=>{ video.controls=false; });
   }
 
-  // The two simulated views share a frame clock. Keep the timestamp across a source change.
+  // The pot views share one timeline. Bowl stacking is a separate episode.
   const pot=$('#pot-video');
   if (pot && data.pot_replay) {
-    const reading=$('#pot-reading');
-    const byTime=reading.textContent;
-    const byPart=t(
-      '右上是提前 0.8 秒的预测。左下只看锅和把手，右下只看两条机械臂。分区来自仿真器，仅用于展示，颜色表示区域内的预测变化幅度。',
-      'Top right shows the 0.8 s forecast. The lower panels isolate the pot and handles on the left and both arms on the right. Simulator masks are used for display only. Color indicates the magnitude of predicted change.'
-    );
-    let restore=null;
-    pot.addEventListener('loadedmetadata',()=>{
-      if (!restore || pot.readyState<1) return;
-      const {time,playing}=restore;
-      restore=null;
-      pot.currentTime=Math.min(time,pot.duration);
-      if (playing && !document.hidden) pot.play().catch(()=>{});
+    const title=$('#pot-title'), reading=$('#pot-reading'), progress=$('#pot-progress');
+    const chapters=$('#pot-chapters'), speed=$('#pot-speed');
+    const bowls=data.videos.find(v=>v.id==='latent_five_bowls');
+    const settings={
+      horizons:{
+        src:data.pot_replay.horizons.src, title:title.textContent, reading:reading.textContent
+      },
+      arms:{
+        src:data.pot_replay.arms.src,
+        title:t('双臂抬锅的区域预测','Pot lifting by region'),
+        reading:t(
+          '左上是双臂抬锅的仿真回放，右上是 0.8 秒后的预测。下方分别显示锅与把手、两条机械臂上的预测变化。仿真器提供的区域掩码仅用于展示。',
+          'The top row compares the simulated lift with the 0.8 s forecast. Below, the left panel isolates the pot and handles, the right panel both arms. Simulator masks are used only for display.'
+        )
+      },
+      bowls:{
+        src:bowls.src,
+        title:t('五碗叠放的区域预测','Five-bowl stacking by region'),
+        reading:t(
+          '左上是五碗叠放的仿真回放，右上是 0.8 秒后的预测。下方分别显示五只碗和两条机械臂上的预测变化。仿真器提供的区域掩码仅用于展示。',
+          'The top row compares simulated stacking with the 0.8 s forecast. The lower panels isolate the five bowls on the left and both arms on the right. Simulator masks are used only for display.'
+        )
+      }
+    };
+    const l5=study.robospa.level_order.indexOf('L5');
+    const positions={pot:0,bowls:0};
+    const marks=bowls.chapters.map((point,i)=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.textContent=i?i+'/5':t('开始','Start');
+      b.setAttribute('aria-controls',pot.id);
+      b.setAttribute('aria-label',(zh?point.label.zh:point.label.en)+' · '+point.time+' s');
+      b.addEventListener('click',()=>{
+        pot.pause();
+        pot.currentTime=point.time;
+      });
+      chapters.append(b);
+      return b;
     });
+    const markProgress=()=>{
+      if(chapters.hidden) return;
+      const i=bowls.chapters.findLastIndex(point=>pot.currentTime>=point.time-0.01);
+      marks.forEach((b,j)=>{
+        if(i===j) b.setAttribute('aria-current','step');
+        else b.removeAttribute('aria-current');
+      });
+    };
+    pot.addEventListener('timeupdate',markProgress);
+    speed.addEventListener('change',()=>{
+      pot.defaultPlaybackRate=pot.playbackRate=Number(speed.value);
+    });
+    let task='pot';
     group('pot','horizons',key=>{
-      reading.textContent=key==='arms'?byPart:byTime;
-      const next=new URL(data.pot_replay[key].src,base).href;
-      if (pot.src===next) return;
-      restore??={time:pot.currentTime,playing:!pot.paused};
+      const view=settings[key];
+      const stacking=key==='bowls';
+      const nextTask=stacking?'bowls':'pot';
+      const row=families[stacking?0:6];
+      title.textContent=view.title;
+      reading.textContent=view.reading;
+      $('#pot-wfan').textContent=row.wfan[l5]+'%';
+      $('#pot-pi05').textContent=row.pi05[l5]+'%';
+      chapters.hidden=!stacking;
+      pot.dataset.task=nextTask;
+      const next=new URL(view.src,base).href;
+      if(pot.src===next) return;
+      const playing=!pot.paused && !pot.ended;
+      positions[task]=pot.ended?0:pot.currentTime;
+      task=nextTask;
+      const clip=stacking?data.video:data.pot_replay;
+      progress.max=clip.duration_seconds;
+      progress.step=1/clip.fps;
       pot.pause();
       pot.removeAttribute('poster');
-      pot.preload='metadata';
+      pot.preload='auto';
       pot.src=next;
       pot.load();
+      // Setting currentTime before metadata arrives also works for rapid switches.
+      if(positions[task]) pot.currentTime=positions[task];
+      markProgress();
+      if(playing && !document.hidden) pot.play().catch(()=>{});
     });
-    const stopPot=()=>{
-      if (restore) restore.playing=false;
-      pot.pause();
-    };
+    const stopPot=()=>pot.pause();
     pot.addEventListener('play',()=>$('#foresight-video')?.pause());
     document.addEventListener('play',e=>{
       if (e.target instanceof HTMLVideoElement && e.target!==pot) stopPot();

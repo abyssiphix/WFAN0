@@ -3,26 +3,26 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081121">
 <title>WFAN0 Technical Report · Visual forecasts for dual-arm control</title>
 <meta name="description" content="Explore the WFAN0 architecture, three visual forecast horizons and two paths into the action expert, with five-bowl footage, controller logs, RoboSPA results and ablations.">
-<link rel="icon" href="assets/favicon.svg?v=readout-1218" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=readout-1218"><link rel="stylesheet" href="assets/technical.css?v=readout-1218">
-<script src="assets/report-data.js?v=framework-1217" defer></script><script src="assets/app.js?v=readout-1218" defer></script><link rel="stylesheet" href="assets/step12000.css?v=readout-1218">
-<link rel="stylesheet" href="assets/field-report.css?v=readout-1218">
-<script src="assets/field-report.js?v=readout-1218" defer></script>
-<link rel="stylesheet" href="assets/attention.css?v=readout-1218">
+<link rel="icon" href="assets/favicon.svg?v=replay-1219" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=replay-1219"><link rel="stylesheet" href="assets/technical.css?v=replay-1219">
+<script src="assets/report-data.js?v=framework-1217" defer></script><script src="assets/app.js?v=replay-1219" defer></script><link rel="stylesheet" href="assets/step12000.css?v=replay-1219">
+<link rel="stylesheet" href="assets/field-report.css?v=replay-1219">
+<script src="assets/field-report.js?v=replay-1219" defer></script>
+<link rel="stylesheet" href="assets/attention.css?v=replay-1219">
 <script defer src="assets/attention-12k.js?v=attention-1215"></script>
-<script defer src="assets/attention.js?v=readout-1218"></script>
-<link rel="stylesheet" href="assets/joint-attention.css?v=readout-1218">
+<script defer src="assets/attention.js?v=replay-1219"></script>
+<link rel="stylesheet" href="assets/joint-attention.css?v=replay-1219">
 <script defer src="assets/joint-attention-12k.js?v=joint-1215"></script>
-<script defer src="assets/joint-attention.js?v=readout-1218"></script>
-<link rel="stylesheet" href="assets/dual-path.css?v=readout-1218">
-<link rel="stylesheet" href="assets/stream-attention.css?v=readout-1218">
+<script defer src="assets/joint-attention.js?v=replay-1219"></script>
+<link rel="stylesheet" href="assets/dual-path.css?v=replay-1219">
+<link rel="stylesheet" href="assets/stream-attention.css?v=replay-1219">
 <script defer src="assets/streams-12200.js?v=sdh-1217"></script>
 <script defer src="assets/stream-attention.js?v=sdh-1217"></script>
-<link rel="stylesheet" href="assets/method-appendix.css?v=readout-1218">
-<script src="assets/method-appendix.js?v=readout-1218" defer></script>
-<link rel="stylesheet" href="assets/reader.css?v=readout-1218">
-<script defer src="assets/reader.js?v=readout-1218"></script>
-<link rel="stylesheet" href="assets/single-report.css?v=readout-1218">
-<script defer src="assets/single-report.js?v=readout-1218"></script>
+<link rel="stylesheet" href="assets/method-appendix.css?v=replay-1219">
+<script src="assets/method-appendix.js?v=replay-1219" defer></script>
+<link rel="stylesheet" href="assets/reader.css?v=replay-1219">
+<script defer src="assets/reader.js?v=replay-1219"></script>
+<link rel="stylesheet" href="assets/single-report.css?v=replay-1219">
+<script defer src="assets/single-report.js?v=replay-1219"></script>
 </head><body class="field-report reader reader-index">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner">
@@ -363,8 +363,8 @@
 <details class="boundary"><summary>Gradient paths and supervision targets</summary>
 <div class="technical-table-wrap"><table><thead><tr><th scope="col">Path</th><th scope="col">Gradient behavior</th></tr></thead><tbody><tr><th scope="row">World supervision → bridge</th><td>The decoder weights remain frozen, but backpropagation through the decoder trains the latent bridge. World losses may also train shared semantics when enabled by the recipe.</td></tr><tr><th scope="row">Action loss → D reader</th><td>P is detached before the dynamics reader. Action loss trains the reader and expert without reaching the bridge through this predicted-feature path.</td></tr><tr><th scope="row">Action loss → S / VLM</th><td>The semantic route remains trainable when the stage unfreezes the VLM. Detaching P does not freeze all shared semantic learning.</td></tr><tr><th scope="row">Target construction</th><td>DINO features and posterior latent targets are computed without gradients. Future observations and complete demonstration chunks are training-only supervision.</td></tr></tbody></table></div>
 </details>
-<details class="boundary"><summary>Optional endpoint estimator and mid-training recipe</summary>
-<p>An optional endpoint estimator F maps current visual features, causal history, and a complete action chunk to a latent code. It is a training component. Its supervised and action-alignment losses vary by recipe: RoboSPA uses λ<sub>F</sub> = 0.01 and λ<sub>align</sub> = 0; the supplied LIBERO config uses λ<sub>align</sub> = 0.05 with a frozen external F; the inspected mid-training config uses neither loss. The LIBERO config-to-result binding remains incomplete.</p>
+<details class="boundary"><summary>Optional endpoint estimator and loss weights</summary>
+<p>During training, the optional endpoint estimator F maps current visual features, causal history and the complete action chunk to a latent code. The RoboSPA configuration sets the estimator’s supervision weight λ<sub>F</sub> to 0.01 and the action alignment weight λ<sub>align</sub> to 0. The supplied LIBERO configuration freezes an external estimator F and sets λ<sub>align</sub> to 0.05.</p>
 </details>
 </article>
 </div>
@@ -447,7 +447,7 @@
 <div class="shell-stage allocation dark reveal" id="allocation">
    <div class="budget-copy"><span class="issue">SPATIAL BUDGET</span>
      <h3>Half the dynamic tokens.<br>Full resolution at the endpoint.</h3>
-     <p>Three 16×16 grids would take 768 tokens. We pool current and predicted features for the first two horizons and keep 16×16 cells at the endpoint. That fits three horizons into 384 tokens at the cost of coarser near-term grids.</p><p class="budget-plan">Near-first and middle-first are proposed 384-token layouts. Training used the full-resolution grid only at the far horizon.</p>
+     <p>Three 16×16 grids would take 768 tokens. We pool current and predicted features for the first two horizons and keep 16×16 cells at the endpoint. That fits three horizons into 384 tokens at the cost of coarser near-term grids.</p>
      <div class="switches" role="group" aria-label="Grid allocation"><button type="button" data-budget="mixed" aria-pressed="true">WFAN0</button><button type="button" data-budget="near" aria-pressed="false">Near first</button><button type="button" data-budget="middle" aria-pressed="false">Middle first</button><button type="button" data-budget="full" aria-pressed="false">Full-grid reference</button></div>
    </div>
    <div><div class="budget-grids" id="budget-grids" aria-hidden="true"></div><output id="budget-result" aria-live="polite"></output><small>WFAN0 uses 50% fewer dynamic tokens than three full 16&nbsp;×&nbsp;16 grids.</small></div>
@@ -662,7 +662,7 @@
 <div class="shell-stage r-section">
 <header class="r-head"><div class="issue">04 &nbsp; / &nbsp; Long-horizon simulation · RoboSPA</div><h2>WFAN0 leads on 10 of 14 task families at L3</h2><p>RoboSPA scores complete episodes. We evaluated 100 episodes per task family at L3 and another 100 at the longer L5 level. Of the ten families where WFAN0 outperforms the published π₀.₅ result at L3, eight retain that lead at L5. Weighting all 14 families equally, the average lead narrows from 9.71 to 2.21 percentage points.</p></header>
 <div class="chapter-topics" role="navigation" aria-label="Simulation studies">
-  <a href="#pot-replay">Pot replay</a>
+  <a href="#pot-replay">Pot lift and stacking</a>
   <a href="#robospa-table">All 14 families</a>
   <a href="#libero-analysis">LIBERO</a>
   <a href="#placement">Two moka pots</a>
@@ -678,23 +678,26 @@
 <figure class="shell-stage pot-replay dark reveal" id="pot-replay" aria-labelledby="pot-title">
   <div class="pot-content">
     <span class="issue">ROBOSPA L5 &nbsp; / &nbsp; SIMULATION</span>
-    <h3 id="pot-title">Multi-horizon forecasts during bimanual coordination</h3>
-    <div class="switches" role="group" aria-label="Choose a pot-lift view">
-      <button type="button" data-pot="horizons" aria-pressed="true" aria-controls="pot-video">Three horizons</button>
-      <button type="button" data-pot="arms" aria-pressed="false" aria-controls="pot-video">Pot and arms</button>
+    <h3 id="pot-title">Pot lifting at three forecast horizons</h3>
+    <div class="switches" role="group" aria-label="Simulation task and forecast view">
+      <button type="button" data-pot="horizons" aria-pressed="true" aria-controls="pot-video">Pot <span>Horizons</span></button>
+      <button type="button" data-pot="arms" aria-pressed="false" aria-controls="pot-video">Pot <span>Regions</span></button>
+      <button type="button" data-pot="bowls" aria-pressed="false" aria-controls="pot-video">Bowls <span>Regions</span></button>
     </div>
-    <p id="pot-reading" aria-live="polite">The rollout is at top left. Top right, bottom left and bottom right show changes predicted 0.4, 0.8 and 1.6 seconds ahead. Watch how the highlighted areas shift as the grippers reach both handles.</p>
-    <div class="pot-score"><span><small>WFAN0 · L5</small>97%</span><span><small>π₀.₅ · L5</small>63%</span></div>
-    <p class="pot-note">100 episodes per level · π₀.₅ from RoboSPA Table 15. Color indicates predicted feature change.</p>
+    <p id="pot-reading" aria-live="polite">The top left shows the simulated lift. The other panels show predicted feature changes at 0.4, 0.8 and 1.6 seconds, in reading order. Switch to pot regions to inspect the pot and arms at the same instant.</p>
+    <div class="pot-score"><span><small>WFAN0 · L5</small><strong id="pot-wfan">97%</strong></span><span><small>π₀.₅ · L5</small><strong id="pot-pi05">63%</strong></span></div>
+    <p class="pot-note">The video shows one episode. WFAN0’s success rate covers 100 episodes of the selected task. The π₀.₅ result comes from RoboSPA Table 15.</p>
   </div>
   <div class="pot-media">
-    <video id="pot-video" width="1440" height="1192" src="assets/media/pot-horizons.mp4" poster="assets/media/pot-horizons.jpg" controls playsinline muted preload="none" aria-label="RoboSPA bimanual pot-lift simulation" aria-describedby="pot-reading"></video>
+    <video id="pot-video" width="1440" height="1192" src="assets/media/pot-horizons.mp4" poster="assets/media/pot-horizons.jpg" controls playsinline muted preload="none" aria-labelledby="pot-title" aria-describedby="pot-reading"></video>
     <div class="take-controls" hidden>
       <button type="button" id="pot-play" aria-controls="pot-video">Play</button>
-      <input type="range" id="pot-progress" min="0" max="21.466666666666665" step="0.06666666666666667" value="0" aria-label="Pot lifting进度">
+      <input type="range" id="pot-progress" min="0" max="21.466666666666665" step="0.06666666666666667" value="0" aria-label="Simulation playback position">
       <span id="pot-time">0:00 / 0:22</span>
+      <select id="pot-speed" aria-controls="pot-video" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
       <button type="button" id="pot-expand" aria-controls="pot-video">Full screen</button>
     </div>
+    <div id="pot-chapters" role="group" aria-label="Jump to a five-bowl review point" hidden></div>
   </div>
 </figure>
 <article class="shell-prose narrative" id="visible-progress">
@@ -703,25 +706,6 @@
   <p>WFAN0 forecasts 1.6 seconds ahead and uses roughly 0.7 seconds of state history. Longer tasks rely on repeated observation and replanning. When the scene retains enough evidence of progress, a policy can infer the next stage from the latest spatial relations and recent state. The availability of that evidence matters when interpreting long-horizon results.</p>
   <p><strong>Tasks with the same number of stages can have different memory requirements.</strong> Distinct histories can lead to the same observation and recent state while requiring different next actions. A longer forecast horizon extends the range of predicted states, but it cannot reconstruct information absent from the inputs.</p>
 </article>
-<details class="inplace" id="replay-notes">
-  <summary class="shell-stage"><span class="fold-code">L5</span><span class="fold-title">Simulation replay and regional forecast comparison</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body">
-<article class="shell-prose essay reveal" id="robospa-study">
-  <span class="issue study-tag">ROBOSPA / 14 TASK FAMILIES</span>
-  <h3>Regional analysis of bimanual coordination</h3>
-  <p>The replay presents two views of the same episode. One compares feature change across horizons. The other uses simulator regions to display changes on the robot and the manipulated object separately. The region labels serve visualization only and are unavailable to the policy at inference.</p>
-  <p>For repeated bimanual lifting, WFAN0 completed 93/100 episodes at L3 and 97/100 at L5. The published π₀.₅ result was 63% at each level. The L5 gap of 34 percentage points was the largest among the 14 families. The selected episode illustrates the forecasts. Success rates use the entire evaluation set.</p>
-</article><div class="playback dark"><div class="shell-stage showcase reveal" id="demonstration">
-<div class="showcase-tabs" id="video-tabs" role="tablist" aria-label="RoboSPA simulation"></div>
-<div class="showcase-hud"><div id="video-hud"></div><div id="video-view" hidden class="segmented" role="group" aria-label="Model view"><button type="button" data-view="compare" aria-pressed="true">Compare · WFAN0 vs π₀.₅</button><button type="button" data-view="wfan" aria-pressed="false">WFAN0 only</button><button type="button" data-view="pi05" aria-pressed="false">π₀.₅ only</button></div></div>
-<div id="video-stage" class="video-stage" role="tabpanel" tabindex="0"></div>
-<div class="video-caption"><strong id="video-caption-title"></strong><p id="video-caption"></p></div>
-<div class="video-controls" id="video-controls"><div class="transport"><button type="button" id="video-play">Play</button><button type="button" id="video-replay">Replay</button><button type="button" id="video-mute">Unmute</button><button type="button" id="video-prev-frame" aria-label="Previous frame">−1 frame</button><button type="button" id="video-next-frame" aria-label="Next frame">+1 frame</button><div id="video-speed" class="segmented" role="group" aria-label="Playback speed"><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button><button type="button" data-speed="4" aria-pressed="false">4×</button></div><span id="video-clock" class="mono" aria-live="off">00:00 / 00:00</span></div><label class="sr-only" for="video-seek">Synchronized playback position</label><input type="range" id="video-seek" min="0" max="1000" step="1" value="0"><div id="video-chapters" class="video-chapters" role="group" aria-label="Task chapters and review points"></div></div>
-<div class="showcase-note"><span id="video-chapter-note"></span><details><summary>Evaluation and video protocol</summary><p id="video-protocol"></p></details></div></div>
-</div>
-  </div>
-</details>
-
 <div class="open-study paper-inset" id="per-family">
   <div class="fold-body paper">
 <article class="shell-prose essay reveal">
@@ -1231,8 +1215,7 @@
     <p>Each position retains its own encoding even when the goals are shared. Joint attention also updates its readout from each position’s evolving action features. These mechanisms allow the same pooled visual signal to condition different commands.</p>
     <details class="r-details"><summary>Pairing and estimation</summary><div><p>Eight held-out demonstrations from the original task provided 116 complete windows. Eight fixed noise draws per window yield 928 paired comparisons against the original policy for each condition. We generate 32 actions with 12 active coordinates and 10 Euler updates. Action shift compares each output with the original policy’s output. MAE compares it with the demonstration.</p>
       <p>For context, changing only the initial noise produced a mean action difference of 0.02089. This reference uses all 28 pairs among the eight original outputs in each window.</p>
- <p>Intervals enumerate all 8⁸ bootstrap draws of entire demonstrations, without correction for multiple comparisons. Avoid comparing MAE across different policies and window sets.</p>
- <a class="r-link" href="results.json">Download gate and intervention statistics <span aria-hidden="true">↓</span></a></div></details>
+    </div></details>
   </div>
    <figure class="gate-panel" id="gate-study"><figcaption><h4>How large is each layer’s goal term?</h4>
    <p>Each layer adds tanh(γ<sub>ℓ</sub>) × g<sub>i</sub> to its conditioning vector. Bar height shows the mean L2 norm of that term. Select a layer to compare its size with the change between the first and last goals.</p></figcaption>
@@ -1337,7 +1320,7 @@
   <div class="shell-prose notes-article">
     <div class="eyebrow">APPENDIX B / METHOD AND SOURCES</div>
     <h2 id="appendix-title">WFAN0 and LaWAM</h2>
-    <p>WFAN0 is the project name. The technical documentation calls its policy WFANVLA. Both WFAN0 and LaWAM describe visual change with latent actions. This appendix compares forecast targets, action readout and training gradients. We have not retrained and evaluated the two full policies on matched data, hardware and budgets, so the comparison covers architecture only.</p>
+    <p>WFAN0 and LaWAM both use latent actions to describe visual change. This appendix compares what the models predict, how the action expert reads those predictions and where gradients flow during training.</p>
   </div>
 <figure class="lineage shell-stage" aria-labelledby="lens-title">
   <figcaption><div><span class="issue">FIG. B1 &nbsp; / &nbsp; POLICY DESIGN</span>
@@ -1356,22 +1339,21 @@
   <div class="figure-note">Schematic. T denotes each policy’s chunk endpoint. The two policies can use different horizons and control rates. <a href="https://arxiv.org/html/2606.15768v2" target="_blank" rel="noopener">LaWAM v2 · Sec. 3 &amp; App. E ↗</a></div>
 </figure>
   <div class="shell-prose notes-article appendix-body">
-    <h3>A.1　Forecast targets and physical time</h3>
+    <h3>B.1　Forecast targets and physical time</h3>
     <p>LaWAM uses its latent world model, LaWM, to predict a spatial visual subgoal at the end of an action chunk from current features and a latent action. Its action queries already encode physical time to represent command times across sampling rates.</p>
     <p>WFAN0 uses physical time for both forecasting and readout. A shared Bridge conditions forecasts on horizons of 0.4, 0.8 and 1.6 seconds from the same observation. At readout, each target time shapes its own query. All 32 positions can access the complete memory across all three horizons without fixed interpolation between adjacent forecasts.</p>
-    <h3>A.2　What can the action expert read?</h3>
+    <h3>B.2　What can the action expert read?</h3>
     <p>In LaWAM, Alternate-DiT alternates between semantics and current and endpoint features. WFAN0 adds a memory spanning three marked horizons. FutureGoalPool uses task semantics, causal state history and each command end time to read goals for layer-wise gating. At each denoising step the expert also uses joint attention to read the conditions, including dynamic memory, alongside the evolving actions.</p>
     <p>LaWAM uses vision and language with end-effector action labels. Our SO-101 configuration also takes robot states and predicts absolute joint targets. Cross-report scores cannot isolate the temporal interface.</p>
-    <h3>A.3　Which parameters are updated?</h3>
+    <h3>B.3　Which parameters are updated?</h3>
     <p>During the second LaWAM stage, future-feature supervision can update the forward decoder. In the SO-101 recipe, WFAN0 freezes the decoder parameters while allowing forecast gradients to reach the Bridge through it. Action gradients stop at the forecast before it enters the dynamics stream. These settings control parameter updates and upstream gradient flow separately.</p>
-    <p>The endpoint intervention in the report removes two near-horizon dynamics inputs while holding WFAN0’s weights fixed. The remaining architecture and training history are unchanged. Comparing the full policies would require matching observations, action interfaces, training budgets and closed-loop evaluation protocols.</p>
+    <p>The endpoint intervention holds WFAN0’s weights fixed, retains the 1.6 s forecast and removes the 0.4 s and 0.8 s dynamics inputs. The remaining architecture and training history are unchanged.</p>
     <p class="appendix-links"><a href="https://arxiv.org/html/2606.15768v2">Chen et al. · LaWAM v2, Sec. 3, E.3–E.6 ↗</a><a href="#architecture">WFAN0 architecture ↗</a><a href="#forecast-study">Endpoint intervention ↗</a></p>
   </div>
 </section>
   </div>
 </details>
 
-<div class="shell-stage download-zone"><a href="results.json" download="WFAN0-results.json">Download report data &nbsp; ↓ JSON</a>
- <a class="home-jump" href="#approach">Back to the top ↑</a></div>
+<div class="shell-stage report-end"><a class="home-jump" href="#approach">Back to the top ↑</a></div>
 </section>
 </main><footer class="site-footer shell-stage"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>Visual prediction for long-horizon manipulation</p><a href="#resources">Technical notes</a><a href="#discussion">Conclusions</a></footer></body></html>

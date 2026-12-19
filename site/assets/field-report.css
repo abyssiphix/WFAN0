@@ -261,12 +261,6 @@
 }
 @media print{#showcase .plate-toolbar{display:none}}
 
-.playback{width:var(--page);margin-inline:auto}
-.playback .showcase{margin-top:0;width:100%;box-shadow:none}
-.playback .showcase-tabs{display:flex;align-items:stretch;flex-wrap:wrap}
-.playback .showcase-tabs button{flex:1 0 180px;min-height:65px}
-.playback .showcase-note p{color:var(--navy-400)}
-#results .playback{color-scheme:dark}
 .future-board{margin-top:48px;border-top:1px solid var(--navy-250)}
 .future-board summary{cursor:pointer;padding:20px 0}
 .future-board #real-robot-board{width:100%}
@@ -327,7 +321,6 @@
  .viewer{display:flex;flex-direction:column;align-items:stretch}
  .wipe-column{width:min(100%,425px);margin:0 auto}
  .viewer,.allocation{margin-block:40px}
- #results .playback .showcase-tabs button{flex-basis:130px;font-size:.78rem;padding:11px}
  .field-report .site-footer{width:var(--page)}
 }
 @media(max-width:390px){
@@ -382,12 +375,6 @@
  .field-report .plane-tag{font-size:.85rem}
 }
 
-.field-report .playback .status-badge.verified{color:var(--cyan-300);border-color:var(--navy-700);background:var(--navy-875)}
-.field-report .playback .status-badge.running{color:var(--amber);border-color:var(--warning-line)}
-.field-report .playback .segmented button{background:transparent;color:var(--navy-350)}
-.field-report .playback .segmented button[aria-pressed=true]{background:var(--pill-active-bg);color:var(--pill-active-fg);border-color:var(--pill-active-border)}
-.field-report .playback .segmented{background:var(--surface-2);border-color:var(--line)}
-.field-report .playback .showcase-note .eyebrow{color:var(--navy-400)}
 .field-report .skip-link:not(:focus){clip-path:inset(100%);width:1px;height:1px;padding:0;overflow:hidden}
 .field-report .plane:focus-visible .plane-tag{background:var(--navy-950)}
 .field-report .plane-tag{padding-block:4px}
@@ -456,6 +443,31 @@
 .pot-media{min-width:0}
 .pot-media .take-controls{padding-bottom:0}
 .pot-replay video{aspect-ratio:1440/1192;border-radius:5px;cursor:pointer}
+/* The bowl edit has blank side margins around its central four panels. */
+.pot-replay video[data-task="bowls"]:not(:fullscreen){object-fit:cover}
+.pot-replay video:fullscreen{width:100%;height:100%;object-fit:contain}
+.pot-content .switches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pot-content .switches button{padding:9px 3px;line-height:1.4}
+.pot-content .switches span{display:block;font-size:.92em}
+.pot-score strong{font:inherit;color:inherit}
+#pot-speed,.pot-media #pot-chapters button{color:var(--navy-200);background:var(--navy-925);border:1px solid var(--navy-750);border-radius:4px;font:500 .82rem/1.45 var(--mono);cursor:pointer}
+#pot-speed{padding:6px 2px 6px 6px}
+#pot-chapters:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:9px}
+.pot-media #pot-chapters button{padding:7px 0}
+.pot-media #pot-chapters button:is(:hover,[aria-current]){border-color:var(--pill-active-border);color:var(--pill-active-fg);background:var(--pill-active-bg)}
+@media(max-width:490px){
+  .pot-media .take-controls{display:grid;grid-template-columns:auto 1fr auto auto;gap:7px 10px}
+  .pot-media #pot-progress{grid-row:1;grid-column:1/-1}
+  .pot-media #pot-time{justify-self:start}
+  .pot-media #pot-expand{white-space:nowrap}
+  .pot-media #pot-chapters button{font-size:.76rem}
+}
+@media(max-width:350px){
+  .pot-media .take-controls{column-gap:5px}
+  .pot-media .take-controls button{font-size:.8rem}
+  .pot-media .take-controls button:first-child{padding-inline:5px}
+  .pot-media #pot-speed{padding-left:3px}
+}
 .pot-score{display:flex;gap:15%;padding-top:20px;margin-top:24px;border-top:1px solid var(--navy-825)}
 .pot-score span{color:var(--accent);font:500 clamp(2.1rem,3.6vw,3.4rem)/1.12 var(--mono)}
 .pot-score span+span{color:var(--navy-350)}
@@ -480,7 +492,7 @@
   .take-points button{flex-direction:column;gap:2px;font-size:.78rem}
   .take-controls{gap:9px}
   .field-report .pot-replay{grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
-  .pot-content .switches button{padding:8px 11px}
+  .pot-content .switches button{padding:8px 3px}
 }
 @media(max-width:860px){
   .field-report :is(.forecast-layers,.pot-replay){grid-template-columns:1fr;gap:20px}
@@ -505,7 +517,7 @@
   .bowl-take #take-note{font-size:.76rem;margin-top:9px}
   .field-report :is(.forecast-layers,.pot-replay){padding:22px 16px;margin:26px auto 34px}
   .field-report :is(.forecast-context,.pot-content) h3{margin:11px 0 15px}
-  .pot-content .switches button{font-size:.79rem;padding:9px}
+  .pot-content .switches button{font-size:.79rem;padding:8px 2px}
   .moka-dots i{border-radius:2px;width:100%;min-width:0;aspect-ratio:auto;height:clamp(15px,4vw,28px)}
   .moka-row>div:first-child{font-size:.9rem}
   .field-report .essay .moka-row strong{font-size:1rem}

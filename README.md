@@ -4,7 +4,7 @@
 
 在线访问：[中文版](https://abyssiphix.github.io/WFAN0/zh/) · [English](https://abyssiphix.github.io/WFAN0/)。网页公开可读，访客无需 GitHub 账号。
 
-[五碗真机执行](https://abyssiphix.github.io/WFAN0/zh/#five-bowls) · [同步三时距热力图](https://abyssiphix.github.io/WFAN0/zh/#heatmap-replay) · [双臂抬锅回放](https://abyssiphix.github.io/WFAN0/zh/#pot-replay) · [双摩卡壶落位](https://abyssiphix.github.io/WFAN0/zh/#placement) · [四张 4K 图](https://abyssiphix.github.io/WFAN0/zh/#showcase) · [下载图集与短片（18 MB）](https://abyssiphix.github.io/WFAN0/assets/media/showcase/WFAN0-showcase.zip)
+[五碗真机执行](https://abyssiphix.github.io/WFAN0/zh/#five-bowls) · [同步三时距热力图](https://abyssiphix.github.io/WFAN0/zh/#heatmap-replay) · [抬锅与叠碗仿真回放](https://abyssiphix.github.io/WFAN0/zh/#pot-replay) · [双摩卡壶落位](https://abyssiphix.github.io/WFAN0/zh/#placement) · [四张 4K 图](https://abyssiphix.github.io/WFAN0/zh/#showcase) · [下载图集与短片（18 MB）](https://abyssiphix.github.io/WFAN0/assets/media/showcase/WFAN0-showcase.zip)
 
 图集展示 SO-101 五碗任务的空间预测增益、逐窗口结果、后验重建对照与多时距记忆。合集含原图、短片、中文讲稿和两份 CSV。前两图中高变化区域由真实未来特征离线选定，预测误差相对沿用当前特征的基线计算。
 
@@ -27,7 +27,7 @@
 - [动作前缀](https://abyssiphix.github.io/WFAN0/zh/#prefix-check) 使用公开 12k 干预的双路径结果，按动作位置截取。独立控制记录决定参考范围，不能推出实测关节改变量。
 - [任务构成](https://abyssiphix.github.io/WFAN0/zh/#task-mix) 以 14 个公开任务族等权计算平均值，支持逐项留出。逐项差值和平均差距均在显示前才舍入。
 
-- [附录 B](https://abyssiphix.github.io/WFAN0/zh/#lawam) 对照 WFAN0 和 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 的预测目标、动作读取和训练路径。访问 `#lawam` 时自动展开附录 B。两套完整策略尚未在同一预算下重训对比。
+- [附录 B](https://abyssiphix.github.io/WFAN0/zh/#lawam) 对照 WFAN0 和 [LaWAM v2](https://arxiv.org/html/2606.15768v2) 的预测目标、动作读取和训练路径。访问 `#lawam` 时自动展开附录 B。
 - [单终点与三时域干预](https://abyssiphix.github.io/WFAN0/zh/#forecast-study) 从 `report_study.libero_intervention.mse` 读取同一份 WFAN0 权重的测量值。109 条 LIBERO 示范共 128 个窗口，在流匹配时刻 u = 0.5 测得六轴速度场 MSE 为 0.1410 和 0.1171，相对下降 17.0%。该结果仅描述固定权重的输入干预。
 - [第二只碗翘起](https://abyssiphix.github.io/WFAN0/zh/#bowl-completion)的五碗整局完成率，WFAN0 较 π₀.₅ 高 **20 个百分点**，每套策略各 10 局。WFAN0 额外使用了 34 条针对首次抓取的示范。两组训练数据不同，样本量有限，无法单独判断主动恢复或模型结构的贡献。侧视图为起始状态示意，开场录像取自常规演示。
 - 开场的 `site/assets/media/so101-five-bowls.mp4` 记录一次真机执行。播放时将顶视画面与同期腕部特写交替呈现，剪去双臂回原点的片尾。热力图、三层图、滑动对照与四列图均取自同一段录像的顶视机位，位于 `site/assets/media/z5_step12000/so101-064115/`。两段视频可在同一帧之间跳转。桌面裁切和透视校正只影响展示。
@@ -35,7 +35,7 @@
 
 - [真机滚动控制](https://abyssiphix.github.io/WFAN0/zh/#control-cycle)展示双臂 SO-101 的 32 个预测目标、10 次流匹配积分与 16 个控制周期。首轮的指令序号来自一次 12k 真机运行，完整 80 轮汇总见 `so101_control`。目标计数按下发指令值计算。仿真执行前缀在各自协议中保留。
 - SO-101 五碗实拍提供三张预测与实测对照图。Z1 的误差统计和空间增益图使用独立的 8 条留出示范，因果 Cosine 与使用真实未来的后验参考分开标注。
-- `pot_replay` 记录 RoboSPA L5 双臂抬锅的同一回合。`pot-horizons.mp4` 展示三个时距，`pot-arms.mp4` 展示锅与机械臂的分区，两者均为 15 FPS、322 帧。切换时保留播放位置。区域掩码只用于展示。
+- [RoboSPA L5 回放](https://abyssiphix.github.io/WFAN0/zh/#pot-replay)共用一个播放器。`pot_replay` 的 `pot-horizons.mp4` 和 `pot-arms.mp4` 记录同一回合的双臂抬锅，共享 15 FPS、322 帧的时间轴。`videos` 中的 `latent_five_bowls` 记录五碗叠放，单独保留进度和五次叠放的复查点。成绩与下方任务表均取自 `report_study.robospa.rows` 对应的 L5 列。区域掩码只用于展示。
 - `report_study.libero_moka` 记录另一项 LIBERO 双摩卡壶实验。40 组配对场景中有 22 组满足双方都抬起两只壶的条件。图中两行分别汇总终局落位数。两种策略每次重规划前执行的动作数不同。
 - [输入替换](https://abyssiphix.github.io/WFAN0/zh/#vision-controls)与[分路径干预](https://abyssiphix.github.io/WFAN0/zh/#influence-paths)在固定权重下测量视觉条件对动作误差和动作输出的影响。
 
@@ -59,7 +59,7 @@
 2. **研究矩阵：** 更新 `ablations[].lines[]`。运行中为 `running`，尚未启动为 `planned`，两者 `metrics:null`；完成核验才设 `verified` 并填写指标来源。`metrics.decimals` 控制精度，`higher_better:false` 标明误差越低越好。Flow MSE 等误差指标保留四位小数。
 3. **step12000 核验：** `step12000` 保存 Z1–Z4 原始点估计与区间、样本范围、权重哈希和 Bootstrap 口径；`step12000.visualization` 保存 Z5 素材信息。更新时保持同一检查点与统计口径，不能将非部署后验混为因果预测。
 4. **新增离线结果**。comparison12k.series 存放 8k–12k 每 100 步的两模型验证均值，列顺序由 columns 标明。bend12k.points 仅含匿名的曲折度和动作 MAE，不带训练样本或示范索引。P90/P95 的阈值由 120 个训练窗口确定。两个数组均保留 SHA-256 摘要，按 JSON.stringify 的结果计算。
-5. **同步归档：** 运行 `node tools/sync-report-data.mjs` 更新 `site/results.json`。网页“下载报告汇总数据”下载当前对象，不能自行覆盖磁盘文件。
+5. **同步归档：** 运行 `node tools/sync-report-data.mjs` 更新 `site/results.json`。`node tools/verify-reader.mjs` 检查该文件与 `site/assets/report-data.js` 的内容是否一致。
 
 `videos[]` 包含 RoboSPA L5 仿真叠碗和 SO-101 真机执行。带 `placement: "cover"` 的视频只在开场出现。真机自主执行的任务成功率须由独立的闭环试验统计。
 

@@ -56,6 +56,7 @@
     'generalization': 'generalization-plan',
     'discussion': 'causal-study four-policies e1 e2 reporting',
     'pilot': 'comparison-plan e5',
+    'pot-replay': 'replay-notes robospa-study demonstration video-tabs video-hud video-view video-stage video-caption-title video-caption video-controls video-play video-replay video-mute video-prev-frame video-next-frame video-speed video-clock video-seek video-chapters video-chapter-note video-protocol video-tab-latent_five_bowls demo-video',
     'visible-progress': 'hidden-progress e4',
     'comparison': 'robot-ablation so101-ablation correction-study recovery-check recovery-title recovery-old recovery-new recovery-count recovery-change recovery-series recovery-detail grasp-phases',
     'goal-intervention': 'goal-similarity similarity-title cos-map cos-point cos-min cos-a-out cos-a cos-b-out cos-b cos-value',
@@ -69,7 +70,12 @@
   }
   function followAlias() {
     const id = location.hash.slice(1);
-    if (Object.hasOwn(oldTargets, id)) location.replace('#'+oldTargets[id]);
+    if (!Object.hasOwn(oldTargets, id)) return;
+    if (oldTargets[id]==='pot-replay') {
+      const view=id==='robospa-study'?'arms':'bowls';
+      document.querySelector('[data-pot="'+view+'"]')?.click();
+    }
+    location.replace('#'+oldTargets[id]);
   }
   window.addEventListener('hashchange', followAlias);
   followAlias();

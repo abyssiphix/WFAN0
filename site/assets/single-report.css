@@ -111,8 +111,8 @@
 .reader .one-chapter .inplace .chapter-intro h2 {font-size:clamp(1.65rem,2.5vw,2.5rem)}
 .reader .one-chapter .appendix-start {margin-bottom:0}
 .reader .one-chapter .appendix-start .r-details:last-child {border-bottom:0}
-.reader .download-zone {display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:32px}
-.reader .download-zone a {color:var(--blue-700);border-bottom:1px solid var(--navy-550);font-size:1rem}
+.reader .report-end {text-align:right;margin-top:32px}
+.reader .home-jump {color:var(--blue-700);border-bottom:1px solid var(--navy-550);font-size:1rem}
 .reader .field-report .boundary {max-width:100%}
 .reader .one-chapter #lawam {padding-block:20px 10px}
 .reader #lawam .track-graphic svg {display:block;width:100%}
@@ -172,7 +172,7 @@
   .reader #foresight #heatmap-replay :is(p,.heat-links) {font-size:.82rem;line-height:1.73}
   .reader .one-chapter .goal-study {padding-top:26px;margin-top:32px}
   .reader .one-chapter .inplace .chapter-intro h2 {font-size:1.66rem}
-  .reader .one-chapter .download-zone a {font-size:.89rem}
+  .reader .one-chapter .home-jump {font-size:.89rem}
   .reader .one-chapter #lawam .lineage {width:var(--page)}
 }
 @media print {

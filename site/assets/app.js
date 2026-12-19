@@ -107,10 +107,6 @@
     event.preventDefault();const n=event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
     tabs[n].focus();tabs[n].click();
   });
-  $$('[data-export]').forEach(button=>button.addEventListener('click',()=>{
-    const blob=new Blob([JSON.stringify(D,null,2)+'\n'],{type:'application/json;charset=utf-8'});
-    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='WFAN0-report-data.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }));
   $$('[data-campaign-note]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)}<p>${esc(D.research_status.scope)} <a href="#bowl-completion">${say('查看翘碗测试','Tilted-start results')}</a></p>`;});
 
   const metricStrip=$('#core-metrics');
@@ -126,163 +122,7 @@
     metricStrip.innerHTML=rows.map(([value,label,detail])=>`<div><strong>${esc(value)}</strong><p>${esc(label)}</p><small>${esc(detail)}</small></div>`).join('');
   }
 
-  // Preserve all tasks in the research plan. Only playable views belong in the player.
-  const realTasks=D.realRobot?.tasks || [];
-  const hasSource=src=>typeof src==='string' && src.trim().length>0;
-  const taskViews=task=>['wfan','pi05'].filter(key=>hasSource(task[key]?.videoSrc));
-  const replayTasks=realTasks.filter(task=>taskViews(task).length);
-  const replayVideos=D.videos.filter(v=>v.enabled && v.placement!=='cover' && hasSource(v.src));
-  const fallbackVideo=replayVideos.find(v=>v.id==='latent_five_bowls') || replayVideos[0];
-  const stage=$('#video-stage');
-  let activeTask=null,activeVideo=null,viewMode='compare',speed=1,muted=true,playing=false,playEpoch=0,videoVisible=true,timeline=0;
   const clock=t=>`${String(Math.floor((Number.isFinite(t)?t:0)/60)).padStart(2,'0')}:${String(Math.floor((Number.isFinite(t)?t:0)%60)).padStart(2,'0')}`;
-  const allPlayers=()=>stage?$$('video',stage):[];
-  const players=()=>allPlayers().filter(v=>!v.dataset.failed && (!activeTask || viewMode==='compare' || v.dataset.model===viewMode));
-  const readyPlayers=()=>players().filter(v=>Number.isFinite(v.duration) && v.duration>0);
-  const duration=()=>Math.max(0,...readyPlayers().map(v=>v.duration));
-  const leader=()=>readyPlayers().find(v=>!v.ended) || readyPlayers().sort((a,b)=>b.currentTime-a.currentTime)[0];
-  const now=()=>{const lead=leader();if(lead)timeline=lead.currentTime;return timeline;};
-  const chapters=()=>(activeTask?.chapters || activeVideo?.chapters || []).filter(c=>Number.isFinite(c.time)&&c.time>=0).sort((a,b)=>a.time-b.time);
-  const validPercent=v=>typeof v==='number' && Number.isFinite(v) && v>=0 && v<=100;
-  function renderRobotMetric(label,wfanValue,pi05Value){
-    return `<div class="robot-metric"><h5>${esc(label)}</h5>${[['ours','WFAN0',wfanValue],['baseline','π₀.₅',pi05Value]].map(([kind,name,value])=>`<div class="robot-metric-row ${kind}"><span class="metric-model">${name}</span><div class="robot-metric-track${validPercent(value)?'':' is-pending'}" aria-hidden="true">${validPercent(value)?`<i style="--value:${value}%"></i>`:''}</div><span class="metric-value">${validPercent(value)?fmt(value)+'%':say('待核验','Pending')}</span></div>`).join('')}</div>`;
-  }
-  function renderRealRobotBoard(tasks){
-    const state=tasks.length && tasks.every(t=>t.status==='verified')?'verified':tasks.some(t=>t.status==='running')?'running':'planned';
-    return `<div class="real-board-heading"><div><span class="eyebrow">SO-101 / ${say('五碗叠放','FIVE-BOWL STACKING')}</span><h3>${say('SO-101 自主执行评测','SO-101 autonomous evaluation')}</h3></div><div>${badge(state)}<div class="model-legend"><span class="ours">WFAN0 (Ours)</span><span class="baseline">${say('π₀.₅ 基线','π₀.₅')}</span></div></div></div><div class="real-task-grid">${tasks.map((task,i)=>`<article class="real-task-card"><header><span class="eyebrow">0${i+1} / SO-101</span><h4>${esc(task.title)}</h4><span class="challenge-tag">${esc(task.challengeTag)}</span><small>${Number.isInteger(task.episodes)&&task.episodes>0?say(`每模型 ${task.episodes} 个评测回合`,`${task.episodes} evaluation episodes per model`):say('评测回合数待核验','Evaluation episode count pending')}</small></header>${renderRobotMetric(say('整回合成功率','Episode success rate'),task.wfan.successRate,task.pi05.successRate)}${renderRobotMetric(say('平均阶段完成率','Stage completion'),task.wfan.stageProgress,task.pi05.stageProgress)}<button type="button" class="quiet-button" data-watch-task="${esc(task.id)}">${say('查看任务视频 ↑','Watch footage ↑')}</button></article>`).join('')}</div><p class="technical-caption">${say('五碗任务的初期训练数据不同。自主执行单独评测，空缺表示尚无核验数据。','Initial training coverage differed for the bowl task. Autonomous metrics require separate trials. Missing results are unmeasured.')}</p>`;
-  }
-  function pauseDemo(){playing=false;playEpoch++;stage?.setAttribute('aria-busy','false');allPlayers().forEach(v=>v.pause());updateTransport();}
-  function seekDemo(time){if(!Number.isFinite(time))return;timeline=Math.max(0,time);readyPlayers().forEach(v=>{v.currentTime=clamp(time,0,v.duration);});updateTransport();}
-  async function playDemo(){
-    const list=readyPlayers();if(!list.length)return;
-    if(list.every(v=>v.ended))seekDemo(0);
-    playing=true;
-    if(list.length!==players().length||list.some(v=>!v.ended&&v.readyState<3)){stage.setAttribute('aria-busy','true');updateTransport();return;}
-    stage.setAttribute('aria-busy','false');
-    const start=now();list.forEach(v=>{v.playbackRate=speed;v.muted=muted;if(Math.abs(v.currentTime-start)>.08)v.currentTime=Math.min(start,v.duration);});
-    $('#foresight-video')?.pause();playing=true;const epoch=++playEpoch;
-    const results=await Promise.allSettled(list.filter(v=>v.currentTime<v.duration).map(v=>v.play()));
-    if(epoch!==playEpoch)return;
-    if(results.some(r=>r.status==='rejected')){pauseDemo();$('#video-chapter-note').textContent=say('自动播放未获允许，请点击播放。','Playback was blocked. Select Play to continue.');}
-    updateTransport();
-  }
-  function updateTransport(){
-    if(!stage)return;
-    const list=readyPlayers(),total=duration(),time=now(),available=list.length>0;
-    $('#video-play').textContent=playing?say('暂停','Pause'):say('播放','Play');
-    $('#video-play').disabled=!available;$('#video-replay').disabled=!available;
-    $('#video-clock').textContent=`${clock(time)} / ${clock(total)}`;
-    $('#video-seek').disabled=!available;$('#video-seek').value=total?Math.round(time/total*1000):0;
-    $('#video-seek').setAttribute('aria-valuetext',`${clock(time)} / ${clock(total)}`);
-    const audio=!available || (activeTask?list.some(v=>activeTask[v.dataset.model]?.audio!==false):activeVideo?.audio!==false);
-    $('#video-mute').disabled=!available||!audio;$('#video-mute').textContent=!audio?say('无音轨','No audio'):muted?say('开启声音','Unmute'):say('静音','Mute');
-    const fps=activeTask?list.map(v=>activeTask[v.dataset.model]?.fps):[activeVideo?.fps];
-    const canFrame=available&&fps.every(v=>Number.isFinite(v)&&v>0)&&fps.every(v=>v===fps[0]);
-    $('#video-prev-frame').disabled=!canFrame;$('#video-next-frame').disabled=!canFrame;
-    $$('[data-speed]').forEach(b=>{b.disabled=!available||(activeVideo?.lockSpeed&&Number(b.dataset.speed)!==1);b.setAttribute('aria-pressed',String(Number(b.dataset.speed)===speed));});
-    let index=-1;chapters().forEach((c,i)=>{if(time>=c.time-.06)index=i;});
-    $$('[data-chapter]').forEach(b=>{b.disabled=!available;b.setAttribute('aria-pressed',String(Number(b.dataset.chapter)===index));});
-  }
-  function pane(task,key){
-    const model=task[key],ours=key==='wfan',name=ours?'WFAN0 (Ours)':'π₀.₅';
-    return `<article class="model-panel ${ours?'ours':'baseline'}" data-model-panel="${key}"><div class="model-panel-heading"><div><strong>${name}</strong><small>${esc(model.config || (ours?'SO-101 · 32-D · H32':say('匹配数据与训练预算','Matched Data & Budget')))}</small></div><span class="model-summary">${esc(model.summary)}</span></div><div class="model-media"><video data-model="${key}" ${ours?'id="demo-video"':''} muted playsinline preload="metadata" aria-label="${esc(task.title)} · ${name}"${model.poster?` poster="${esc(asset(model.poster))}"`:''} src="${esc(asset(model.videoSrc))}"></video></div></article>`;
-  }
-  function bindMedia(){
-    allPlayers().forEach(v=>{
-      v.muted=muted;v.playbackRate=speed;
-      ['loadedmetadata','durationchange','pause','play','volumechange','seeked'].forEach(event=>v.addEventListener(event,updateTransport));
-      v.addEventListener('waiting',()=>{if(playing&&players().includes(v)){stage.setAttribute('aria-busy','true');readyPlayers().forEach(p=>p.pause());}});
-      v.addEventListener('canplay',()=>{if(playing&&stage.getAttribute('aria-busy')==='true'&&readyPlayers().length===players().length&&readyPlayers().every(p=>p.ended||p.readyState>=3))playDemo();});
-      v.addEventListener('timeupdate',()=>{
-        if(playing&&v===leader())readyPlayers().forEach(other=>{if(other!==v&&!other.ended&&!other.seeking&&Math.abs(other.currentTime-v.currentTime)>.15)other.currentTime=Math.min(v.currentTime,other.duration);});
-        updateTransport();
-      });
-      v.addEventListener('ended',()=>{if(readyPlayers().every(p=>p.ended))pauseDemo();});
-      v.addEventListener('error',()=>{
-        if(!stage.contains(v))return;
-        pauseDemo();v.dataset.failed='true';v.hidden=true;
-        $('#video-view').hidden=true;
-        const remaining=allPlayers().find(item=>!item.dataset.failed);
-        if(remaining)return applyView(remaining.dataset.model);
-        $('#video-tabs [aria-selected="true"]')?.remove();
-        const next=$('#video-tabs [data-video]');
-        if(next)showTask(next.dataset.video);
-        else hideReplay();
-      },{once:true});
-    });
-  }
-  function applyView(mode){
-    const time=now();pauseDemo();viewMode=mode;
-    const grid=$('.comparison-grid',stage);if(grid)grid.dataset.view=mode;
-    $$('[data-model-panel]',stage).forEach(p=>{p.hidden=mode!=='compare'&&p.dataset.modelPanel!==mode;});
-    $$('#video-view [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
-    seekDemo(time);updateTransport();
-  }
-  function showTask(id,{autoplay=false}={}){
-    if(!stage)return;
-    const task=replayTasks.find(t=>t.id===id),sim=!task?replayVideos.find(v=>v.id===id):null;
-    if(!task&&!sim)return;
-    pauseDemo();allPlayers().forEach(v=>{v.removeAttribute('src');v.load();});
-    activeTask=task||null;activeVideo=sim;viewMode='compare';timeline=0;if(sim?.lockSpeed)speed=1;
-    stage.classList.toggle('is-comparison',Boolean(task));stage.classList.toggle('is-heldout',sim?.id==='step12000_heldout');
-    stage.setAttribute('aria-labelledby','video-tab-'+id);
-    $$('[data-video]').forEach(b=>{const selected=b.dataset.video===id;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;});
-    const views=task?taskViews(task):[];
-    $('#video-view').hidden=views.length!==2;
-    if(task){
-      stage.innerHTML=`<div class="comparison-grid">${views.map(key=>pane(task,key)).join('')}</div>`;
-      $('#video-hud').innerHTML=`<span>SO-101 / ${say('真机回放','ROBOT REPLAY')}</span>${badge(task.status)}`;
-      $('#video-caption-title').textContent=text(task.title);$('#video-caption').textContent=text(task.challenge||task.challengeTag);
-      $('#video-protocol').textContent=text(task.protocolNote);
-      $('#video-chapter-note').textContent=say('自主执行评测 · 按任务核验','Autonomous evaluation · verified per task');
-    }else{
-      stage.innerHTML=`<div class="sim-media"><video id="demo-video" muted playsinline preload="metadata" aria-label="${esc(sim.title)}" src="${esc(asset(sim.src))}"${sim.poster?` poster="${esc(asset(sim.poster))}"`:''}></video></div>`;
-      $('#video-hud').innerHTML=`<span>${esc(sim.setting)}</span>${badge(sim.status)}`;
-      $('#video-caption-title').textContent=text(sim.setting);$('#video-caption').textContent=text(sim.caption);
-      $('#video-protocol').textContent=text(sim.protocol_note||sim.caption);$('#video-chapter-note').textContent=text(sim.chapter_note||'');
-    }
-    $('#video-chapters').innerHTML=chapters().map((c,i)=>`<button type="button" data-chapter="${i}" aria-pressed="false">${esc(c.label)} <span class="mono">${clock(c.time)}</span></button>`).join('');
-    $$('[data-chapter]').forEach(b=>b.addEventListener('click',()=>seekDemo(chapters()[Number(b.dataset.chapter)].time)));
-    bindMedia();applyView(views.length===1?views[0]:'compare');
-    if(autoplay&&!motion.matches){const start=()=>{if(videoVisible&&readyPlayers().length===players().length)playDemo();};allPlayers().forEach(v=>v.addEventListener('loadedmetadata',start,{once:true}));}
-  }
-  function hideReplay(){
-    $('#demonstration').hidden=true;
-    $$('a[href="#demonstration"]').forEach(link=>{link.hidden=true;});
-  }
-  if(stage){
-    const tabs=[...replayTasks,...replayVideos].map(t=>({id:t.id,label:t.short||t.title,status:t.status}));
-    $('#video-tabs').innerHTML=tabs.map(t=>`<button type="button" role="tab" id="video-tab-${esc(t.id)}" data-video="${esc(t.id)}" aria-controls="video-stage" aria-selected="false"><span>${esc(t.label)}</span>${badge(t.status)}</button>`).join('');
-    $$('[data-video]').forEach(b=>b.addEventListener('click',()=>showTask(b.dataset.video)));
-    $$('#video-view [data-view]').forEach(b=>b.addEventListener('click',()=>applyView(b.dataset.view)));
-    $('#video-play').addEventListener('click',()=>playing?pauseDemo():playDemo());
-    $('#video-replay').addEventListener('click',()=>{pauseDemo();seekDemo(0);playDemo();});
-    $('#video-mute').addEventListener('click',()=>{muted=!muted;allPlayers().forEach(v=>v.muted=muted);updateTransport();});
-    $('#video-seek').addEventListener('input',event=>seekDemo(Number(event.target.value)/1000*duration()));
-    $$('[data-speed]').forEach(b=>b.addEventListener('click',()=>{speed=Number(b.dataset.speed);allPlayers().forEach(v=>v.playbackRate=speed);updateTransport();}));
-    const frame=direction=>{const fps=activeTask?activeTask[leader()?.dataset.model]?.fps:activeVideo?.fps;if(!Number.isFinite(fps)||fps<=0)return;pauseDemo();seekDemo(now()+direction/fps);};
-    $('#video-prev-frame').addEventListener('click',()=>frame(-1));$('#video-next-frame').addEventListener('click',()=>frame(1));
-    if('IntersectionObserver' in window)new IntersectionObserver(entries=>{videoVisible=entries[0].isIntersecting;if(!videoVisible)pauseDemo();},{threshold:.1}).observe(stage);
-    if(tabs.length)showTask(fallbackVideo?.id||tabs[0].id,{autoplay:true});
-    else hideReplay();
-  }
-  const realBoard=$('#real-robot-board');
-  const scoredTasks=realTasks.filter(t=>t.status==='verified' && t.episodes>0 &&
-    ['wfan','pi05'].every(key=>validPercent(t[key]?.successRate)));
-  if(realBoard && scoredTasks.length){
-    realBoard.closest('details')?.removeAttribute('hidden');
-    realBoard.innerHTML=renderRealRobotBoard(scoredTasks);
-    $$('[data-watch-task]',realBoard).forEach(b=>{
-      const tab=$('#video-tab-'+b.dataset.watchTask);
-      if(!tab){ b.hidden=true;return; }
-      b.addEventListener('click',()=>{
-        showTask(b.dataset.watchTask);
-        $('#demonstration').scrollIntoView({behavior:motion.matches?'auto':'smooth',block:'start'});
-        tab.focus({preventScroll:true});
-      });
-    });
-  }
-
 
   const ARCH={
     dual:{
@@ -523,7 +363,7 @@
     }).observe(cycle);
     renderCycle();
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseDemo();$('#foresight-video')?.pause();stopCycle();}});motion.addEventListener('change',()=>{if(motion.matches){pauseDemo();stopCycle();$$('.reveal').forEach(el=>el.classList.add('visible'));}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){$('#foresight-video')?.pause();stopCycle();}});motion.addEventListener('change',()=>{if(motion.matches){stopCycle();$$('.reveal').forEach(el=>el.classList.add('visible'));}});
 
   // Keep playback controls outside the image so the bottom two panels remain visible.
   function bindRecording(video,id,chapters=[],autoStart=false,sourceSpeed=null){
@@ -585,10 +425,16 @@
     if(points)$$('[data-replay-time]').forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.replayTime)));
     if(sourceSpeed)$$('[data-source-time]').forEach(a=>a.addEventListener('click',()=>jump(+a.dataset.sourceTime/sourceSpeed)));
     range.addEventListener('input',()=>jump(+range.value));
+    // Chapter timestamps can fall halfway between two frames on the range grid.
+    if(id==='pot')range.addEventListener('keydown',event=>{
+      const direction={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[event.key];
+      if(!direction || event.altKey || event.ctrlKey || event.metaKey)return;
+      event.preventDefault();
+      jump(clamp(video.currentTime+direction*Number(range.step),0,Number(range.max)));
+    });
     toggle.addEventListener('click',flip);
     video.addEventListener('click',()=>{if(!video.controls)flip();});
-    video.addEventListener('play',pauseDemo);
-    ['loadedmetadata','timeupdate','play','pause','seeked','ended'].forEach(event=>video.addEventListener(event,refresh));
+    ['loadstart','loadedmetadata','timeupdate','play','pause','seeked','ended'].forEach(event=>video.addEventListener(event,refresh));
     video.addEventListener('ratechange',()=>{
       marks.forEach((b,i)=>{b.querySelector('span').textContent=timeLabel(Math.round(chapters[i].time/video.playbackRate));});
       refresh();
