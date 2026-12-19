@@ -2,28 +2,15 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081121">
 <title>WFAN0 Technical Report · Visual forecasts for dual-arm control</title>
-<meta name="description" content="Explore the WFAN0 architecture, three visual forecast horizons and two paths into the action expert, with five-bowl footage, controller logs, RoboSPA results and ablations.">
-<link rel="icon" href="assets/favicon.svg?v=replay-1219" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=methods-1219"><link rel="stylesheet" href="assets/technical.css?v=methods-1219">
-<script src="assets/report-data.js?v=framework-1217" defer></script><script src="assets/app.js?v=methods-1219" defer></script><link rel="stylesheet" href="assets/step12000.css?v=methods-1219">
-<link rel="stylesheet" href="assets/field-report.css?v=methods-1219">
-<script src="assets/field-report.js?v=methods-1219" defer></script>
-<link rel="stylesheet" href="assets/attention.css?v=methods-1219">
-<script defer src="assets/attention-12k.js?v=attention-1215"></script>
-<script defer src="assets/attention.js?v=replay-1219"></script>
-<link rel="stylesheet" href="assets/joint-attention.css?v=methods-1219">
-<script defer src="assets/joint-attention-12k.js?v=joint-1215"></script>
-<script defer src="assets/joint-attention.js?v=methods-1219"></script>
-<link rel="stylesheet" href="assets/dual-path.css?v=methods-1219">
-<link rel="stylesheet" href="assets/stream-attention.css?v=methods-1219">
-<script defer src="assets/streams-12200.js?v=sdh-1217"></script>
-<script defer src="assets/stream-attention.js?v=sdh-1217"></script>
-<link rel="stylesheet" href="assets/method-appendix.css?v=methods-1219">
-<script src="assets/method-appendix.js?v=replay-1219" defer></script>
-<link rel="stylesheet" href="assets/reader.css?v=methods-1219">
-<script defer src="assets/reader.js?v=replay-1219"></script>
-<link rel="stylesheet" href="assets/single-report.css?v=methods-1219">
-<script defer src="assets/single-report.js?v=replay-1219"></script>
-</head><body class="field-report reader reader-index">
+<meta name="description" content="WFAN0 uses a world model to forecast visual changes at multiple horizons and guide long-horizon, dual-arm manipulation. Explore the design, RoboSPA and LIBERO results, robot tests and ablations.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css?v=report-v2">
+<link rel="stylesheet" href="assets/field-report.css?v=report-v2">
+<link rel="stylesheet" href="assets/reader.css?v=report-v2">
+<link rel="stylesheet" href="assets/single-report.css?v=report-v2">
+<link rel="stylesheet" href="assets/report-v2.css?v=report-v2">
+<script src="assets/report-v2.js?v=report-v2" defer></script>
+</head><body class="field-report reader reader-index report-v2">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner">
 <a class="site-brand" href="#approach" aria-label="OmniDimension 维泛智能, back to top">
@@ -38,34 +25,33 @@
     <image href="assets/omnidimension.jpg" width="640" height="640" filter="url(#brand-ink)"/>
   </svg>
 </a>
-<nav aria-label="Report chapters"><a href="#architecture">Model</a><a href="#foresight">Vision</a><a href="#time-lab">Control</a><a href="#results">Sim</a><a href="#comparison">Robot</a><a href="#forecast-study">Tests</a><a href="#resources">Appendix</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
-
-
+<nav aria-label="Report chapters"><a href="#architecture">Model</a><a href="#foresight">Vision</a><a href="#time-lab">Control</a><a href="#results">Sim</a><a href="#comparison">Robot</a><a href="#forecast-study">Tests</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
 <section id="approach" class="cover dark" aria-labelledby="hero-title">
   <div class="cover-inner shell-stage">
     <div class="cover-copy">
       <div class="issue"><i></i> VLA &nbsp; / &nbsp; Technical report</div>
       <h1 id="hero-title"><span class="hero-name">WFAN<em>0</em></span> <span class="hero-subject">Visual forecasts for dual-arm control</span></h1>
-      <p>WFAN0 is a vision-language-action model for long-horizon manipulation. It uses the instruction and current view to forecast visual features <strong>0.4, 0.8 and 1.6 seconds</strong> ahead, then plans the next movements of both arms.</p>
+      <p>WFAN0 is a vision-language-action model for long-horizon manipulation. Given an instruction and the current observation, it predicts visual features at three future times, <strong>T0, T1 and T2</strong>. The policy uses these forecasts to coordinate both arms across a sequence of actions.</p>
     </div>
         <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
       <figcaption>
         <strong id="take-title">Five bowls, two arms</strong>
-        <span>SO-101 &nbsp; / &nbsp; ROBOT RUN</span>
+        <span>ROBOT TEST</span>
       </figcaption>
-      <video id="foresight-video" width="768" height="432" src="assets/media/so101-five-bowls.mp4?v=064115" poster="assets/media/so101-five-bowls.jpg?v=064115" controls muted loop playsinline preload="metadata" aria-label="Two arms stack five bowls on the central plate, with overhead and wrist footage" aria-describedby="take-note">
-        <a href="assets/media/so101-five-bowls.mp4?v=064115">Open recording</a>
-      </video>
+      <div class="take-screen">
+        <video id="foresight-video" width="768" height="432" src="assets/media/report-v2/five-bowls.mp4?v=064115" poster="assets/media/report-v2/five-bowls.jpg?v=064115" controls muted loop playsinline preload="metadata" aria-label="Two arms stack five bowls on the central plate, with overhead and wrist footage" aria-describedby="take-note">
+          <a href="assets/media/report-v2/five-bowls.mp4?v=064115">Open recording</a>
+        </video>
+        <span class="take-rate" aria-label="Playback at 2.5 times real time">2.5×</span>
+      </div>
       <div class="take-controls" hidden>
         <button type="button" id="take-play" aria-controls="foresight-video">Play</button>
         <input type="range" id="take-progress" min="0" max="35.44" step="0.04" value="0" aria-label="Five-bowl playback position">
-        <span id="take-time">0:00 / 0:35 · Robot 0:00.0</span>
+        <span id="take-time">0:00 / 0:35</span>
         <button type="button" id="take-expand" aria-controls="foresight-video">Full screen</button>
       </div>
       <div class="take-points" id="take-points" role="group" aria-label="Jump to part of the run"></div>
-      <div class="film-speed"><div role="group" aria-label="Speed relative to the robot"><button type="button" data-robot-speed="1" aria-pressed="false">1× Real time</button><button type="button" data-robot-speed="2.5" aria-pressed="true">2.5×</button></div>
-      <p id="take-note"><span data-speed-copy>2.5× · 35.44 s</span><a class="synced-link" id="to-heat" href="#heatmap-replay">Sync heatmaps ↓</a></p></div>
-      <small class="film-note">WFAN0 stacks five bowls in 88.6 seconds. The overhead and wrist views play in sync.</small>
+      <p id="take-note"><span>Synchronized overhead and wrist views</span><a class="synced-link" id="to-heat" href="#heatmap-replay">Sync heatmaps ↓</a></p>
     </figure>
     <div class="cover-actions" id="highlights">
       <a class="motivation-jump" href="#motivation">Why WFAN0? <span aria-hidden="true">↓</span></a>
@@ -81,10 +67,11 @@
       <h2 id="motivation-title">Why WFAN0?</h2>
     </header>
     <div class="rationale-copy">
-      <p>In long-horizon manipulation, a vision-language-action (VLA) policy can generate an entire chunk of future commands from one observation. With action supervision alone, the policy must infer how the scene evolves indirectly from errors in those commands. <strong>WFAN0 makes visual change an explicit learning objective.</strong> Future observations supervise the predictor during training. At inference, the action expert can read the predicted spatial features directly.</p>
-      <p>A world model introduces a second problem. <strong>How should a dense sequence of commands draw on a small number of visual forecasts?</strong> Pooling every forecast into one global vector removes direct access to individual spatial locations. Assigning each command to the nearest forecast preserves timing but blocks access to the other horizons.</p>
-      <p>WFAN0 predicts visual features 0.4, 0.8 and 1.6 seconds ahead, retaining a spatial location and a time label for each region. <strong>The action expert reads this memory in two ways.</strong> One path uses the scheduled time of each of the 32 commands to extract a goal vector. The other uses the evolving action features to select relevant regions and horizons at each denoising step. Every command gains an explicit time reference while retaining access to all three forecasts.</p>
-      <p class="rationale-evidence">We measure forecast quality through <a href="#visual-evaluation">feature prediction error</a> and test how forecasts affect actions through <a href="#influence-paths">interventions on each path</a>.</p>
+      <p>Vision-language-action models such as <a href="https://arxiv.org/abs/2504.16054">π₀.₅</a> translate an instruction and visual observations into continuous actions. That mapping leaves a question implicit. <strong>How will the scene change as the robot moves?</strong> Action imitation teaches this relationship indirectly. In a long task, the state produced by one action determines where the next stage begins.</p>
+      <p><strong>How much physics must a robot describe explicitly before it can learn to move?</strong> Successive observations reveal how objects move relative to the arms and what changes around contact. We want the policy to use those cues without requiring separate labels for mass, friction or contact forces.</p>
+      <p>We introduce a world model that learns to predict visible changes directly. <strong>Many motions can lead to the same endpoint.</strong> Intermediate predictions give the action expert information about the direction and order of those changes. We call the three forecast times T0, T1 and T2, from nearest to farthest.</p>
+      <p>Forecasts need a stable visual reference. Methods such as <a href="https://arxiv.org/abs/2301.08243">I-JEPA</a> update target representations during training and use safeguards against representation collapse. WFAN0 uses a fixed <a href="https://arxiv.org/abs/2508.10104">DINOv3</a> encoder for its visual targets. The same encoder measures differences between scenes throughout training, so the predictor cannot lower its error by changing the target encoder.</p>
+      <p class="rationale-evidence">At T2, WFAN0 reduces <a href="#visual-evaluation">feature prediction error</a> in high-change regions by <strong>40.91%</strong> over carrying current features forward. In a controlled <a href="#velocity-comparison">LIBERO comparison</a>, adding T0 and T1 reduces six-axis velocity-field error by <strong>17.0%</strong> relative to T2 alone.</p>
     </div>
     <a class="model-jump" href="#architecture">See the architecture <span aria-hidden="true">↓</span></a>
   </div>
@@ -94,330 +81,179 @@
   <header id="dual-path" class="shell-stage model-opening">
     <div>
       <div class="issue">01 &nbsp; / &nbsp; WFAN0 architecture</div>
-      <h2>One shared memory, <br>two ways to read it</h2>
+      <h2>From visual forecasts <br>to coordinated action</h2>
     </div>
     <div class="model-intro">
-      <p>The dynamics memory D combines current visual features, predicted features and their differences. The blue path extracts goals by command time. The cyan path reads D through joint attention at each denoising step. They interact inside the action expert.</p>
-      <a href="#temporal">Equations for the three streams <span aria-hidden="true">↓</span></a>
+      <p>The world model forecasts how the scene will change. The action expert decides how both arms should move. A shared visual memory connects them, supplying goals for the sequence and spatial information the expert can revisit as the actions take shape.</p>
     </div>
   </header>
-<div class="shell-stage architecture-stage reveal">
-  <div class="stage-toolbar">
-    <div class="arch-mode"><div class="segmented" role="group" aria-label="Architecture mode"><button type="button" data-arch-mode="inference" aria-pressed="true">Inference · causal inputs</button><button type="button" data-arch-mode="training" aria-pressed="false">Training · supervision</button></div><span class="mono stage-meta" id="architecture-mode-note">Current and past observations only</span></div>
-    <div class="path-key" role="group" aria-label="Highlight a path in the diagram">
-      <button type="button" data-inspect="dual" aria-pressed="true">Both paths</button>
-      <button type="button" data-inspect="goal" aria-pressed="false"><i>01</i> Goal pool &amp; gates</button>
-      <button type="button" data-inspect="joint" aria-pressed="false"><i>02</i> Joint attention</button>
-    </div>
-  </div>
-<div class="arch-scroll">
-  <svg id="architecture-svg" class="architecture-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 625" role="group" aria-labelledby="arch-svg-title arch-svg-desc">
-    <title id="arch-svg-title">Dual-path future conditioning in WFAN0</title>
-    <desc id="arch-svg-desc">Shared memory D feeds two paths. FutureGoalPool produces 32 goal vectors for the per-layer gates. Condition keys and values from S, D and H enter joint attention alongside the current actions at each update. Training mode shows supervision and the gradient stop.</desc>
+<figure class="shell-stage system-map" id="framework" data-layer="all" aria-labelledby="map-label">
+  <figcaption>
+    <span id="map-label">WFAN0 &nbsp; / &nbsp; Observation to control</span>
+    <div class="switches" role="group" aria-label="Highlight a pathway"><button type="button" data-map-layer="all" aria-pressed="true">Overview</button><button type="button" data-map-layer="vision" aria-pressed="false">Forecast</button><button type="button" data-map-layer="motion" aria-pressed="false">Action</button><button type="button" data-map-layer="feedback" aria-pressed="false">Feedback</button></div>
+  </figcaption>
+  <svg viewBox="0 0 1200 444" class="map-wide" role="img" aria-label="The world model forecasts changes at T0, T1 and T2. The action expert uses these predictions, the task and recent state to generate actions. Execution brings a new observation.">
     <defs>
-      <pattern id="network-grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="var(--accent)" opacity=".12"/></pattern>
-      <pattern id="arch-grid-04" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="var(--horizon-near)" stroke="none"/></pattern><pattern id="arch-grid-08" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="var(--horizon-mid)" stroke="none"/></pattern><pattern id="arch-grid-16" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="3.1" height="3.1" rx=".45" fill="var(--horizon-far)" stroke="none"/></pattern>
-      <marker id="arrow-normal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--navy-450)"/></marker><marker id="arrow-goal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--goal)"/></marker><marker id="arrow-joint" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--joint)"/></marker><marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--purple)"/></marker>
+      <pattern id="wmGrid" width="10.33" height="10" patternUnits="userSpaceOnUse"><path d="M10.33 0H0V10" fill="none" stroke="#627c9e" stroke-width="1"/></pattern>
+      <radialGradient id="wmHalo0"><stop stop-color="#68afff" stop-opacity=".85"/><stop offset="1" stop-color="#68afff" stop-opacity="0"/></radialGradient><radialGradient id="wmHalo1"><stop stop-color="#27d7c2" stop-opacity=".85"/><stop offset="1" stop-color="#27d7c2" stop-opacity="0"/></radialGradient><radialGradient id="wmHalo2"><stop stop-color="#ac98fa" stop-opacity=".85"/><stop offset="1" stop-color="#ac98fa" stop-opacity="0"/></radialGradient>
+      <linearGradient id="wmPane" x2=".88" y2="1"><stop stop-color="#193358"/><stop offset="1" stop-color="#0d1e38"/></linearGradient>
+      <marker id="wmArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#78b8ff"/></marker>
     </defs>
-    <rect class="svg-grid-bg" width="1320" height="868" fill="url(#network-grid)"/>
-    <g class="stage-labels">
-      <text x="26" y="40" class="column-label" text-anchor="start">Observation encoders</text><text x="354" y="40" class="column-label" text-anchor="start">Shared forecasts</text><text x="704" y="40" class="column-label" text-anchor="start">Once per plan</text><text x="996" y="40" class="column-label" text-anchor="start">Each denoising update</text>
+    <g class="map-wires">
+      <path class="pulse vision" d="M216 206 H297"/>
+      <path class="pulse motion" d="M577 186 C616 186 625 161 666 161 M577 234 C616 234 625 258 666 258"/>
+      <path class="pulse motion" d="M912 206H984"/>
+      <path class="pulse motion minor" d="M126 106V63 Q126 44 146 44 H771Q790 44 790 63V88"/>
+      <path class="pulse feedback" d="M1077 314 V370 Q1077 391 1057 391 H148 Q126 391 126 370 V314"/>
     </g>
-    <rect class="expert-frame" x="992" y="66" width="304" height="508" rx="14"/>
-    <text x="1013" y="102" class="block-title" text-anchor="start">Action expert</text><text x="1275" y="101" class="read-code" text-anchor="end">18 layers</text>
-    <g class="edges">
-      <path class="flow-edge normal" data-route="s bridge" d="M304 121H354" marker-end="url(#arrow-normal)"/>
-      <path class="flow-edge normal" data-route="bridge" d="M490 166V210" marker-end="url(#arrow-normal)"/>
-      <path class="flow-edge normal" data-route="c bridge" d="M304 259H354" marker-end="url(#arrow-normal)"/>
-      <path class="flow-edge normal" data-route="c d" d="M328 259V379Q328 392 341 392H354" marker-end="url(#arrow-normal)"/>
-      <circle cx="328" cy="259" r="3.6" fill="var(--navy-450)"/>
-      <path class="flow-edge normal" data-route="bridge d" d="M490 304V356" marker-end="url(#arrow-normal)"/>
-      <path class="flow-edge normal" data-route="dual d goal joint act" d="M626 408H667"/>
-      <circle class="branch-origin" cx="667" cy="408" r="8"/>
+    <g class="map-node vision motion feedback">
+      <rect x="35" y="107" width="181" height="206" rx="15"/>
+      <g transform="translate(81 145)" class="ink"><path d="M8 9h18l7-8h22l8 8h18q7 0 7 7v39q0 7-7 7H8q-7 0-7-7V16q0-7 7-7Z"/><circle cx="45" cy="34" r="18"/><path d="M45 23q-11 0-11 11M72 20h5"/></g>
+      <text x="126" y="252">Observation</text>
+      <text x="126" y="284" class="map-sub">Images & state</text>
     </g>
-    <g class="edges" data-lane="goal">
-      <path class="flow-edge goal" data-route="dual d goal s h act" d="M667 401V202Q667 184 685 184H704" marker-end="url(#arrow-goal)"/>
-      <path class="flow-edge goal" data-route="dual goal act" d="M958 184H1012" marker-end="url(#arrow-goal)"/>
-      <path class="flow-edge goal" data-route="dual goal joint act" d="M1044 246V313" marker-end="url(#arrow-goal)"/>
+    <g class="map-node vision motion">
+      <rect x="298" y="89" width="279" height="242" rx="15"/>
+      <g transform="translate(347 176)" class="plane plane0">
+      <path d="M0 0 62 -25 62 55 0 80Z" fill="#0b1e36" stroke="currentColor" stroke-width="1.7"/>
+      <g transform="matrix(1,-.403,0,1,0,0)">
+        <path d="M0 0H62V80H0Z" fill="url(#wmGrid)" opacity=".76"/>
+        <path d="M1 58 C14 30 26 65 61 19" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="3 3" />
+        <circle cx="14" cy="46" r="23" fill="url(#wmHalo0)"/>
+        <circle cx="14" cy="46" r="4.5" fill="currentColor"/>
+      </g>
+      <text x="30" y="-27" class="map-code" text-anchor="middle">T0</text>
     </g>
-    <g class="edges" data-lane="joint">
-      <path class="flow-edge joint" data-route="dual d joint s h act" d="M675 408H704" marker-end="url(#arrow-joint)"/>
-      <path class="flow-edge joint" data-route="dual joint act" d="M958 408H1012" marker-end="url(#arrow-joint)"/>
+    <g transform="translate(407 169)" class="plane plane1">
+      <path d="M0 0 62 -25 62 55 0 80Z" fill="#0b1e36" stroke="currentColor" stroke-width="1.7"/>
+      <g transform="matrix(1,-.403,0,1,0,0)">
+        <path d="M0 0H62V80H0Z" fill="url(#wmGrid)" opacity=".76"/>
+        <path d="M1 58 C14 30 26 65 61 19" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="3 3" />
+        <circle cx="31" cy="42" r="23" fill="url(#wmHalo1)"/>
+        <circle cx="31" cy="42" r="4.5" fill="currentColor"/>
+      </g>
+      <text x="30" y="-27" class="map-code" text-anchor="middle">T1</text>
     </g>
-    <g class="edges">
-      <path class="flow-edge normal" data-route="dual goal joint act" d="M1144 451V487" marker-end="url(#arrow-normal)"/>
+    <g transform="translate(467 162)" class="plane plane2">
+      <path d="M0 0 62 -25 62 55 0 80Z" fill="#0b1e36" stroke="currentColor" stroke-width="1.7"/>
+      <g transform="matrix(1,-.403,0,1,0,0)">
+        <path d="M0 0H62V80H0Z" fill="url(#wmGrid)" opacity=".76"/>
+        <path d="M1 58 C14 30 26 65 61 19" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="3 3" />
+        <circle cx="48" cy="30" r="23" fill="url(#wmHalo2)"/>
+        <circle cx="48" cy="30" r="4.5" fill="currentColor"/>
+      </g>
+      <text x="30" y="-27" class="map-code" text-anchor="middle">T2</text>
     </g>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="s" aria-label="S · semantic encoder">
-      <rect class="block-bg" x="24" y="66" width="280" height="134" rx="11"/>
-      <text x="42" y="99" class="block-title" text-anchor="start">S · Semantics</text>
-      <g class="branch-tags" transform="translate(215 80)"><rect width="32" height="22" rx="5" fill="var(--lane-goal-bg)"/><rect x="38" width="32" height="22" rx="5" fill="var(--lane-joint-bg)"/><text x="16" y="16" class="key-goal" text-anchor="middle">01</text><text x="54" y="16" class="key-joint" text-anchor="middle">02</text></g>
-      <text x="42" y="127" class="read-text" text-anchor="start">Views, instruction and state</text>
-      <text x="42" y="154" class="read-code" text-anchor="start">π₀.₅ VLM  ·  224 × 224</text>
-      <text x="42" y="180" class="read-code" text-anchor="start">Layers 4 / 10 / 17 → 1024</text>
+      <text x="437" y="283">World model</text>
+      <text x="437" y="311" class="map-sub">Multi-horizon forecasts</text>
     </g>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="c" aria-label="C · Frozen DINOv3">
-      <rect class="block-bg" x="24" y="225" width="280" height="125" rx="11"/>
-      <text x="42" y="257" class="block-title" text-anchor="start">C · Current features</text>
-      <text x="42" y="283" class="read-text" text-anchor="start">Main view 256 × 256</text>
-      <text x="42" y="307" class="read-code" text-anchor="start">Frozen DINOv3 ViT-B/16</text>
-      <text x="42" y="332" class="read-code" text-anchor="start">256 patches × 768</text>
+    <g class="map-node motion">
+      <rect x="667" y="89" width="245" height="242" rx="15"/>
+      <g fill="none">
+        <path stroke="#70b4ff" stroke-width="1.3" opacity="0.4" d="M718 168 C768 155 802 273 861 171"/>
+      <path stroke="#42dfcc" stroke-width="1.3" opacity="0.4" d="M718 179 C768 170 802 259 861 181"/>
+      <path stroke="#70b4ff" stroke-width="1.3" opacity="0.4" d="M718 190 C768 185 802 245 861 191"/>
+      <path stroke="#42dfcc" stroke-width="3" opacity="1" d="M718 201 C768 200 802 231 861 201"/>
+      <path stroke="#70b4ff" stroke-width="1.3" opacity="0.4" d="M718 212 C768 215 802 217 861 211"/>
+      <path stroke="#42dfcc" stroke-width="1.3" opacity="0.4" d="M718 223 C768 230 802 203 861 221"/>
+      <path stroke="#70b4ff" stroke-width="1.3" opacity="0.4" d="M718 234 C768 245 802 189 861 231"/>
+      <path stroke="#42dfcc" stroke-width="1.3" opacity="0.4" d="M718 245 C768 260 802 175 861 241"/>
+      </g>
+      <text x="790" y="130" class="map-code">Goal guidance</text>
+      <text x="790" y="283">Action expert</text>
+      <text x="790" y="311" class="map-sub">Adaptive readout</text>
     </g>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="h" aria-label="H · Causal state history">
-      <rect class="block-bg" x="24" y="380" width="280" height="194" rx="11"/>
-      <text x="42" y="413" class="block-title" text-anchor="start">H · State history</text>
-      <g class="branch-tags" transform="translate(215 394)"><rect width="32" height="22" rx="5" fill="var(--lane-goal-bg)"/><rect x="38" width="32" height="22" rx="5" fill="var(--lane-joint-bg)"/><text x="16" y="16" class="key-goal" text-anchor="middle">01</text><text x="54" y="16" class="key-joint" text-anchor="middle">02</text></g>
-      <text x="42" y="442" class="read-text" text-anchor="start">Up to 8 states · axis mask</text>
-      <path class="time-axis" d="M51 472H275"/><circle class="state-sample" cx="51" cy="472" r="4" opacity="0.38"/><circle class="state-sample" cx="83" cy="472" r="4" opacity="0.47"/><circle class="state-sample" cx="115" cy="472" r="4" opacity="0.55"/><circle class="state-sample" cx="147" cy="472" r="4" opacity="0.64"/><circle class="state-sample" cx="179" cy="472" r="4" opacity="0.72"/><circle class="state-sample" cx="211" cy="472" r="4" opacity="0.81"/><circle class="state-sample" cx="243" cy="472" r="4" opacity="0.89"/><circle class="state-sample" cx="275" cy="472" r="4" opacity="0.98"/>
-      <text x="43" y="499" class="read-code" text-anchor="start">−0.7 s</text>
-      <text x="284" y="499" class="read-code" text-anchor="end">0 s</text>
-      <text x="42" y="526" class="read-code" text-anchor="start">1 layer · 4 attention heads</text>
-      <text x="42" y="551" class="read-code" text-anchor="start">8 × 32 → 8 × 1024</text>
+    <g class="map-node motion feedback">
+      <rect x="986" y="107" width="179" height="206" rx="15"/>
+      <path d="M1019 180 Q1050 146 1080 169 T1140 171" class="ink" stroke-dasharray="3 7"/>
+      <g fill="#4aded2"><circle cx="1020" cy="226" r="4"/><circle cx="1032" cy="223.4116246611696" r="2.4"/><circle cx="1044" cy="216.16185917503728" r="2.4"/><circle cx="1056" cy="205.69417386441907" r="2.4"/><circle cx="1068" cy="194.09274553797974" r="2.4"/><circle cx="1080" cy="183.66748580920878" r="2.4"/><circle cx="1092" cy="176.4941243075564" r="2.4"/><circle cx="1104" cy="174.00091887974511" r="2.4"/><circle cx="1116" cy="176.68428117531218" r="2.4"/><circle cx="1128" cy="184.00993821033506" r="2.4"/><circle cx="1140" cy="194.51930921479973" r="4"/></g>
+      <text x="1076" y="252">Actions</text>
+      <text x="1076" y="284" class="map-sub">Execute prefix</text>
     </g>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="bridge" aria-label="Time-conditioned bridge">
-      <rect class="block-bg" x="354" y="66" width="272" height="100" rx="11"/>
-      <text x="372" y="98" class="block-title" text-anchor="start">Temporal bridge</text>
-      <text x="372" y="125" class="read-text" text-anchor="start">Semantics S + horizon τ</text>
-      <text x="372" y="149" class="read-code" text-anchor="start">3 × 32 latent codes</text>
+    <g class="map-notes motion vision">
+      <rect x="286" y="26" width="305" height="36" rx="18"/>
+      <text x="438" y="50">Task context & recent state</text>
     </g>
-    <text x="505" y="191" class="edge-symbol" text-anchor="start">z<tspan baseline-shift="sub" font-size="72%">τ</tspan></text>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="bridge" aria-label="Frozen LAM decoder">
-      <rect class="block-bg" x="354" y="210" width="272" height="94" rx="11"/>
-      <text x="372" y="241" class="block-title" text-anchor="start">Frozen LAM decoder</text>
-      <text x="372" y="266" class="read-code" text-anchor="start">P<tspan baseline-shift="sub" font-size="72%">τ</tspan> = Decoder(C, z<tspan baseline-shift="sub" font-size="72%">τ</tspan>)</text>
-      <text x="372" y="288" class="read-code" text-anchor="start">All horizons share C</text>
-    </g>
-    <text x="507" y="334" class="edge-symbol" text-anchor="start">P<tspan baseline-shift="sub" font-size="72%">τ</tspan></text>
-    <g class="arch-node map-block map-memory" role="button" tabindex="0" data-node="d" aria-label="D · Shared dynamic memory">
-      <rect class="block-bg" x="354" y="356" width="272" height="218" rx="11"/>
-      <text x="372" y="387" class="block-title" text-anchor="start">D · Shared memory</text>
-      <text x="372" y="411" class="read-code" text-anchor="start">[ C, P<tspan baseline-shift="sub" font-size="72%">τ</tspan>, P<tspan baseline-shift="sub" font-size="72%">τ</tspan> − C ]</text>
-      <rect class="token-field" x="388" y="452" width="32" height="32" style="fill:url(#arch-grid-04);stroke:none"/><text x="404" y="507" class="grid-mark" text-anchor="middle">0.4 s</text><rect class="token-field" x="468" y="452" width="32" height="32" style="fill:url(#arch-grid-08);stroke:none"/><text x="484" y="507" class="grid-mark" text-anchor="middle">0.8 s</text><rect class="token-field" x="536" y="420" width="64" height="64" style="fill:url(#arch-grid-16);stroke:none"/><text x="568" y="507" class="grid-mark" text-anchor="middle">1.6 s</text>
-      <text x="490" y="532" class="read-code" text-anchor="middle">64 + 64 + 256</text>
-      <text x="490" y="555" class="memory-total" text-anchor="middle">384 tokens × 1024</text>
-    </g>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="goal" data-lane="goal" aria-label="Path 01 · FutureGoalPool">
-      <rect class="block-bg" x="704" y="66" width="254" height="204" rx="11"/>
-      <text x="722" y="97" class="path-no" text-anchor="start">01  /  TIMED GOALS</text>
-      <text x="722" y="130" class="block-title" text-anchor="start">FutureGoalPool</text>
-      <text x="722" y="160" class="read-text" text-anchor="start">S, H summaries + time tᵢ</text>
-      <text x="722" y="185" class="read-code" text-anchor="start">4 heads read all of D</text>
-      <path d="M724.0 204v16M730.7 204v16M737.4 204v16M744.1 204v16M750.8 204v16M757.5 204v16M764.2 204v16M770.9 204v16M777.6 204v16M784.3 204v16M791.0 204v16M797.7 204v16M804.4 204v16M811.1 204v16M817.8 204v16M824.5 204v16M831.2 204v16M837.9 204v16M844.6 204v16M851.3 204v16M858.0 204v16M864.7 204v16M871.4 204v16M878.1 204v16M884.8 204v16M891.5 204v16M898.2 204v16M904.9 204v16M911.6 204v16M918.3 204v16M925.0 204v16M931.7 204v16" class="goal-ticks"/>
-      <text x="722" y="249" class="read-code" text-anchor="start">32 goals gᵢ × 1024</text>
-    </g>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="joint" data-lane="joint" aria-label="Path 02 · Condition K/V cache">
-      <rect class="block-bg" x="704" y="315" width="254" height="259" rx="11"/>
-      <text x="722" y="346" class="path-no" text-anchor="start">02  /  JOINT READOUT</text>
-      <text x="722" y="379" class="block-title" text-anchor="start">Condition K/V cache</text>
-      <text x="722" y="408" class="read-text" text-anchor="start">S, D and H share context</text>
-      <rect class="kv-chip" x="722" y="427" width="64" height="32" rx="5"/><text x="754" y="449" class="kv-label" text-anchor="middle">S</text><rect class="kv-chip" x="798" y="427" width="64" height="32" rx="5"/><text x="830" y="449" class="kv-label" text-anchor="middle">D</text><rect class="kv-chip" x="874" y="427" width="64" height="32" rx="5"/><text x="906" y="449" class="kv-label" text-anchor="middle">H</text>
-      <text x="722" y="487" class="read-code" text-anchor="start">One K/V pair per layer</text>
-      <text x="722" y="514" class="read-code" text-anchor="start">No noisy action inputs</text>
-      <text x="722" y="544" class="read-code" text-anchor="start">Reused for 10 updates</text>
-    </g>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="goal" data-lane="goal" aria-label="Path 01 · Layer gate">
-      <rect class="block-bg" x="1012" y="124" width="264" height="122" rx="11"/>
-      <text x="1030" y="156" class="block-title" text-anchor="start">01 · Layer gate</text>
-      <text x="1030" y="186" class="read-code" text-anchor="start">cℓ,i = c + tanh(γℓ) · gᵢ</text>
-      <text x="1030" y="216" class="read-text" text-anchor="start">Modulate action features</text>
-    </g>
-    <text x="1061" y="285" class="action-link" text-anchor="start">Query from modulated A</text>
-    <g class="arch-node map-block " role="button" tabindex="0" data-node="joint" data-lane="joint" aria-label="Path 02 · Joint attention">
-      <rect class="block-bg" x="1012" y="313" width="264" height="138" rx="11"/>
-      <text x="1030" y="345" class="block-title" text-anchor="start">02 · Joint attention</text>
-      <text x="1030" y="374" class="read-text" text-anchor="start">8 heads · joint softmax</text>
-      <text x="1030" y="403" class="read-code" text-anchor="start">Q(Aᵤ) → [S, D, H, Aᵤ]</text>
-      <text x="1030" y="431" class="read-code" text-anchor="start">New weights at each layer</text>
-    </g>
-    <g class="arch-node map-block map-result" role="button" tabindex="0" data-node="act" aria-label="Flow matching output">
-      <rect class="block-bg" x="1012" y="487" width="264" height="69" rx="11"/>
-      <text x="1144" y="515" class="result-label" text-anchor="middle">32 action targets</text>
-      <text x="1144" y="540" class="result-meta" text-anchor="middle">Flow matching · 10 Euler steps</text>
-    </g>
-    <text x="24" y="606" class="diagram-key" text-anchor="start">Both paths use S and H and share the same three-horizon memory D.</text>
-    <text x="1296" y="606" class="diagram-key" text-anchor="end">τ forecast horizon · tᵢ command time · u flow time</text>
-    <g class="train-only" hidden><rect class="training-region" x="12" y="646" width="1296" height="196" rx="10"/><text class="training-heading" x="30" y="675">TRAINING-ONLY SUPERVISION</text>
-<path class="teacher-path" d="M250 742H288M505 742H535M725 742H758" marker-end="url(#arrow-purple)"/>
-<g class="teacher-node"><rect x="28" y="700" width="222" height="102" rx="6"/><text class="node-title" x="44" y="729">Actual future frames</text><text class="node-sub" x="44" y="756">o<tspan baseline-shift="sub" font-size="70%">t+τ</tspan> · τ = 0.4 / 0.8 / 1.6</text><text class="node-meta" x="44" y="782">Supervision only</text></g>
-<g class="teacher-node"><rect x="288" y="700" width="217" height="102" rx="6"/><text class="node-title" x="305" y="729">Frozen vision teacher</text><text class="node-sub" x="305" y="756">DINOv3(o<tspan baseline-shift="sub" font-size="70%">t+τ</tspan>)</text><text class="node-meta" x="305" y="782">no_grad · valid-future masks</text></g>
-<g class="teacher-node"><rect x="535" y="700" width="190" height="102" rx="6"/><text class="node-title" x="551" y="729">LAM posterior</text><text class="node-sub" x="551" y="756">(C, future) → z*</text><text class="node-meta" x="551" y="782">no_grad</text></g>
-<g class="teacher-node"><rect x="758" y="700" width="227" height="102" rx="6"/><text class="node-title" x="775" y="729">Lflow + .05 Ldyn + .01 Lz</text><text class="node-sub" x="775" y="749">Forecast / posterior /<tspan x="775" y="765">action targets</tspan></text><text class="node-meta" x="775" y="787">World losses train the bridge</text></g>
-<g class="teacher-node"><rect x="1015" y="700" width="278" height="102" rx="6"/><text class="node-title" x="1032" y="729">Optional endpoint estimator F</text><text class="node-sub" x="1032" y="756">(C, H, A*) → latent</text><text class="node-meta" x="1032" y="782">Recipe-dependent supervision</text></g>
-      <path class="teacher-path gradient" d="M871 700V631H646V417"/>
-      <path class="teacher-path gradient" d="M646 399V256H626" marker-end="url(#arrow-purple)"/>
-      <path class="teacher-path gradient" d="M540 210V166" marker-end="url(#arrow-purple)"/>
-      <text x="1293" y="632" class="edge-label teacher-text" text-anchor="end">World losses → frozen decoder → bridge</text>
-      <g class="detach-marker"><circle cx="490" cy="330" r="10"/><path d="M484 330H496M490 324V330"/><text x="474" y="334" text-anchor="end">Stop action grad</text></g>
+    <g class="map-notes feedback">
+      <rect x="460" y="372" width="280" height="38" rx="19"/>
+      <text x="600" y="398">Replan on new observations</text>
     </g>
   </svg>
-</div>
-<div class="arch-compact" role="group" aria-label="Dual-path architecture">
-  <div class="map-inputs">
-    <button type="button" data-node="s"><b>S · Semantics</b><span>Views, task and state</span></button>
-    <button type="button" data-node="h"><b>H · History</b><span>Up to 8 states</span></button>
-    <button type="button" data-node="c"><b>C · Features</b><span>DINOv3 · 256 × 768</span></button>
-    <button type="button" data-node="bridge"><b>Temporal bridge</b><span>S + τ → z<sub>τ</sub></span></button>
-  </div>
-  <div class="compact-forecast">Frozen LAM decoder &nbsp; (C, z<sub>τ</sub>) → P<sub>τ</sub></div>
-  <button type="button" data-node="d"><b>D · Shared dynamic memory</b><span>[ C, P<sub>τ</sub>, P<sub>τ</sub> − C ] &nbsp; · &nbsp; 384 tokens<br>0.4 s &nbsp; / &nbsp; 0.8 s &nbsp; / &nbsp; 1.6 s</span></button>
-  <svg class="wire-fork" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M150 0V7Q150 14 143 14H80Q73 14 73 21V31" stroke="var(--goal)"/>
-    <path d="M150 0V7Q150 14 157 14H220Q227 14 227 21V31" stroke="var(--joint)"/>
-  </svg>
-  <div class="compact-paths">
-    <button type="button" data-node="goal" data-lane="goal"><b>01 · Goal pool</b><span>S, H and time tᵢ<br>query D → 32 goals</span></button>
-    <button type="button" data-node="joint" data-lane="joint"><b>02 · K/V cache</b><span>S, D, H interact<br>Cache K/V per layer</span></button>
-  </div>
-  <div class="compact-expert">
-    <strong>Action expert · 18 layers</strong>
-    <div class="compact-paths">
-      <button type="button" data-node="goal" data-lane="goal"><b>Layer gate</b><span>Goal gᵢ modulates<br>action i</span></button>
-      <span aria-hidden="true">→</span>
-      <button type="button" data-node="joint" data-lane="joint"><b>Joint attention</b><span>Actions attend to<br>S, D, H and actions</span></button>
-    </div>
-    <button type="button" data-node="act"><b>32 action targets</b><span>Flow matching · 10 Euler steps</span></button>
-  </div>
-  <div class="compact-training train-only" hidden><b>Training and gradients</b>
-    <p>Future frames supply training targets via frozen DINOv3 and the LAM posterior. World losses reach the bridge through the frozen decoder. Action gradients stop at P → D.</p>
-    <span>Lflow + 0.05 Ldyn + 0.01 Lz</span>
-    <p>The optional endpoint loss for F depends on the training recipe.</p>
-  </div>
-</div>
-  <div class="arch-inspector">
-    <div class="arch-node-tabs" role="group" aria-label="Explore diagram nodes">
-      <button type="button" data-inspect="s" aria-pressed="false">S Semantics</button><button type="button" data-inspect="c" aria-pressed="false">C Features</button><button type="button" data-inspect="h" aria-pressed="false">H History</button><button type="button" data-inspect="bridge" aria-pressed="false">Bridge &amp; LAM</button><button type="button" data-inspect="d" aria-pressed="false">D Memory</button><button type="button" data-inspect="act" aria-pressed="false">Actions</button>
-    </div>
-    <div class="inspector-copy" aria-live="polite">
-      <div class="inspector-heading"><span class="eyebrow" id="inspector-shape"></span><h3 id="inspector-title"></h3><a class="inspector-link" id="inspector-evidence" href="#readout-study"></a></div>
-      <div><p id="inspector-description"></p><div class="formula" id="inspector-formula"></div><small id="inspector-note"></small></div>
-    </div>
-  </div>
-</div>
-<div class="shell-stage path-guide reveal">
-    <article data-lane="goal"><h3><span>01</span> One goal per action</h3><p>FutureGoalPool combines task semantics, state history and each scheduled time into 32 queries. Each can read all three horizons. The resulting goal vectors are computed once per plan. Each of the 18 expert layers has its own gate for these goals.</p><a href="#attention">Explore all 32 goal queries ↓</a></article>
-    <article data-lane="joint"><h3><span>02</span> A fresh read at every update</h3><p>At each of 10 denoising steps, every layer uses goal-modulated actions to query semantics, dynamic memory, history and the current actions together. The first three streams supply reusable keys and values. Attention weights can change as the actions evolve.</p><a href="#joint-attention">Explore attention across 18 layers ↓</a></article>
-  </div>
-  <div class="shell-stage tools-bar">
-<div class="chapter-topics" role="navigation" aria-label="Architecture and training">
-  <a href="#inputs">Inputs</a>
-  <a href="#time-bridge">Time bridge</a>
-  <a href="#expert-training">Initialization</a>
-  <a href="#training">Objectives</a>
-  <a href="#gradient-routes">Gradients</a>
-</div>
-    <button id="expand-report" type="button" aria-pressed="false" hidden>Expand supporting material</button>
-  </div>
+  <ol class="map-small">
+    <li class="vision motion feedback"><b>Task and observations</b><span>Instruction, images and recent state</span></li>
+    <li class="vision motion"><b>World model</b><span class="pills"><i>T0</i><i>T1</i><i>T2</i></span></li>
+    <li class="motion"><b>Action expert</b><span>Goal guidance and adaptive readout</span></li>
+    <li class="motion feedback"><b>Actions</b><span>Execute the first part</span></li>
+    <li class="feedback"><span>↻ &nbsp; Replan on new observations</span></li>
+  </ol>
+</figure>
 <div class="open-study" id="initialization">
-  <div class="fold-body">
-<div class="shell-stage r-section component-origins"><div class="r-lineage"><article><span>π₀.₅</span><h3>Understand the task</h3><p>The pretrained vision-language backbone encodes the instruction, camera views and current state together. The bridge and action expert share features drawn from several layers.</p><small>Backbone initialization</small></article><article><span>LaWAM</span><h3>Predict visual change</h3><p>The latent action model supplies a frozen decoder. A time-conditioned bridge predicts three latent actions. The decoder maps each one and the current DINOv3 features to a future feature map.</p><small>Visual forecasting</small></article><article><span>WFAN0</span><h3>Guide motion in two ways</h3><p>A new expert uses semantics S, dynamic memory D and about 0.7 s of state history H. A goal pool conditions each position. Joint attention revisits the forecasts during denoising.</p><small>Action generation</small></article></div></div>
-<article class="shell-prose narrative" id="inputs">
+<div class="fold-body">
+<article id="inputs" class="shell-prose narrative">
   <div class="study-kicker">01.1　Conditioning</div>
-  <h3>What semantics, dynamics and history contribute</h3>
-  <p>The action expert needs the task constraints, a spatial account of how the scene may change and a record of recent motion. Each has its own temporal structure. The instruction and current observation define the task context. Forecasts are indexed by location and future offset, while past states are indexed by observation time. WFAN0 encodes these inputs as three streams, S, D and H, and maps each to a common width of 1,024.</p>
-  <p><strong>The semantic stream S represents the task in its current context.</strong> The vision-language backbone jointly encodes the instruction, camera views and current state. We take features from layers 4, 10 and 17, counting from zero, normalize and project each set, then mix them with learned weights. The time bridge and the action expert share these features, so the instruction conditions both forecasting and control.</p>
-  <p><strong>The dynamics stream D represents local changes at multiple horizons.</strong> At each spatial location, the reader concatenates current features C, predicted features P<sub>τ</sub> and their difference P<sub>τ</sub> − C along the channel dimension. The reader applies layer normalization, a linear projection and a SiLU activation, then adds spatial and horizon encodings. Retaining both C and P<sub>τ</sub> gives the reader access to each state. The residual makes the direction and magnitude of change in feature space directly available.</p>
-  <p><strong>The history stream H describes recent motion.</strong> The same joint positions can occur during motion in different directions. The encoder reads the eight most recent states in order, spanning about 0.7 seconds. Relative time encodings specify the age of each state, and a validity mask excludes padding. The expert uses this history to condition its next sequence of control targets.</p>
+  <h3>Task intent, scene dynamics and recent motion</h3>
+  <p>One image can support many tasks, and one instruction calls for different movements as execution progresses. WFAN0 gives the action expert three complementary sources of information.</p>
+  <p><strong>The semantic stream S defines the goal.</strong> Selected features from the vision-language model connect the instruction to the current scene. Forecasting and control share this context so they can focus on the same task.</p>
+  <p><strong>The dynamics stream D describes change.</strong> It preserves where changes are expected and in what order. The expert can distinguish imminent motion from a more distant spatial goal.</p>
+  <p><strong>The history stream H supplies motion context.</strong> Recent states describe how the robot arrived at its current pose. Similar views can conceal different movement directions or stages of execution. History helps the policy continue the motion already under way.</p>
 </article>
-<article class="shell-prose narrative" id="time-bridge">
-  <div class="study-kicker">01.2　Forecasting</div>
-  <h3>Predicting three future states in parallel from one observation</h3>
-  <p>The forecasting branch needs a common spatial frame for comparing features across time. The vision-language backbone receives 224 × 224 images from multiple views. A frozen DINOv3 ViT-B/16 separately encodes a 256 × 256 image from the primary camera. Each 16 × 16 pixel patch produces a 768-dimensional vector. The full 16 × 16 grid gives current features C with 256 spatially indexed vectors.</p>
-  <p>For each horizon τ, the time bridge combines an encoding of the offset with task semantics to query S and predict a 32-dimensional latent action z<sub>τ</sub>. This code represents visual change over that interval. A frozen latent action model (LAM) decoder combines C with z<sub>τ</sub> to produce P<sub>τ</sub>, a forecast with the same shape as C. This operation stays in feature space and requires no rendering of future images.</p>
-  <p>On a 50 ms action grid, the 0.4, 0.8 and 1.6 second horizons correspond to positions 8, 16 and 32. All three forecasts start from C. The decoder combines C directly with the latent action for 1.6 seconds, so errors in the earlier forecasts do not propagate through a recurrent rollout.</p>
-  <p>Each planning cycle starts with visual forecasting. For a fixed observation and instruction, changing the initial action noise changes the starting point for denoising while leaving the three forecasts unchanged. The expert can query them throughout denoising. A new observation refreshes the forecasts at the next planning cycle.</p>
+<article id="world-model" class="shell-prose narrative">
+  <div class="study-kicker">01.2　Visual forecasting</div>
+  <h3>Predicting the path toward a goal</h3>
+  <p>From the same observation, the world model forecasts visual features at T0, T1 and T2. The forecasts share the task context and a spatial frame of reference. Together they describe where a change begins, how it develops and what the scene may look like farther ahead.</p>
+  <p>Feature prediction lets the model focus on spatial structure and relationships without rendering a video frame by frame. Retaining that structure also makes a forecast reusable. As a task progresses, different actions can draw on different parts of the same prediction.</p>
 </article>
-<article class="shell-prose narrative" id="time-queries">
+<article id="action-query" class="shell-prose narrative">
   <div class="study-kicker">01.3　Action queries</div>
-  <h3>Command time and denoising time play different roles</h3>
-  <p>Two time variables govern action generation. The scheduled execution time t<sub>i</sub> identifies command i within the chunk. Flow time u describes the progress of the entire sequence from noise to control targets. Each denoising step updates all 32 commands together while every t<sub>i</sub> remains fixed.</p>
-  <p><strong>The first path queries memory by command time.</strong> FutureGoalPool combines summaries of task semantics and state history with an encoding of t<sub>i</sub>. Four attention heads distribute weights over all 384 positions in D to extract a 1,024-dimensional goal vector g<sub>i</sub>. A command scheduled between two forecasts can still draw on all three. Each of the 18 expert layers learns a gate that controls how strongly the goal modulates its action features.</p>
-  <p><strong>The second path queries memory with the current action features.</strong> Across 10 denoising steps, g<sub>i</sub> remains fixed while the action features it modulates evolve with u. Each layer uses those features to query semantics, dynamics, history and the action sequence jointly. We test whether the policy depends on precise query timing through <a href="#goal-intervention">goal-pool interventions</a> and compare the two readouts with <a href="#influence-paths">path-specific interventions</a>.</p>
+  <h3>One forecast supports both guidance and refinement</h3>
+  <p>An action sequence needs an overall direction as well as local constraints. A goal pool gives the sequence a temporal reference, so each action can draw on the part of the forecast most relevant to its stage.</p>
+  <p>As the proposed movement takes shape, the action expert revisits the visual memory through joint attention. The initial goals remain available while later updates can use different spatial cues. These complementary uses of memory help keep a sequence coherent while allowing local adjustments.</p>
 </article>
-<article class="shell-prose narrative" id="expert-training">
-  <div class="study-kicker">01.4　Initialization</div>
-  <h3>Connecting pretrained representations to a new action expert</h3>
-  <p>We initialize the vision-language backbone from <a href="https://arxiv.org/abs/2504.16054">π₀.₅</a> to reuse its joint representation of images, instructions and state. The forecasting branch inherits a pretrained latent action model and its visual decoder. The time bridge and 18-layer action expert start from random weights. The bridge learns to predict change from task semantics, and the expert learns to generate continuous actions conditioned on those predictions.</p>
-  <p>This initialization separates the representations we inherit from the control mapping we need to learn. With the backbone and latent action model fixed, demonstrations can still train the time bridge and action expert. The <a href="#libero-frozen">frozen-backbone experiment</a> tests whether the new modules can learn prediction and control in this fixed feature space.</p>
+<article id="expert-training" class="shell-prose narrative">
+  <div class="study-kicker">01.4　Model initialization</div>
+  <h3>Reuse perception and learn control from scratch</h3>
+  <p><strong>WFAN0 reuses the vision-language backbone of π₀.₅ and trains a new action expert from scratch.</strong> Pretraining supplies object recognition, spatial features and language grounding. A pretrained latent action model describes visual change. The new control policy can therefore learn with access to forecasts from the outset.</p>
+  <p>This separation lets us ask <strong>how much a new controller can learn from fixed representations.</strong> In a separate LIBERO experiment, we kept the vision-language backbone and latent action model frozen and trained only the new forecasting and control modules. A single policy averaged <strong>83.25% success</strong> across four suites.</p>
+  <p>The new expert can turn existing visual knowledge into continuous control. Separating perception, forecasting and action generation also leaves room to improve each part independently.</p>
 </article>
-<article class="shell-prose narrative" id="adaptation">
-  <div class="study-kicker">01.5　Embodiments</div>
-  <h3>Time and control dimensions across robot embodiments</h3>
-  <p>A shared action interface has two distinct axes. A chunk has 32 positions in time, each with room for 32 control coordinates. Each robot uses its own joint mapping, normalization parameters and validity mask. The loss covers only valid coordinates and time positions so padding carries no control target.</p>
-  <p>Mid-training covered nine robot embodiments. We froze the vision-language backbone and latent action model, trained the time bridge, readout modules and action expert, then used the resulting weights for adaptation. We first specify the target robot’s state and action interface, then adapt the policy with demonstrations from that robot. A common tensor shape supports parameter reuse while each robot’s interface defines the meaning and scale of its controls.</p>
-</article>
-  </div>
-</div>
-<div id="train-detail" class="open-study training-notes">
-<article class="shell-prose narrative" id="training">
-  <div class="study-kicker">01.6　Training objectives</div>
-  <h3>Three training signals from a single time window</h3>
-  <p>The observation time t separates the policy inputs from its prediction targets. Inputs include the instruction, current images and state history through t. Each training window also provides a demonstrated action chunk starting at t and observations at the specified future offsets. The chunk supplies the flow-matching target. The future observations supervise the bridge in both feature space and latent action space. At inference the model predicts those representations from current and past information alone.</p>
-  <p><strong>The action loss L<sub>flow</sub></strong> teaches the model to recover a demonstrated action chunk from noise. Let A* denote the demonstration and ε standard Gaussian noise. During training we sample x<sub>u</sub> = (1 − u)A* + uε with u = 0.999 × Beta(1.5, 1) + 0.001. From that mixture the model estimates the velocity ε − A*. We normalize the loss over valid action coordinates and time steps within each sample, then average across samples.</p>
-  <p><strong>The visual loss L<sub>dyn</sub></strong> compares the forecast P<sub>τ</sub> with features from the same DINOv3 encoder applied to the observed future frame. <strong>The latent loss L<sub>z</sub></strong> aligns the time bridge with the teacher’s latent action inferred from the observed pair of frames. One loss assesses the decoded scene prediction and the other constrains its internal representation. The base training objective combines all three terms below.</p>
-<div class="objective-math" role="group" aria-label="Base training objective"><div class="formula">L<sub>base</sub> = L<sub>flow</sub> + 0.05 L<sub>dyn</sub> + 0.01 L<sub>z</sub><br>L<sub>dyn</sub> = masked MSE(P<sub>τ</sub>, DINOv3(o<sub>t+τ</sub>))<br>L<sub>z</sub> = masked MSE(z<sub>τ</sub>, z<sub>posterior,τ</sub>)</div></div>
-</article>
-<article class="shell-prose narrative" id="gradient-routes">
-  <h3>How freezing weights and stopping gradients affect learning</h3>
-  <p><strong>Gradients can pass through the frozen decoder.</strong> Its parameters stay fixed, but the forecast P<sub>τ</sub> still depends on the input z<sub>τ</sub>. Backpropagating the visual prediction loss through this dependence updates the time bridge that produced z<sub>τ</sub>. The latent action loss supervises the same bridge directly through z<sub>τ</sub>.</p>
-  <p><strong>A gradient stop limits where the action loss can act.</strong> WFAN0 detaches P<sub>τ</sub> as it constructs D. The action loss can train the dynamics reader, goal pool and action expert. The stop prevents that loss from reaching the decoder or time bridge along the forecast path. When a training stage unfreezes the backbone, the action loss can still update it through the semantic stream S.</p>
-  <p>The model masks forecast targets and action targets independently. Near an episode boundary, observations at longer horizons can be missing while nearer targets are still available. Training checks future-frame availability separately for each horizon and retains valid action positions. This preserves supervision near the end of a trajectory without treating padded frames as observations.</p>
-<details class="boundary"><summary>Gradient paths and supervision targets</summary>
-<div class="technical-table-wrap"><table><thead><tr><th scope="col">Path</th><th scope="col">Gradient behavior</th></tr></thead><tbody><tr><th scope="row">World supervision → bridge</th><td>The decoder weights remain frozen, but backpropagation through the decoder trains the latent bridge. World losses may also train shared semantics when enabled by the recipe.</td></tr><tr><th scope="row">Action loss → D reader</th><td>P is detached before the dynamics reader. Action loss trains the reader and expert without reaching the bridge through this predicted-feature path.</td></tr><tr><th scope="row">Action loss → S / VLM</th><td>The semantic route remains trainable when the stage unfreezes the VLM. Detaching P does not freeze all shared semantic learning.</td></tr><tr><th scope="row">Target construction</th><td>DINO features and posterior latent targets are computed without gradients. Future observations and complete demonstration chunks are training-only supervision.</td></tr></tbody></table></div>
-</details>
-<details class="boundary"><summary>Optional endpoint estimator and loss weights</summary>
-<p>During training, the optional endpoint estimator F maps current visual features, causal history and the complete action chunk to a latent code. The RoboSPA configuration sets the estimator’s supervision weight λ<sub>F</sub> to 0.01 and the action alignment weight λ<sub>align</sub> to 0. The LIBERO configuration freezes an external estimator F and sets λ<sub>align</sub> to 0.05.</p>
-</details>
+<article id="joint-training" class="shell-prose narrative">
+  <div class="study-kicker">01.5　Joint training</div>
+  <h3>Learning forecasts and actions from the same demonstration</h3>
+  <p>A demonstration records both how the robot moves and how the scene changes afterward. WFAN0 learns from both signals. Demonstrated actions supervise control, later observations provide visual targets, and changes across observations help the model learn an internal representation of motion.</p>
+  <p>During training, later frames reveal which changes actually took place. At execution time the policy makes its own forecasts using the instruction, current observation and recent states. A single decision can then draw on patterns learned across time.</p>
 </article>
 </div>
-<details class="inplace paper-inset" id="architecture-math">
-  <summary class="shell-stage"><span class="fold-code">Equations</span><span class="fold-title">How the three streams interact</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body paper">
-<div class="shell-prose architecture-footnote"><details class="boundary"><summary>Attention direction and frozen parameters</summary><div class="attention-explainer"><table class="attention-matrix"><caption>Rows are queries and columns are keys. Validity masks also apply.</caption><thead><tr><th>↓ / →</th><th>S</th><th>D</th><th>H</th><th>A</th></tr></thead><tbody><tr><th>S</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>D</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>H</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="deny">0</td></tr><tr><th>A</th><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td><td class="permit">1</td></tr></tbody></table><p>Semantics, dynamics and history can attend to one another. Action queries read all four streams, while condition queries read only the first three. This lets the expert update actions at each denoising step and reuse the condition keys and values throughout the cycle.</p></div><p id="scale">The policy adapted for the physical robot has approximately 4.668 billion parameters. Of these, 3.943 billion are trainable and 725 million in the latent action model stay frozen. Tied input and output weights count once.</p></details></div>
-<div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="temporal">
-<h2>Dual-path future conditioning</h2>
-<p><a href="#dual-path">Both paths</a> read the same 384 tokens in dynamic memory D. Scheduled time t<sub>i</sub> conditions the goal query at action position i. Flow time u changes with each integration step and tracks the denoising progress of the entire chunk.</p>
-<h3>01　FutureGoalPool and layer gates</h3>
-<p>For command i = 1…32, the configured endpoint time is t<sub>i</sub> = 0.05i seconds. A query combines masked task-semantic and history means with a positional encoding of t<sub>i</sub>. A 128-wide, four-head attention reader pools the full D memory into a goal g<sub>i</sub> ∈ ℝ<sup>1024</sup>.</p>
-<div class="formula">q<sub>i</sub> = Q(RMSNorm(mean(S<sub>task</sub>) + mean(H) + PE(t<sub>i</sub>)))<br>g<sub>i</sub> = O(Attention(q<sub>i</sub>, K(RMSNorm(D)), V(RMSNorm(D))))<br>c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · g<sub>i</sub></div>
-<p>Each 32-dimensional head of FutureGoalPool applies a single softmax across all dynamic positions with scale 1/√32. Learned queries and keys determine the weights across horizons. The goals depend on observations and scheduled times, independently of noisy actions and flow time. They can be computed once and reused throughout the plan.</p>
-<p>Each of the 18 expert blocks has a learned scalar γ<sub>ℓ</sub> initialized to zero. Its gate adds a scaled copy of g<sub>i</sub> to the base denoising condition c. The result c<sub>ℓ,i</sub> modulates the action features at that position and thus influences the queries in the second path.</p>
-<h3>02　Layer-wise condition cache and joint attention</h3>
-<p>At each layer, semantic tokens S, dynamic memory D and history H attend to one another independently of noisy actions A<sub>u</sub>. Their keys and values can be cached per layer at inference. The action stream recomputes its queries, keys and values at each denoising step. The equations below describe one head at layer ℓ. Brackets denote concatenation along the sequence dimension.</p>
-<div class="formula">K = [K<sub>ℓ</sub>(S,D,H), K<sub>ℓ</sub>(A<sub>u</sub>)]<br>V = [V<sub>ℓ</sub>(S,D,H), V<sub>ℓ</sub>(A<sub>u</sub>)]<br>W<sub>ℓ,u</sub> = softmax(Q<sub>ℓ,u</sub> K<sup>⊤</sup> / √128 + M)<br>Y<sub>ℓ,u</sub> = W<sub>ℓ,u</sub> V</div>
-<p>Q<sub>ℓ,u</sub> comes from the goal-modulated action features. Mask M is zero at valid positions and negative infinity at masked ones. Each action query normalizes across all valid positions in S, D, H and A together. A plan uses 10 Euler steps with the same 18 sets of cached condition keys and values and the same 32 goals.</p>
-<p>The action expert has width 1,024, eight heads of 128 channels each and a feed-forward width of 4,096. S and D have separate parameters. H and A share motor-stream projections and feed-forward parameters.</p>
-<h3>Comparing the two attention distributions</h3>
-<p>All keys in the <a href="#attention">goal pool</a> come from D. <a href="#joint-attention">Joint attention</a> also reads S, H and A. To compare the paths, we divide the weight assigned to each horizon by the total weight on D within that path. These shares describe which positions the queries read. The <a href="#route-test">path intervention</a> measures how the output changes when we replace goals, cached conditions or both, holding observations and initial noise fixed.</p>
-<p>RoboSPA row indices define a 50 Hz time grid. We align these records to the 20 Hz action grid by taking the latest state at or before each action time. This keeps the history stream causal.</p>
-</section>
-</article></div>
-  </div>
-</details>
+</div>
 </section>
 
 <section id="foresight" class="paper chapter one-chapter">
-<div class="shell-stage r-section">
-<header class="r-head"><div class="issue">02 &nbsp; / &nbsp; Visual prediction</div><h2>Multi-horizon forecasts and feature error</h2><p>We evaluate where change occurs and how accurately the model predicts the future representation. Heatmaps place predicted and observed changes on a common spatial grid at three horizons. Quantitative evaluation retains every feature channel and compares forecasts with a current-feature baseline on independent held-out demonstrations.</p></header>
-<div class="chapter-topics" role="navigation" aria-label="Visual forecasting">
-  <a href="#heatmap-reading">Reading the maps</a>
-  <a href="#representation">Patch encoding</a>
-  <a href="#allocation">Resolution</a>
-  <a href="#visual-evaluation">Forecast error</a>
-</div>
-</div>
+  <div class="shell-stage r-section">
+    <header class="r-head">
+      <div class="issue">02 &nbsp; / &nbsp; Visual forecasting</div>
+      <h2>Which changes can the model anticipate?</h2>
+      <p>We compare the forecast made at each observation with the change that followed. The heatmaps show where changes occur. Feature error measures how closely the forecast matches the future observation.</p>
+    </header>
+    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
+      <a href="#heatmap-replay">Heatmaps</a>
+      <a href="#visual-evaluation">Feature error</a>
+      <a href="#research-boards">4K gallery</a>
+    </div>
+  </div>
 <div id="heatmap-replay" class="shell-stage foresight-panel z5-stage reveal">
-<div class="foresight-media"><div class="z5-heading"><span class="media-label">FIVE BOWLS · THREE HORIZONS</span><span class="mono"><span data-heat-speed>SO-101 · 2.5× · 35.44 s</span></span></div>
+<div class="foresight-media">
+<div class="z5-heading"><span class="media-label">Five-bowl stacking · Forecasts and observations</span></div>
 <div class="heat-lens" role="group" aria-label="Enlarge one forecast horizon" hidden>
   <button type="button" data-lens="all" aria-pressed="true">All</button>
-  <button type="button" data-lens="0" aria-pressed="false">+0.4 s</button>
-  <button type="button" data-lens="1" aria-pressed="false">+0.8 s</button>
-  <button type="button" data-lens="2" aria-pressed="false">+1.6 s</button>
+  <button type="button" data-lens="0" aria-pressed="false">T0</button>
+  <button type="button" data-lens="1" aria-pressed="false">T1</button>
+  <button type="button" data-lens="2" aria-pressed="false">T2</button>
 </div>
 <div class="heat-crop" data-column="all">
-<video id="heat-video" width="1600" height="632" src="assets/media/z5_step12000/so101-064115/three-horizons.mp4" poster="assets/media/z5_step12000/so101-064115/three-horizons.jpg" controls muted playsinline preload="none" aria-label="Overhead heatmaps for the same run, forecasts above and observations below" aria-describedby="heat-note">
-  <a href="assets/media/z5_step12000/so101-064115/three-horizons.mp4">Open heatmap video</a>
+<video id="heat-video" width="1600" height="632" src="assets/media/report-v2/forecast.mp4" poster="assets/media/report-v2/forecast.jpg" controls muted playsinline preload="none" aria-label="Top row shows predictions. Bottom row shows observations. Playback at 2.5 times real time." aria-describedby="heat-note">
+  <a href="assets/media/report-v2/forecast.mp4">Open heatmap video</a>
 </video>
 <span class="heat-tag predicted">Predicted</span><span class="heat-tag observed">Observed</span>
+<span class="lens-rate" aria-hidden="true">2.5×</span>
 </div>
 <div class="take-controls" hidden>
   <button type="button" id="heat-play" aria-controls="heat-video">Play</button>
@@ -425,52 +261,57 @@
   <span id="heat-time">0:00 / 0:35</span>
   <button type="button" id="heat-expand" aria-controls="heat-video">Full screen</button>
 </div>
-<div class="heat-links"><span>Forecasts above · Observations below · +0.4, +0.8 and +1.6 s from left to right</span><a class="synced-link" id="to-take" href="#five-bowls">See this moment in the recording ↑</a></div>
-<p id="heat-note">WFAN0 generates the heatmaps offline in sync with the overhead camera. All six panels share a scale capped at the 99th percentile of changes in this run (31.86). A dash marks missing history or a missing future frame.</p>
-<div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="Choose a still"></div>
-<details id="z5-frame-viewer" class="z5-frame-viewer"><summary>Expand the four-column comparison</summary><figure><img id="z5-reviewed-image" width="2096" height="912" loading="lazy" alt=""><figcaption><span id="z5-frame-caption"></span> <a id="z5-image-link" target="_blank" rel="noopener">Open full-size PNG</a></figcaption></figure></details>
-<p class="z5-review-note">Choose an instant to pause the replay. Read each row from the current view through predicted and measured change to the future view. The rows look ahead 0.4, 0.8 and 1.6 seconds in the original recording.</p></div></div>
-<article class="shell-prose narrative" id="heatmap-reading">
-  <div class="study-kicker">02.1　Spatial distribution of feature change</div>
-  <h3>From feature vectors to change magnitude</h3>
-  <p>At a fixed observation time t, the three columns show how the regions of change spread or shift across horizons. Within a column, the two rows show how closely the predicted locations align with observed changes.</p>
-  <p>At grid position j, let C(j), P<sub>τ</sub>(j) and F<sub>τ</sub>(j) denote the current, predicted and observed future features. The predicted magnitude is <strong>‖P<sub>τ</sub>(j) − C(j)‖₂</strong>. Its observed counterpart is <strong>‖F<sub>τ</sub>(j) − C(j)‖₂</strong>. The heatmap reduces each 768-dimensional difference to a scalar that measures how far the feature moves from its current value.</p>
-  <p><strong>Two feature changes can have equal magnitude and different directions.</strong> The maps retain vector lengths, so close spatial agreement can coexist with substantial feature error. We compute mean squared error between P<sub>τ</sub> and F<sub>τ</sub> channel by channel before aggregating over regions. This separates localization of change from prediction of its content.</p>
+<div class="heat-links"><span>Forecasts above, observations below. T0, T1 and T2 run from near to far.</span><a class="synced-link" id="to-take" href="#five-bowls">Sync with recording ↑</a></div>
+<p id="heat-note">The overlay is aligned frame by frame with the opening recording. All panels share one scale. Brighter regions indicate greater feature change relative to the current view. A dash marks missing data.</p>
+<div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="Freeze a moment"><button type="button" data-still="4" aria-controls="heat-video" aria-pressed="false">Left approach</button><button type="button" data-still="7" aria-controls="heat-video" aria-pressed="false">Over the plate</button><button type="button" data-still="18.6" aria-controls="heat-video" aria-pressed="false">Right transfer</button></div>
+</div></div>
+<article id="heatmap-reading" class="shell-prose narrative">
+  <div class="study-kicker">02.1　Spatial change</div>
+  <h3>Aligning the forecast and the observation</h3>
+  <p>Every column starts from the same observation. The upper row shows where the model expects change. The lower row measures change using later frames. Both are drawn over the current image, so the location and spread of each bright region can be compared directly.</p>
+  <p>Displacement and occlusion become more apparent at later horizons. Freeze a frame to trace the same region from T0 to T2. Overlapping highlights suggest that the forecast localizes change. To check the content of the prediction, we compare the full visual features.</p>
 </article>
-<article class="shell-prose narrative" id="patch-budget">
-  <div class="study-kicker">02.2　Encoding changes</div>
-  <h3>Encoding spatial structure across horizons</h3>
-  <p>Dynamic memory retains the direction of each feature change. At each location, WFAN0 concatenates the current feature C, the forecast P<sub>τ</sub> and the explicit difference P<sub>τ</sub> − C along the channel axis. Layer normalization, a linear projection and a SiLU activation map the 2,304 input channels to 1,024. Spatial and horizon encodings mark the resulting tokens. This gives the reader direct access to both content and change. The <a href="#forecast-study">input interventions</a> isolate how forecasts and differences affect the action output.</p>
-  <p>All three forecasts have a spatial resolution of 16 × 16. <strong>Spatial compression happens when we build dynamic memory.</strong> WFAN0 pools the current and predicted features separately to 8 × 8 at 0.4 and 0.8 seconds. It keeps the full grid at 1.6 seconds. The first two horizons receive 64 positions each and the last receives 256.</p>
-  <p>This allocation preserves finer spatial detail at the end of the action chunk. The far horizon occupies two thirds of the positions. Its attention share also depends on how well the queries match the keys. The <a href="#attention">goal-pool analysis</a> compares the measured weights with the shares implied by the position counts.</p>
+<details class="shell-stage frame-study" id="frames">
+  <summary>Compare predicted and observed changes with a split view</summary>
+  <div class="frame-body">
+    <div class="frame-options">
+      <div><span class="issue">T0 &nbsp; / &nbsp; T1 &nbsp; / &nbsp; T2</span><h3>Frame comparison</h3>
+      <p>Choose a moment and a horizon. Drag the divider to compare the prediction on the left with the observation on the right.</p></div>
+      <div class="switches" role="group" aria-label="Choose a moment"><button type="button" data-shot="4" aria-pressed="true">Left approach</button><button type="button" data-shot="7" aria-pressed="false">Over the plate</button><button type="button" data-shot="18.6" aria-pressed="false">Right transfer</button></div>
+      <div role="group" class="switches" aria-label="Choose horizon">  <button type="button" data-focus="0" aria-pressed="true">T0</button>
+  <button type="button" data-focus="1" aria-pressed="false">T1</button>
+  <button type="button" data-focus="2" aria-pressed="false">T2</button></div>
+    </div>
+    <div class="frame-split" style="--split:50%">
+      <canvas id="predicted" width="480" height="270" aria-label="Predicted change"></canvas>
+      <canvas id="observed" width="480" height="270" aria-label="Observed change"></canvas>
+      <span>Forecast</span><span>Observed</span><i aria-hidden="true">↔</i>
+      <input type="range" aria-label="Width of forecast panel" min="0" max="100" value="50">
+    </div>
+  </div>
+</details>
+<article id="visual-evaluation" class="shell-prose narrative">
+  <div class="study-kicker">02.2　Forecast error</div>
+  <h3>The largest gains come where the scene changes most</h3>
+  <p>Much of an image may remain still. Simply carrying the current features forward can already give a low error in those regions. We use that persistence forecast as a baseline and compare mean squared error (MSE) in feature space, weighting each of eight held-out demonstrations equally.</p>
+  <p>At T2, WFAN0 reduced feature prediction error by <strong>28.47%</strong> across the full frame and by <strong>40.91%</strong> in the quarter of patches with the greatest observed change.</p>
 </article>
-<div class="shell-stage allocation dark reveal" id="allocation">
-   <div class="budget-copy"><span class="issue">SPATIAL BUDGET</span>
-     <h3>Half the dynamic tokens.<br>Full resolution at the endpoint.</h3>
-     <p>Switch layouts to see how the position count at each horizon changes as the full grid moves. The full-resolution reference keeps 256 positions at every horizon.</p>
-     <div class="switches" role="group" aria-label="Grid allocation"><button type="button" data-budget="mixed" aria-pressed="true">WFAN0</button><button type="button" data-budget="near" aria-pressed="false">Near first</button><button type="button" data-budget="middle" aria-pressed="false">Middle first</button><button type="button" data-budget="full" aria-pressed="false">Full-grid reference</button></div>
-   </div>
-   <div><div class="budget-grids" id="budget-grids" aria-hidden="true"></div><output id="budget-result" aria-live="polite"></output><small>WFAN0 uses 50% fewer dynamic tokens than three full 16&nbsp;×&nbsp;16 grids.</small></div>
-</div>
-<div class="open-study" id="prediction-score">
-  <div class="fold-body">
-<article class="shell-prose narrative" id="visual-evaluation">
-  <div class="study-kicker">02.3　Held-out evaluation · SO-101</div>
-  <h3>Absolute error and relative improvement by horizon</h3>
-  <p>The persistence baseline sets P<sub>τ</sub> = C at every horizon. It preserves the full spatial representation of the current observation. Where features change little, this baseline already has low error. The net reduction in full-frame error therefore depends on the gains in changing regions and the additional error the model introduces in stable regions.</p>
-  <p>We use eight held-out demonstrations separate from the opening video. Of 128 candidate windows, 120, 120 and 116 have a valid future frame at the respective horizons. We average errors within each demonstration, then weight the eight demonstrations equally. Confidence intervals use paired resampling of whole demonstrations.</p>
-  <p>At 0.4 seconds, WFAN0 has a full-frame feature MSE of 0.11786, compared with 0.15022 for the current-feature baseline. At 1.6 seconds those values rise to 0.19418 and 0.27145. <strong>Both forecasts become less accurate with time, and the baseline deteriorates faster.</strong> The relative reduction therefore grows from 21.54% to 28.47%, with a 95% interval of 26.81% to 30.45% at the far horizon.</p>
-</article>
-<div id="forecast-accuracy" class="shell-stage forecast-accuracy reveal" data-forecast-accuracy></div>
+<figure class="shell-stage gain-chart v-card" id="forecast-accuracy">
+  <figcaption><span class="issue">Visual features &nbsp; / &nbsp; Relative MSE reduction</span><h3>Full frame and high-change regions</h3></figcaption>
+  <div class="gain-rows">
+    <div class="horizon-pair"><strong>T0</strong><div><div class="gain-row whole"><span>Full frame</span><div><i style="width:47.868726010476%"></i></div><b>21.54%</b></div><div class="gain-row local"><span>High change</span><div><i style="width:70.62222222222222%"></i></div><b>31.78%</b></div></div></div>
+    <div class="horizon-pair"><strong>T1</strong><div><div class="gain-row whole"><span>Full frame</span><div><i style="width:57.89738160378582%"></i></div><b>26.05%</b></div><div class="gain-row local"><span>High change</span><div><i style="width:83.02222222222223%"></i></div><b>37.36%</b></div></div></div>
+    <div class="horizon-pair"><strong>T2</strong><div><div class="gain-row whole"><span>Full frame</span><div><i style="width:63.261850198272704%"></i></div><b>28.47%</b></div><div class="gain-row local"><span>High change</span><div><i style="width:90.9111111111111%"></i></div><b>40.91%</b></div></div></div>
+  </div>
+  <p class="r-caption">Both series use the current features as the baseline. Observed future frames identify high-change regions. All bars share one scale.</p>
+</figure>
 <article class="shell-prose narrative" id="patch-errors">
-  <h3>Contribution of high-change regions to full-frame error</h3>
-  <p>At 1.6 seconds we rank the 256 patches in each window by observed feature change. The top 64 cover a quarter of the frame and account for about <span data-study="region-share"></span> of baseline error. WFAN0 reduces their MSE from 0.79644 to 0.47058, a <strong>40.91% reduction</strong>. Error on these patches falls in 114 of 116 valid windows.</p>
-  <p>Across the remaining 192 patches, mean error rises slightly from <span data-study="quiet-copy"></span> to <span data-study="quiet-prediction"></span>. Weighting both groups by their share of the frame gives a net MSE reduction of 28.47%. The gain is concentrated in regions of high visual change, including moving objects, the arms and changes in occlusion. We use the future frame to identify these regions only during offline evaluation.</p>
+  <p>Of the 116 windows with a matching future frame at T2, <strong>114</strong> show lower error in the high-change regions. Error rises slightly in more stable regions. The overall gain comes from the parts of the image where movement and occlusion alter the scene.</p>
 </article>
-<details class="shell-stage research-drawer reveal">
+<details id="research-boards" class="shell-stage research-drawer reveal">
   <summary>
     <span class="drawer-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span><small>RESEARCH GALLERY &nbsp; / &nbsp; SO-101</small><strong>4K animated research figures</strong></span>
+    <span><small>Gallery &nbsp; / &nbsp; Forecasting</small><strong>4K motion gallery</strong></span>
     <span class="drawer-action"><span>Explore</span><span>Close</span></span>
   </summary>
 <figure id="showcase" aria-label="WFAN0 forecast results">
@@ -492,765 +333,278 @@
   </div>
   <video id="plate-video" width="3840" height="2160" playsinline muted loop preload="none" aria-label="Patch error differences for one frame. Cyan marks lower error and orange marks higher error."></video>
   <figcaption>
-    <p aria-live="polite">For each window, we select the 64 of 256 patches with the largest observed changes at 1.6 s. Averaged equally across eight held-out demonstrations, feature MSE falls from 0.79644 with fixed features to 0.47058 with WFAN0. The mesh shows one window from the five-bowl task. Cyan marks lower error and orange marks higher error.</p>
+    <p aria-live="polite">At T2, WFAN0 reduces feature MSE in high-change regions by 40.91% relative to the persistence baseline. The surface illustrates one frame. Teal marks lower error and orange marks higher error.</p>
   </figcaption>
 </figure>
 </details>
-  </div>
-</div>
-<details class="inplace" id="frames">
-  <summary class="shell-stage"><span class="fold-code">Replay</span><span class="fold-title">Temporal alignment of forecasts and observations</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body">
-<div class="shell-stage forecast-layers dark reveal">
-  <div class="forecast-context"><span class="issue">SO-101 &nbsp; / &nbsp; SAME OBSERVATION</span>
-    <h3>Mapping observation time to forecast horizons</h3>
-    <p>Seven seconds into the edit, the robot clock reads <a href="#five-bowls" data-source-time="17.5" aria-label="Replay the robot recording at 17.5 seconds">17.5 s</a>. At the nominal 20 Hz action rate, steps 8, 16 and 32 correspond to <a href="#five-bowls" data-source-time="17.9" aria-label="Replay the robot recording at 17.9 seconds">17.9 s</a>, <a href="#five-bowls" data-source-time="18.3" aria-label="Replay the robot recording at 18.3 seconds">18.3 s</a> and <a href="#five-bowls" data-source-time="19.1" aria-label="Replay the robot recording at 19.1 seconds">19.1 s</a>. Select a time to revisit the recording.</p>
-    <p>The views show forecasts, measurements and source frames. Holding the observation time fixed while changing horizons reveals the extent, localization error and persistence of high-change regions.</p>
-    <a href="#five-bowls" class="text-link" data-replay-time="7">Replay the recording at 7 s ↗</a>
-  </div>
-    <figure class="layers" id="layers">
-      <div class="layer-sky" aria-hidden="true"></div>
-      <div class="layer-field">
-        <div class="layer-grid" aria-hidden="true"></div>
-        <svg class="field-orbits" viewBox="0 0 600 470" aria-hidden="true" fill="none">
-          <ellipse cx="270" cy="325" rx="258" ry="121" stroke="currentColor"/>
-          <ellipse cx="270" cy="325" rx="282" ry="137" stroke="currentColor" stroke-dasharray="2 7"/>
-          <path d="M270 58V460M26 250L503 400M49 412L515 235" stroke="currentColor" stroke-dasharray="3 6"/>
-        </svg>
-        <a href="#viewer" class="plane plane-2" data-plane="2">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a><a href="#viewer" class="plane plane-1" data-plane="1">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a><a href="#viewer" class="plane plane-0" data-plane="0">
-          <span class="plane-tile tile"><i></i></span>
-          <span class="plane-tag"><b></b><small></small></span>
-        </a>
-      </div>
-      <figcaption><span>SO-101 &nbsp; / &nbsp; SOURCE &nbsp; · &nbsp; <span id="scene-clock"></span></span>
-      <div class="switches" role="group" aria-label="Forecast layers"><button type="button" data-mode="1" aria-pressed="true">Forecast</button><button type="button" data-mode="2" aria-pressed="false">Observed</button><button type="button" data-mode="3" aria-pressed="false">RGB</button></div></figcaption>
-    </figure>
-</div><figure class="viewer shell-stage reveal" id="viewer">
-  <div class="wipe-column">
-    <div class="wipe" id="wipe">
-      <div class="tile" id="observed-tile"></div><div class="tile" id="predicted-tile"></div>
-      <span class="split-handle" aria-hidden="true"><span>‹&nbsp;›</span></span>
-      <span class="tile-label left">Forecast</span><span class="tile-label right">Observed</span>
-      <input id="wipe-range" type="range" min="0" max="100" value="48" aria-label="Reveal predicted or measured feature change">
-    </div>
-    <div class="wipe-scale"><span>Low</span><i></i><span>High</span></div>
-  </div>
-  <figcaption>
-    <div class="issue">FIG. 01 &nbsp; / &nbsp; SO-101</div>
-    <h3>Predicted and observed change</h3>
-    <p>Drag the divider. The left shows the change WFAN0 predicts now. The right measures change from a later observation. Both are overlaid on the current frame with the same scale. Brighter areas changed more.</p>
-    <div class="switches" id="scene-jumps" role="group" aria-label="Robot motion"></div>
-    <div class="switches" id="time-jumps" role="group" aria-label="Forecast horizon"></div>
-    <div class="frame-reading" aria-live="polite"><strong id="frame-time"></strong><p id="frame-copy"></p></div>
-    <a href="#five-bowls" id="scene-replay" class="text-link" data-replay-time="7">Replay this moment on the robot ↗</a>
-  </figcaption>
-</figure><article class="shell-prose essay reveal">
-  <h3>Heatmap construction and alignment</h3>
-  <p>Each heatmap maps a 16 × 16 grid of 256 change magnitudes onto the overhead view. We compute errors from the original feature vectors before applying the display scale.</p>
-  <p>WFAN0 forecasts from the three camera views, the instruction and the joint history available at the observation time. At 10 frames per second, the three horizons fall 4, 8 and 16 frames later. We encode those overhead frames with the same frozen DINOv3 encoder and subtract the current features C to obtain the observed changes.</p>
-</article>
-  </div>
-</details>
-
-<details class="inplace" id="memory">
-  <summary class="shell-stage"><span class="fold-code">Grid</span><span class="fold-title">From spatial features to 384 dynamics tokens</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body">
-<div class="shell-prose"><details class="boundary"><summary>How do the three horizons condition actions?</summary><div class="foresight-readout"><div class="horizon-tabs" role="group" aria-label="Feature-grid structure"><button type="button" data-horizon="0" aria-pressed="true">+0.4s</button><button type="button" data-horizon="1" aria-pressed="false">+0.8s</button><button type="button" data-horizon="2" aria-pressed="false">+1.6s</button></div><div class="feature-grid-wrap"><div id="feature-grid" class="feature-grid" aria-hidden="true"></div><span id="feature-grid-shape" class="mono"></span></div><h3 id="feature-readout-title"></h3><p id="feature-readout-copy"></p><div class="formula">[C, P<sub>τ</sub>, P<sub>τ</sub> − C] · 2304 → 1024 + PE<sub>xy</sub> + PE<sub>τ</sub></div><small id="feature-media-note"></small></div></details></div><div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="representation">
-<h2>Spatial features in the forecasting branch</h2>
-<p>The vision-language model reads 224 × 224 images from the base and wrist cameras. The forecasting branch processes a 256 × 256 base view with a frozen <a href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m" target="_blank" rel="noopener">DINOv3 ViT-B/16</a> encoder. WFAN0 keeps the 16 × 16 spatial grid and stacks its features in row order to form <strong>C ∈ ℝ<sup>256×768</sup></strong>. The forecasts use the same grid, so each predicted feature can be compared with its current counterpart.</p>
-<h3>How does a 32-dimensional latent action guide a forecast?</h3>
-<p>The bridge maps the task representation S and horizon τ to a latent action z<sub>τ</sub>. The frozen decoder combines this code with the current features C to predict P<sub>τ</sub> ∈ ℝ<sup>256×768</sup>. All three horizons start from the same C and can be computed in parallel.</p>
-<div class="formula">z<sub>τ</sub> = Bridge(S, τ)<br>P<sub>τ</sub> = Dec<sub>frozen</sub>(C, z<sub>τ</sub>)<br>D<sub>τ</sub> = SiLU(W · LN([C, P<sub>τ</sub>, P<sub>τ</sub> − C])) + PE<sub>xy</sub> + PE<sub>τ</sub></div>
-<h3>Spatial resolution across horizons</h3>
-<p>Before action generation, WFAN0 pools the current and predicted features to 8&nbsp;×&nbsp;8 at 0.4 and 0.8 seconds and keeps the full 16&nbsp;×&nbsp;16 grid at 1.6 seconds. At each location the model concatenates the current vector, the forecast and their difference, then projects to 1,024 channels. The resulting dynamic memory has shape <strong>384&nbsp;×&nbsp;1,024</strong>. Compared with three full 16&nbsp;×&nbsp;16 grids, the dynamic token count falls from 768 to 384, a 50% reduction.</p>
-<p><a href="#allocation">Compare spatial allocations across horizons →</a></p>
-<h3>Tensor shapes of the three conditioning streams</h3>
-<div class="technical-table-wrap"><table><thead><tr><th scope="col">Stream</th><th scope="col">Construction</th><th scope="col">Dimensions and inputs</th></tr></thead><tbody><tr><th scope="row">S</th><td>Normalize and project VLM layers 4, 10, 17 (zero-based), then learn a softmax mixture. Type and position information are retained.</td><td>2,048 → 1,024 channels; instruction, current views, discrete state.</td></tr><tr><th scope="row">D</th><td>Concatenate current, future, and residual features; project 2,304 → 1,024. Pool C and P to 8 × 8 at 0.4/0.8 s; retain 16 × 16 at 1.6 s.</td><td>64 + 64 + 256 = 384 tokens; base view only.</td></tr><tr><th scope="row">H</th><td>Encode eight causal observation-state entries, nominally −0.7 to 0 s, with one Transformer layer (4 heads; FFN 2,048).</td><td>32-slot state container → 1,024 channels; validity masks and episode resets.</td></tr></tbody></table></div><p>All three streams map to 1,024 channels before entering the expert. Each retains its own sequence structure. Semantics organize the images, instruction and state, dynamics index space and forecast horizon, and history follows sample time. Joint attention can query all three together.</p>
-</section>
-</article></div>
-  </div>
-</details>
 </section>
 
-<section class="dark chapter time-lab one-chapter" id="time-lab">
-<div class="shell-stage r-section">
-<header class="r-head"><div class="issue">03 &nbsp; / &nbsp; Action generation and control</div><h2>Action generation and closed-loop replanning</h2><p>Each of the ten flow integration steps updates all 32 joint targets together. The command interval and joint rate limits determine how far the controller advances in each cycle. The replay below follows the first 16 commands in an SO-101 run.</p></header>
-<div class="chapter-topics" role="navigation" aria-label="Action generation">
-  <a href="#execution-progress">Execution</a>
-  <a href="#delay-check">Frame age</a>
-  <a href="#command-protocol">Control interface</a>
-</div>
-</div>
-<section class="shell-stage cycle-lab reveal" id="control-cycle" aria-labelledby="cycle-title">
-  <div class="lab-toolbar">
-    <div>
-      <span class="eyebrow">SO-101 &nbsp; / &nbsp; RECEDING-HORIZON CONTROL</span>
-      <h3 id="cycle-title">From one observation to 16 commands</h3>
-    </div>
-    <div class="button-group">
-      <button type="button" class="quiet-button" id="cycle-play" aria-pressed="false">Play loop</button>
-      <button type="button" class="quiet-button" id="cycle-step">Step</button>
-      <button type="button" class="quiet-button" id="cycle-reset">Reset</button>
+<section id="time-lab" class="dark chapter one-chapter">
+  <div class="shell-stage r-section">
+    <header class="r-head">
+      <div class="issue">03 &nbsp; / &nbsp; Action generation and control</div>
+      <h2>From a sequence to a control loop</h2>
+      <p>The world model supplies visual reference points. The action expert turns them into motion. In each cycle WFAN0 plans a coherent sequence, executes its first part and uses fresh observations to update what comes next.</p>
+    </header>
+    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
+      <a href="#two-clocks">Two timelines</a>
+      <a href="#execution-cycle">Control loop</a>
+      <a href="#execution-progress">Replanning</a>
     </div>
   </div>
-  <div class="cycle-stages" id="cycle-stages" role="group" aria-label="Jump to a control stage"></div>
-  <div class="cycle-workbench">
-    <div class="cache-panel">
-      <div class="cycle-row"><span>Flow integration</span><b id="flow-count"></b></div>
-      <div class="flow-ticks" id="flow-ticks" aria-hidden="true"></div>
-      <p id="cache-status"></p>
-      <span id="cache-count"></span>
-    </div>
-    <div class="command-panel">
-      <div class="cycle-row"><span>Waypoints reached by commands</span><b id="waypoint-count"></b></div>
-      <div class="command-slots" id="command-slots" aria-hidden="true"></div>
-      <div class="cycle-row"><span>Commands sent in round 1</span><b id="tick-count"></b></div>
-      <div class="tick-groups" id="tick-groups" role="group" aria-label="Select a command to see waypoint progress"></div>
-    </div>
-  </div>
-  <p id="cycle-description" aria-live="polite" aria-atomic="true"></p>
-  <div class="cycle-observations">
-    <div class="cycle-summary">
-      <span class="eyebrow">ONE ROBOT RUN &nbsp; / &nbsp; <span id="cycle-rounds"></span></span>
-      <p id="cycle-sample"></p>
-    </div>
-    <dl>
-      <div><dt>Waypoints per round</dt><dd id="cycle-median-waypoints"></dd></div>
-      <div><dt>Command phase</dt><dd id="cycle-median-execution"></dd></div>
-      <div><dt>Time between requests</dt><dd id="cycle-median-period"></dd></div>
-    </dl>
-  </div>
-  <p class="technical-caption">The animation replays the first cycle in slow motion. Progress advances when a command matches the target value. All three statistics are medians. <a href="#deployment">Control and timing details ↗</a></p>
-</section>
-<article class="shell-prose narrative" id="execution-progress">
-  <div class="study-kicker">03.1　Two time axes</div>
-  <h3>Model time and controller time</h3>
-  <p>The model indexes future controls on a nominal time grid. The target time of command i is t<sub>i</sub> = 0.05i seconds, so 32 positions span 1.6 seconds. The 10 flow-matching integration steps use a separate time axis. Each step updates the entire candidate chunk. The integration count determines the solver resolution, while the chunk length sets the number of targets.</p>
-  <p>At each control tick, the controller compares the current command with the next joint target and limits the change allowed for each joint. It advances when the issued value reaches the current target. A single predicted trajectory can therefore require different numbers of commands under different rate limits. Replanning replaces the remainder with a new action chunk.</p>
-  <p>One SO-101 log covers 80 complete control phases. The controller issued 1,280 commands and reached 719 target values in command space. Median dispatch duration was 0.800 seconds per phase. The median interval between inference requests was 1.424 seconds, including image capture, communication and synchronous inference.</p>
+<article id="two-clocks" class="shell-prose narrative">
+  <div class="study-kicker">03.1　Two timelines</div>
+  <h3>When an action runs and how the sequence is generated</h3>
+  <p><strong>Action time</strong> describes when each part of a plan should run. Early actions are close to the current state. Later actions point farther ahead. Each position has a time reference and can use forecasts from T0, T1 and T2.</p>
+  <p><strong>Generation time</strong> describes how that plan takes shape. Flow matching starts from noise and refines the entire candidate sequence at each update. The intended endpoint can influence early movements, and the starting state constrains what comes later. The controller receives a plan once generation is complete.</p>
 </article>
-<div class="shell-stage r-section rollout-copy">
-<div class="time-split"><article><h3>Distribution of executed prefix lengths</h3>
- <p>Each of the 80 cycles issued 16 commands and advanced through 2 to 16 targets, with a median of eight. To examine the effect of forecasts on near-term control, we measure sensitivity for the first eight actions and for the full 32-action chunk.</p>
-<a class="r-link" href="#prefix-check">How the first actions respond to forecasts <span aria-hidden="true">↓</span></a></article>
- <article id="delay-check"><h3>Observation delay and forecast timing</h3>
- <p>Across 57 runs with recorded commands, the median of per-run median frame ages at first dispatch was <strong>645 ms</strong>. Subtract that age from each nominal horizon.</p>
- <div class="delay-values"><div><small>+0.4 s</small><b>−245 ms</b></div><div><small>+0.8 s</small><b>+155 ms</b></div><div><small>+1.6 s</small><b>+955 ms</b></div></div>
- <p class="r-caption">Relative to first dispatch, the nominal 0.4 s time has passed. The 0.8 s and 1.6 s times still lie ahead.</p>
- <a class="r-link" href="#pilot">Check controller statistics <span aria-hidden="true">↓</span></a></article></div>
-</div>
-<details class="inplace paper-inset" id="command-protocol">
-  <summary class="shell-stage"><span class="fold-code">Interface</span><span class="fold-title">Control cycles, target advancement and replanning intervals</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body paper">
-<div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="deployment"><h2>From action targets to control commands</h2><p>Each dual-arm SO-101 target has 12 active dimensions. The controller sends a rate-limited command every 50 ms. In the first recorded cycle, commands 8, 10, 13 and 16 reached the first four targets, respectively. Only those four positions contributed to that cycle. The next observation triggered a fresh set of 32 targets.</p><p>Median inference time in this run was 0.530 s. The 79 intervals between consecutive requests also included control, capture and communication, with a median of 1.424 s. <a href="#control-cycle">Replay the first 16 commands →</a></p>
-</section>
-</article></div>
-  </div>
-</details>
-</section>
-
-<section class="dark chapter one-chapter" id="results">
-<div class="shell-stage r-section">
-<header class="r-head"><div class="issue">04 &nbsp; / &nbsp; Long-horizon simulation · RoboSPA</div><h2>WFAN0 leads on 10 of 14 task families at L3</h2><p>RoboSPA scores complete episodes. We evaluated 100 episodes per task family at L3 and another 100 at the longer L5 level. Of the ten families where WFAN0 outperforms the published π₀.₅ result at L3, eight retain that lead at L5. Weighting all 14 families equally, the average lead narrows from 9.71 to 2.21 percentage points.</p></header>
-<div class="chapter-topics" role="navigation" aria-label="Simulation studies">
-  <a href="#pot-replay">Pot lift and stacking</a>
-  <a href="#robospa-table">All 14 families</a>
-  <a href="#libero-analysis">LIBERO</a>
-  <a href="#placement">Two moka pots</a>
-</div>
-<div class="narrative scope-note" id="scope"><h3>Task-family adaptation and multi-task evaluation</h3><p>RoboSPA evaluates a separately adapted policy for each task family at different sequence lengths. LIBERO reuses one policy across tasks with varying instructions, objects and spatial relations. We report the two protocols separately because the scope of weight sharing differs.</p></div>
-<figure class="mix" id="task-mix"><figcaption>
- <div><small>RoboSPA &nbsp; / &nbsp; Equal weight per family</small><h3>What changes if we leave one family out?</h3></div>
- <label for="leave-out">Task set<select id="leave-out"><option value="all">All 14 families</option></select></label></figcaption>
- <div class="mix-picks r-buttons" role="group" aria-label="Quick comparisons"><button type="button" data-exclude="all" aria-pressed="true">All 14</button><button type="button" data-exclude="6" aria-pressed="false">Without pot lifting</button><button type="button" data-exclude="12" aria-pressed="false">Without fries and bread</button></div>
- <div class="mix-rows" id="mix-rows"></div>
- <p id="mix-detail" aria-live="polite"></p><p class="r-caption">The gap is WFAN0 minus published π₀.₅ success in percentage points. Each selection recomputes both means with equal weight per family.</p></figure>
-</div>
-<figure class="shell-stage pot-replay dark reveal" id="pot-replay" aria-labelledby="pot-title">
-  <div class="pot-content">
-    <span class="issue">ROBOSPA L5 &nbsp; / &nbsp; SIMULATION</span>
-    <h3 id="pot-title">Pot lifting at three forecast horizons</h3>
-    <div class="switches" role="group" aria-label="Simulation task and forecast view">
-      <button type="button" data-pot="horizons" aria-pressed="true" aria-controls="pot-video">Pot <span>Horizons</span></button>
-      <button type="button" data-pot="arms" aria-pressed="false" aria-controls="pot-video">Pot <span>Regions</span></button>
-      <button type="button" data-pot="bowls" aria-pressed="false" aria-controls="pot-video">Bowls <span>Regions</span></button>
-    </div>
-    <p id="pot-reading" aria-live="polite">The top left shows the simulated lift. The other panels show predicted feature changes at 0.4, 0.8 and 1.6 seconds, in reading order. Switch to pot regions to inspect the pot and arms at the same instant.</p>
-    <div class="pot-score"><span><small>WFAN0 · L5</small><strong id="pot-wfan">97%</strong></span><span><small>π₀.₅ · L5</small><strong id="pot-pi05">63%</strong></span></div>
-    <p class="pot-note">The video shows one episode. WFAN0’s success rate covers 100 episodes of the selected task. The π₀.₅ result comes from RoboSPA Table 15.</p>
-  </div>
-  <div class="pot-media">
-    <video id="pot-video" width="1440" height="1192" src="assets/media/pot-horizons.mp4" poster="assets/media/pot-horizons.jpg" controls playsinline muted preload="none" aria-labelledby="pot-title" aria-describedby="pot-reading"></video>
-    <div class="take-controls" hidden>
-      <button type="button" id="pot-play" aria-controls="pot-video">Play</button>
-      <input type="range" id="pot-progress" min="0" max="21.466666666666665" step="0.06666666666666667" value="0" aria-label="Simulation playback position">
-      <span id="pot-time">0:00 / 0:22</span>
-      <select id="pot-speed" aria-controls="pot-video" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
-      <button type="button" id="pot-expand" aria-controls="pot-video">Full screen</button>
-    </div>
-    <div id="pot-chapters" role="group" aria-label="Jump to a key moment in bowl stacking" hidden></div>
-  </div>
-</figure>
-<article class="shell-prose narrative" id="visible-progress">
-  <div class="study-kicker">04.1　Task progress and observability</div>
-  <h3>Long-horizon decisions with a finite state history</h3>
-  <p>WFAN0 forecasts 1.6 seconds ahead and uses roughly 0.7 seconds of state history. Longer tasks rely on repeated observation and replanning. When the scene retains enough evidence of progress, a policy can infer the next stage from the latest spatial relations and recent state. The availability of that evidence matters when interpreting long-horizon results.</p>
-  <p><strong>Tasks with the same number of stages can have different memory requirements.</strong> Distinct histories can lead to the same observation and recent state while requiring different next actions. A longer forecast horizon extends the range of predicted states, but it cannot reconstruct information absent from the inputs.</p>
-</article>
-<div class="open-study paper-inset" id="per-family">
-  <div class="fold-body paper">
-<article class="shell-prose essay reveal">
-  <h3>Relative performance by task length</h3>
-  <p>Each family contributes 100 episodes with unseen instructions at each level. We compute the difference in full-episode success between WFAN0 and the published π₀.₅ result within each family, then weight all 14 families equally. <strong>Ten families have a positive gap at L3 and eight at L5.</strong> Eight lead at both levels, two lead only at L3 and four trail at both levels.</p>
-  <p>From L3 to L5, mean completion fell from 58.64% to 30.00% for WFAN0 and from 48.93% to 27.79% for the published baseline. The median family gap narrowed from <strong>+18.50</strong> to <strong>+3.00 percentage points</strong>. Both the mean and the median show a smaller relative advantage on longer sequences.</p>
-</article>
-<figure id="robospa-table" class="shell-stage study-board reveal" aria-labelledby="family-title">
-  <figcaption>
-    <div><span class="issue">WFAN0 × π₀.₅ &nbsp; / &nbsp; ROBOSPA</span><h3 id="family-title">Terminal success at both levels</h3></div>
-    <div class="study-choices" role="group" aria-label="Filter task families">
-      <button type="button" data-cohort="all" aria-pressed="true">All 14</button>
-      <button type="button" data-cohort="l3" aria-pressed="false">10 L3 leads</button>
-      <button type="button" data-cohort="both" aria-pressed="false">8 at both</button>
-    </div>
-  </figcaption>
-  <p class="study-legend"><span>WFAN0</span><span>π₀.₅</span>Difference in percentage points relative to published π₀.₅</p>
-  <div id="family-summary" role="status" aria-live="polite" aria-atomic="true"></div>
-  <div id="family-rows"></div>
-  <p class="study-foot">100 episodes per family and level. The overall means cover all 14 families. π₀.₅ scores come from <a href="https://arxiv.org/pdf/2609.05324#page=22">RoboSPA Table 15 ↗</a></p>
-</figure>
-<article class="shell-prose narrative" id="task-scope">
-  <div class="study-kicker">04.2　One family at a time</div>
-  <h3>Sensitivity of the average gap to task selection</h3>
-  <p>To measure how much a single task family affects the mean gap, we drop each family in turn and average the other 13 at each level. The smallest and largest of the 14 means define the leave-one-out range.</p>
-  <p><strong>At L3, the means range from +7.54 to +14.00 percentage points.</strong> The gap stays positive whichever family is omitted. <strong>At L5, the range is −0.23 to +4.46 percentage points.</strong> Removing pot lifts or fries-and-bread sorting in the <a href="#task-mix">task selector</a> gives the two ends of the L5 range.</p>
-  <p>At L5 the eight positive gaps sum to +105 percentage points and the other six to −74. Dividing the net 31 points by 14 gives the average gap of +2.21 points. Pot lifts alone contribute +34 points, so removing that family brings the mean of the remaining 13 just below zero.</p>
-  <details class="boundary" id="benchmark-protocol"><summary>How did training data and execution lengths differ?</summary>
-    <p><strong>Training and adaptation.</strong> WFAN0 adapts the mid-trained model to the 14-dimensional ALOHA-AgileX action interface, then updates the backbone, time bridge and action expert by task family. Bottle-and-cup placement and the microwave task each use 50 L3 and 50 L5 demonstrations, a global batch of 80 and 10,000 updates. The published π₀.₅ recipe uses 50 demonstrations per level across L1–L5, a batch of 16 and 20,000 updates per task.</p>
-    <p><strong>Task settings.</strong> In bowl stacking, WFAN0 replans after the first 10 actions of each chunk, with a 600-action cap at both levels. Can and object return includes 600 additional gripper-closing updates. The table compares full-episode success under each system’s own training and execution settings.</p>
-  </details>
-</article>
-  </div>
-</div>
-<div class="open-study paper-inset" id="libero-details">
-  <div class="fold-body paper">
-<article class="shell-prose narrative" id="libero-analysis">
-  <div class="study-kicker">04.3　LIBERO · 40 tasks</div>
-  <h3>One policy across four task suites</h3>
-  <p>The four LIBERO suites vary spatial relationships, objects, goals and sequence length. Within each evaluation, one set of WFAN0 weights serves all four suites. We report the results separately for two training and execution settings.</p>
-  <p id="libero-frozen"><strong>Frozen backbone and full-chunk execution.</strong> We kept the vision-language backbone and latent action model frozen for all 25,000 updates of the time bridge and action expert. Each cycle generated and executed all 32 commands. Across 100 episodes per suite, the policy completed 84 Spatial, 87 Object, 90 Goal and 72 Long episodes, totaling <strong>333/400 (83.25%)</strong>. These results show that the new modules can learn control with fixed pretrained representations.</p>
-  <p><strong>End-of-trajectory masking and partial execution.</strong> Continued training masks invalid positions at the end of each trajectory. At inference, WFAN0 generates 32 actions and executes the first ten before observing again. With 50 trials on each of 40 tasks, WFAN0 completes 1,943 of 2,000 episodes for <strong id="stat-libero">97.15%</strong> success, 0.30 percentage points above the 96.85% that OpenPI reports for π₀.₅. On the Long suite, the respective scores are 93.4% and 92.4%.</p>
-  <p>The 57 failures split into 9 Spatial, 2 Object, 13 Goal and 33 Long episodes. The Long suite accounts for 25% of trials and 57.9% of failures. A separate set of paired replays lets us measure placement success conditional on completing the grasp stage.</p>
-  <a class="text-link" href="https://github.com/Physical-Intelligence/openpi/tree/main/examples/libero#results">OpenPI results ↗</a>
-</article>
-<div class="shell-stage result-board reveal" id="libero-board"></div>
-<article class="shell-prose essay reveal" id="placement">
-  <span class="issue study-tag">LIBERO / PAIRED SCENES</span>
-  <h3>Conditional placement success in paired scenes</h3>
-  <p>We stratified 40 paired replays of the two-moka-pot task by a shared prerequisite. In 22 matched scenes, both policies lifted each object clear of the surface and maintained the lift. Within this common subset, we compare the fraction of scenes in which both objects finished inside the target region.</p>
-  <figure class="moka-chart" id="moka-chart" aria-labelledby="moka-title">
-    <figcaption id="moka-title">Scenes ending with both moka pots in the target area</figcaption>
-    <div class="moka-examples">
-      <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-        <defs>
-          <g id="moka-icon" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 8h7v8h-4M-11 8h-7l8 7" fill="none"/>
-            <path d="M-11 8h22l-3 12h-16Z M-8 22H8l4 14h-24Z" fill="currentColor" fill-opacity=".16"/>
-            <path d="M-11 7L0 3l11 4M0 2V0M-3 9l1 10m4 0L3 9m-5 14-2 12m6-12 2 12" fill="none"/>
-          </g>
-        </defs>
+<figure id="execution-cycle" class="shell-stage loop-demo v-card" data-phase="observe" aria-labelledby="cycle-title">
+  <figcaption><div><span class="issue">Control loop &nbsp; / &nbsp; Illustration</span><h3 id="cycle-title">How does one plan lead to the next?</h3></div>
+  <div class="loop-buttons"><button type="button" id="cycle-play">Play cycle</button><button type="button" id="cycle-step">Step</button><button type="button" id="cycle-reset">Reset</button></div></figcaption>
+  <div class="switches" role="group" aria-label="Control phases"><button type="button" data-phase="observe" aria-pressed="true">Observe</button><button type="button" data-phase="forecast" aria-pressed="false">Forecast</button><button type="button" data-phase="generate" aria-pressed="false">Generate</button><button type="button" data-phase="execute" aria-pressed="false">Execute</button><button type="button" data-phase="refresh" aria-pressed="false">Replan</button></div>
+  <div class="loop-layout">
+    <div class="loop-copy"><small id="phase-id">01 / 05</small><h4 id="phase-name">Observe</h4><p id="phase-desc">The latest view, instruction and recent states set the starting point.</p></div>
+    <div class="loop-chart" aria-hidden="true">
+      <div class="loop-head"><span>Forecasts</span><b>T0</b><b>T1</b><b>T2</b></div>
+      <svg viewBox="0 0 600 146" role="presentation">
+        <defs><linearGradient id="curve" x2="1" y2="0"><stop stop-color="#6cb0ff"/><stop offset=".53" stop-color="#29dcca"/><stop offset="1" stop-color="#b099ff"/></linearGradient></defs>
+        <g class="loop-guides"><path d="M5 10H595M5 51H595M5 92H595M5 133H595"/><path stroke-dasharray="3 7" d="M180 3V140M348 3V140M560 3V140"/></g>
+        <path class="old-plan" d="M10 96 C90 98 108 41 180 43 S278 109 348 85 S450 15 581 40"/>
+        <path class="proposal" d="M10 96 C90 98 108 41 180 43 S278 109 348 85 S450 15 581 40"/>
+        <path class="executed" pathLength="100" d="M10 96 C90 98 108 41 180 43 S278 109 348 85 S450 15 581 40"/>
+        <path class="replan" d="M223 51 C302 91 320 85 386 49 S489 66 584 78"/>
+        <circle class="origin" cx="10" cy="96" r="6"/><circle class="restart" cx="223" cy="51" r="6"/>
       </svg>
-      <div>
-        <svg viewBox="0 0 158 62" aria-hidden="true">
-          <rect x="4" y="3" width="98" height="56" rx="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" fill="currentColor" fill-opacity=".07"/>
-          <use href="#moka-icon" x="30" y="12"/><use href="#moka-icon" x="76" y="12"/>
-          <path d="m121 30 7 7 14-15" stroke="currentColor" stroke-width="3" fill="none"/>
-        </svg>
-        <span>Both pots inside the target</span>
-      </div>
-      <div>
-        <svg viewBox="0 0 158 62" aria-hidden="true">
-          <rect x="4" y="3" width="98" height="56" rx="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" fill="currentColor" fill-opacity=".07"/>
-          <use href="#moka-icon" x="30" y="12"/><use href="#moka-icon" x="130" y="12"/>
-          <path d="M70 24l12 12M82 24 70 36" stroke="currentColor" stroke-width="2.5"/>
-        </svg>
-        <span>One pot outside the target</span>
-      </div>
+      <div class="loop-axis"><span>Now</span><i></i><span>Action time</span></div>
+      <div class="loop-legend"><span>Proposed action</span><span>Executed</span><span>New plan</span></div>
     </div>
-    <p class="moka-key">Placement criterion. The dashed box marks the target area.</p>
-    <div id="moka-series"></div>
-    <p>Each square counts one scene. Filled squares indicate both pots finished inside the target. Rows are sorted by outcome, so column positions do not identify paired scenes.</p>
-  </figure>
-  <p>Among the 22 scenes in which both policies lifted the two pots, WFAN0 placed both in the target region in 21 scenes and π₀.₅ in 13. <strong>With the same lift criterion, WFAN0 completed both placements in eight more scenes.</strong></p>
-  <p class="source-note">The replanning intervals differ. WFAN0 executes 32 actions per cycle and the official π₀.₅ policy evaluated locally executes five.</p>
-</article>
   </div>
-</div>
+</figure>
+<article id="execution-progress" class="shell-prose narrative">
+  <div class="study-kicker">03.2　Receding-horizon control</div>
+  <h3>Plan ahead and act on fresh observations</h3>
+  <p>Planning a sequence lets an early movement leave room for what follows. Executing the whole sequence from the original observation can allow deviations to accumulate. WFAN0 observes the scene again after the first part of a plan, then incorporates what has actually changed into its next forecast.</p>
+  <p>Later actions help shape the current movement even when a new plan eventually replaces them. This lets the prediction horizon extend beyond the execution interval. Repeated cycles of forecasting and feedback connect short plans into long tasks under the same instruction.</p>
+</article>
 </section>
 
-<section class="paper chapter one-chapter" id="comparison">
-<div class="shell-stage r-section">
-<header class="r-head"><div class="issue">05 &nbsp; / &nbsp; SO-101 robot tests</div><h2>Closed-loop control and task completion on SO-101</h2></header>
-<div class="chapter-topics" role="navigation" aria-label="Robot studies">
-  <a href="#so101-versions">Evaluation setup</a>
-  <a href="#pilot">Control logs</a>
-  <a href="#generalization">Initial state and scoring</a>
-</div>
-<div class="r-split field-observations">
-    <article id="handover-observation">
-      <small>Controller logs &nbsp; / &nbsp; Matched settings</small>
-      <h3>Target continuity at replanning boundaries</h3>
-      <p>At each handover, we compared the last command sent with the first joint target in the new plan. With the same controller settings, WFAN0 had a <strong>35.6% smaller</strong> median target change than π₀.₅. Median inference took <strong>130 ms longer</strong>.</p>
-      <p class="r-caption">The logs cover 57 WFAN0 runs and 13 π₀.₅ runs. Starting layouts were randomized independently and the two groups were summarized separately.</p>
-      <a href="#pilot" class="r-link">Inspect handovers and timing ↓</a>
-    </article>
-    <article id="bowl-completion">
-      <small>Changed initial state &nbsp; / &nbsp; 10 trials per policy</small>
-      <h3>Completion under an initial-state perturbation</h3>
-      <p class="finding">The five-bowl evaluation starts from a partially completed stack with the second bowl tilted. Under this condition, WFAN0’s full-episode completion rate exceeded π₀.₅’s by <strong>20 percentage points</strong>.</p>
-      <p class="r-caption">WFAN0 trained on 34 additional first-grasp demonstrations. This small trial compares the two deployed policies with their respective training data.</p>
-      <a class="r-link" href="#generalization">See the setup and scoring rules ↓</a>
-    </article>
+<section id="results" class="dark chapter one-chapter">
+  <div class="shell-stage r-section">
+    <header class="r-head">
+      <div class="issue">04 &nbsp; / &nbsp; Long-horizon simulation · RoboSPA</div>
+      <h2>Each step changes what comes next</h2>
+      <p>RoboSPA asks two arms to follow previously unseen instructions through a sequence of interdependent stages. A small pose error changes the starting point for later actions. Missing a final condition can cost the entire episode. Moving from L3 to L5 requires the policy to track progress, retain the goal and coordinate both arms for longer.</p>
+    </header>
+    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
+      <a href="#robospa-study">RoboSPA averages</a>
+      <a href="#visible-progress">Task progress</a>
+      <a href="#libero-study">LIBERO</a>
+    </div>
   </div>
-</div>
-<article class="shell-prose narrative" id="so101-versions">
-  <div class="study-kicker">05.1　Evaluation setup</div>
-  <h3>What do the logs and the task trials measure?</h3>
-  <p><strong>Controller logs measure the transition between plans.</strong> Both policies trained on 120 demonstrations, with eight more held out. We compare joint targets across replanning boundaries with the same controller settings and measure inference time separately.</p>
-  <p><strong>Task trials measure completion.</strong> For this evaluation, the WFAN0 training set grew from 120 to 154 demonstrations. Both policies start from the same type of perturbed layout. Each trial is scored on the final state of the stack.</p>
+<article class="shell-prose narrative benchmark-intro">
+  <p>Within the available evaluation time, we covered <strong>14 task families</strong> at two difficulty levels. WFAN0 leads the published π₀.₅ average at both levels. The margin is <strong>9.71 percentage points</strong> at L3 and <strong>2.21 points</strong> on the longer L5 sequences.</p>
 </article>
-<div class="open-study dark-inset" id="robot-logs">
-  <div class="fold-body">
-<article class="shell-prose narrative essay" id="pilot">
-  <div class="study-kicker">05.2　Robot control logs</div>
-  <h3>Joint-target differences at replanning boundaries</h3>
-  <p>Let c<sub>k</sub> be the final joint command issued in cycle k and a<sub>k+1,1</sub> the first predicted target of the next chunk. We read a<sub>k+1,1</sub> before rate limiting and compute its absolute difference from c<sub>k</sub> for each joint. This preserves the size of the proposed transition before the controller spreads it across multiple cycles.</p>
-  <p>Each boundary value averages absolute differences over ten arm joints, excluding the grippers. We compute the median and 95th percentile within each run and take the median of each statistic across runs. Commands were issued in 57 of 60 WFAN0 records and all 13 π₀.₅ records. Aggregating by run prevents longer executions from receiving more weight.</p>
-  <p>The median boundary differences were 0.9054 for WFAN0 and 1.4050 for π₀.₅. The corresponding medians of within-run 95th percentiles were 2.5267 and 3.8221. <strong>WFAN0 proposed targets closer to the last command of the preceding plan at both the median and the 95th percentile.</strong> Median inference times were 530 and 400 ms, respectively.</p>
-  <figure class="pilot-bars" aria-labelledby="pilot-caption">
-    <figcaption id="pilot-caption">
-      <strong>Target changes and inference time</strong>
-      <span>Dual SO-101 · Randomized layouts · Runs summarized separately</span>
-    </figcaption>
-    <div id="pilot-chart"></div>
-    <p class="pilot-key">Bars show medians across runs. Both target-change metrics share a scale in native joint units. Inference time is in milliseconds.</p>
-  </figure>
-  <table class="pilot-table">
-    <caption>Robot logs · same controller settings</caption>
-    <thead><tr><th scope="col">Run statistic</th><th scope="col">WFAN0</th><th scope="col">π₀.₅</th></tr></thead>
-    <tbody id="pilot-metrics"></tbody>
-  </table>
-  <p>The median interval from overhead capture to first dispatch was 645 ms for WFAN0 and 513 ms for π₀.₅. This interval includes inference and data transfer. Aligning the full interval with the <a href="#delay-check">three forecast horizons</a> gives an estimate of the lookahead remaining at dispatch.</p>
+<figure class="shell-stage v-card bench" id="robospa-study">
+  <figcaption><span class="issue">RoboSPA &nbsp; / &nbsp; Episode success</span><h3>Mean success by difficulty</h3></figcaption>
+  <div class="bench-lines by-level">
+    <div class="bench-pair">
+      <b>L3</b>
+      <div class="bench-rails"><div><span>WFAN0</span><div class="rail"><i style="width:58.6429%"></i></div><strong>58.64%</strong></div><div><span>π₀.₅</span><div class="rail"><i style="width:48.9286%"></i></div><strong>48.93%</strong></div></div>
+      <span class="pair-delta">+9.71 <small>pp</small></span>
+    </div>
+    <div class="bench-pair">
+      <b>L5</b>
+      <div class="bench-rails"><div><span>WFAN0</span><div class="rail"><i style="width:30.0000%"></i></div><strong>30.00%</strong></div><div><span>π₀.₅</span><div class="rail"><i style="width:27.7857%"></i></div><strong>27.79%</strong></div></div>
+      <span class="pair-delta">+2.21 <small>pp</small></span>
+    </div>
+  </div>
+  <p class="r-caption">We average success rates over all 14 task families with equal weights, separately for L3 and L5. WFAN0 is adapted per family. Reference values come from the matching entries in <a href="https://arxiv.org/pdf/2609.05324#page=22">RoboSPA, Table 15</a>.</p>
+</figure>
+<article id="visible-progress" class="shell-prose narrative">
+  <div class="study-kicker">04.1　Progress and observability</div>
+  <h3>How much progress is visible in the scene?</h3>
+  <p>A long task requires the policy to decide what comes next even when the instruction stays fixed. If completed actions leave visible changes, the current scene carries information about progress. The world model forecasts from that state, and the expert can combine it with recent movement to select the next region of interest.</p>
+  <p>Progress becomes harder to infer when different histories lead to similar views but require different next actions. Both policies score lower at L5, and the gap narrows. A long-horizon policy needs to anticipate change while retaining enough information about what has already happened.</p>
 </article>
+<div class="open-study paper-inset" id="libero-study"><div class="fold-body">
+<article id="libero" class="shell-prose narrative">
+  <div class="study-kicker">04.2　LIBERO · 40 tasks</div>
+  <h3>One policy across four task suites</h3>
+  <p>RoboSPA measures extended execution after adaptation to each task family. LIBERO asks how far a single policy can go across changes in spatial relations, manipulated objects, language goals and action sequences. One set of WFAN0 weights covers all 40 tasks.</p>
+  <p>WFAN0 averages <strong id="stat-libero">97.15% success</strong>, <strong>0.30 percentage points</strong> above the public OpenPI result for π₀.₅. The policies have different strengths. WFAN0 leads on Object and Long, with a <strong>1.0-point advantage</strong> on Long.</p>
+</article>
+<figure class="shell-stage v-card bench libero-chart" id="libero-results">
+  <figcaption><span class="issue">LIBERO &nbsp; / &nbsp; Multi-task success</span><h3>Performance across four suites</h3></figcaption>
+  <div class="bench-body">
+    <div class="bench-summary"><small>WFAN0 mean success</small><strong>97.15<em>%</em></strong><p>π₀.₅ &nbsp; 96.85% <br>+0.30 pp</p></div>
+    <div class="bench-lines">
+    <div class="bench-pair">
+      <b>Spatial</b>
+      <div class="bench-rails"><div><span>WFAN0</span><div class="rail"><i style="width:98.2000%"></i></div><strong>98.2%</strong></div><div><span>π₀.₅</span><div class="rail"><i style="width:98.8000%"></i></div><strong>98.8%</strong></div></div>
+      <span class="pair-delta">−0.6 <small>pp</small></span>
+    </div>
+    <div class="bench-pair">
+      <b>Object</b>
+      <div class="bench-rails"><div><span>WFAN0</span><div class="rail"><i style="width:99.6000%"></i></div><strong>99.6%</strong></div><div><span>π₀.₅</span><div class="rail"><i style="width:98.2000%"></i></div><strong>98.2%</strong></div></div>
+      <span class="pair-delta">+1.4 <small>pp</small></span>
+    </div>
+    <div class="bench-pair">
+      <b>Goal</b>
+      <div class="bench-rails"><div><span>WFAN0</span><div class="rail"><i style="width:97.4000%"></i></div><strong>97.4%</strong></div><div><span>π₀.₅</span><div class="rail"><i style="width:98.0000%"></i></div><strong>98.0%</strong></div></div>
+      <span class="pair-delta">−0.6 <small>pp</small></span>
+    </div>
+    <div class="bench-pair">
+      <b>Long</b>
+      <div class="bench-rails"><div><span>WFAN0</span><div class="rail"><i style="width:93.4000%"></i></div><strong>93.4%</strong></div><div><span>π₀.₅</span><div class="rail"><i style="width:92.4000%"></i></div><strong>92.4%</strong></div></div>
+      <span class="pair-delta">+1.0 <small>pp</small></span>
+    </div>
+    </div>
   </div>
-</div>
-<details class="inplace paper-inset" id="generalization">
-  <summary class="shell-stage"><span class="fold-code">SO-101</span><span class="fold-title">Tilted-bowl setup and completion criterion</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body paper">
-<div class="shell-stage tilt-study r-section"><div class="tilt-text"><h3>Initial condition and success criterion</h3>
-        <p>The test begins with two bowls in the target area, the upper bowl resting on one side of the lower rim. Three objects remain. Completion requires all five bowls to be nested and stable at the end of the episode.</p>
-        <p>Scoring uses the final nesting of the bowls. The same criterion applies whether the tilted bowl settles before the next placement or during subsequent contact.</p>
-</div>
-      <figure class="tilt-scene"><svg class="tilt-illustration" viewBox="0 0 560 340" role="img" aria-labelledby="tilt-alt">
-<title id="tilt-alt">The bottom bowl is on the plate. One side of the upper bowl rests against the lower rim. Diagram not to scale.</title>
-<defs>
-  <linearGradient id="lower-bowl"><stop stop-color="var(--navy-450)"/><stop offset=".36" stop-color="var(--navy-200)"/><stop offset="1" stop-color="var(--navy-550)"/></linearGradient>
-  <linearGradient id="higher-bowl"><stop stop-color="var(--blue-600)"/><stop offset=".34" stop-color="var(--blue-200)"/><stop offset="1" stop-color="var(--horizon-mid)"/></linearGradient>
-  <linearGradient id="inner-bowl" x2=".3" y2="1"><stop stop-color="var(--navy-750)"/><stop offset="1" stop-color="var(--navy-400)"/></linearGradient>
-  <pattern id="table-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0H28" fill="none" stroke="var(--navy-350)" opacity=".44"/></pattern>
-  <clipPath id="nest"><path d="M10 0H550V145H417Q290 194 151 145H10Z"/></clipPath>
-</defs>
-<rect width="560" height="340" rx="9" fill="var(--navy-200)"/>
-<rect width="560" height="340" rx="9" fill="url(#table-grid)"/>
-<g stroke="var(--navy-550)" stroke-dasharray="4 6" fill="none"><path d="M283 27V301"/><path d="M74 148H496"/></g>
-<ellipse cx="283" cy="291" rx="186" ry="16" fill="var(--navy-450)" opacity=".31"/>
-<path d="M78 266Q112 299 283 299T488 266" fill="var(--navy-350)" stroke="var(--navy-550)" stroke-width="2"/>
-<ellipse cx="283" cy="266" rx="205" ry="23" fill="var(--paper-card)" stroke="var(--navy-550)" stroke-width="2"/>
-<ellipse cx="283" cy="266" rx="152" ry="13" fill="var(--navy-250)" stroke="var(--navy-400)"/>
-<g transform="translate(283 148)"><path d="M-132 0C-128 26 -116 66 -77 100Q-64 111 -47 112H47Q64 111 77 100C116 66 128 26 132 0Z" fill="url(#lower-bowl)" stroke="var(--navy-700)" stroke-width="2"/>
-    <path d="M-104 28Q-92 65 -63 86" fill="none" stroke="var(--navy-25)" stroke-width="7" opacity=".22" stroke-linecap="round"/>
-    <path d="M-48 111V116Q0 125 48 116V111" stroke="var(--navy-700)" stroke-width="2" fill="var(--navy-250)"/>
-    <ellipse rx="133" ry="17.5" fill="var(--navy-250)" stroke="var(--navy-700)" stroke-width="2"/>
-    <ellipse rx="123" ry="12" fill="url(#inner-bowl)" stroke="var(--navy-700)" stroke-width="1.5"/></g>
-<g clip-path="url(#nest)"><g transform="translate(341 91) rotate(14)"><path d="M-132 0C-128 26 -116 66 -77 100Q-64 111 -47 112H47Q64 111 77 100C116 66 128 26 132 0Z" fill="url(#higher-bowl)" stroke="var(--blue-700)" stroke-width="2"/>
-    <path d="M-104 28Q-92 65 -63 86" fill="none" stroke="var(--navy-25)" stroke-width="7" opacity=".22" stroke-linecap="round"/>
-    <path d="M-48 111V116Q0 125 48 116V111" stroke="var(--blue-700)" stroke-width="2" fill="var(--blue-200)"/>
-    <ellipse rx="133" ry="17.5" fill="var(--blue-200)" stroke="var(--blue-700)" stroke-width="2"/>
-    <ellipse rx="123" ry="12" fill="url(#inner-bowl)" stroke="var(--blue-700)" stroke-width="1.5"/></g></g>
-<path d="M151 148C151 172 415 172 415 148" stroke="var(--navy-700)" fill="none" stroke-width="2"/>
-<path d="M37 91H140L205 75" fill="none" stroke="var(--navy-825)" stroke-width="1.6"/>
-<circle cx="205" cy="75" r="4.5" fill="var(--navy-825)"/>
-<path d="M506 197H457L412 149" stroke="var(--blue-700)" fill="none" stroke-width="1.7"/>
-<circle cx="412" cy="149" r="10" fill="none" stroke="var(--navy-825)" stroke-width="1.5"/>
-<circle cx="412" cy="149" r="5" stroke="var(--navy-825)" stroke-width="2" fill="var(--horizon-near)"/>
-<g font-size="20" font-weight="600" fill="var(--paper-strong)">
-  <text x="36" y="79">Bowl 2</text>
-  <text x="511" y="227" text-anchor="end">Rim contact</text>
-</g>
-</svg>
-
-        <figcaption><span>Starting configuration · Side view</span><span>2 on the plate · 3 remaining</span></figcaption>
-      </figure>
-</div>
-  </div>
-</details>
-</section>
-
-<section class="dark chapter one-chapter" id="forecast-study">
-<div class="shell-stage r-section">
-<header class="r-head"><div class="issue">06 &nbsp; / &nbsp; Ablations and mechanism analysis</div><h2>How forecasts influence action generation</h2><p>We hold the weights, observation and initial noise fixed and vary the visual information available to the action expert. We measure how closely the actions match the demonstration, where each horizon changes the sequence and how much of that change passes through target modulation and joint attention.</p></header>
-<div class="chapter-topics" role="navigation" aria-label="Mechanism studies">
-  <a href="#vision-controls">Inputs</a>
-  <a href="#prefix-check">Action prefix</a>
-  <a href="#goal-intervention">Goal pool</a>
-  <a href="#velocity-comparison">Velocity</a>
-  <a href="#discussion">Conclusions</a>
-</div>
-<div class="intervention solo-table"><div class="r-chart"><table class="r-table"><caption>SO-101 &nbsp; / &nbsp; 128 offline windows</caption>
- <thead><tr><th scope="col">Input condition</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead><tbody><tr><th scope="row">Full WFAN0</th><td>0.08818</td><td>—</td></tr><tr><th scope="row">Replace forecasts with P = C</th><td>0.08715</td><td>−0.00103</td></tr><tr><th scope="row">Remove the explicit difference</th><td>0.08699</td><td>−0.00119</td></tr><tr><th scope="row">Zero the entire D stream</th><td>0.10885</td><td>+0.02067</td></tr></tbody></table>
- <p class="r-caption">Mean absolute error uses valid demonstration actions. Δ MAE is the error after intervention minus the full model’s error.</p></div>
+  <p class="r-caption">The four suites have ten tasks each and equal weight. Reference scores come from <a href="https://github.com/Physical-Intelligence/openpi/tree/main/examples/libero#results">OpenPI · LIBERO</a>.</p>
+</figure>
 </div></div>
-<article class="shell-prose narrative" id="vision-controls">
-  <div class="study-kicker">06.1　Fixed-weight interventions</div>
-  <h3>Separating present vision from forecast content</h3>
-  <p>Dynamic memory D contains C, P<sub>τ</sub> and their difference. Zeroing the whole memory also removes the action expert’s access to current DINOv3 features along this path. A narrower intervention preserves that input by replacing all horizons with [C, C, 0] and retaining the spatial arrangement and time labels. A final intervention keeps the forecasts and zeros only the explicit difference.</p>
-  <p>Zeroing dynamic memory raises action MAE from 0.08818 to 0.10885. Preserving the current features and substituting them for all forecasts gives 0.08715. Removing only the explicit difference gives 0.08699 and leaves both C and P<sub>τ</sub> available to the expert. <strong>On these demonstrations, removing the full dynamics stream hurts imitation accuracy. Adding forecast content alone does not reduce mean action error.</strong></p>
-  <p>Action MAE measures distance from the demonstrated trajectory. Multiple trajectories can reach the same goal, and two sequences with similar mean errors can differ at individual positions. We locate those differences by comparing the model’s outputs before and after replacing a forecast, with observation and initial noise fixed.</p>
-</article>
-<div class="shell-stage r-section">
-<div class="mechanism-bridge"><h3>From imitation error to action sensitivity</h3><p>We align the 32 positions and measure the mean absolute change across 12 control dimensions at each position. The first eight positions match the median number of targets advanced per cycle in a <a href="#command-protocol">robot run</a>. The last 16 cover the second half of the chunk.</p></div>
-<figure class="prefix-panel" id="prefix-check">
-   <figcaption><div><small>SO-101 &nbsp; / &nbsp; Both paths updated</small><h3>Action sensitivity to individual forecast horizons</h3></div>
-   <div role="group" class="r-buttons" aria-label="Action positions"><button type="button" data-prefix="1:8" aria-pressed="true">1–8</button><button type="button" data-prefix="1:16" aria-pressed="false">1–16</button><button type="button" data-prefix="17:32" aria-pressed="false">17–32</button><button type="button" data-prefix="1:32" aria-pressed="false">1–32</button></div></figcaption>
-   <p>Hold the input and noise fixed. Replace one horizon with current features and recompute both the goal pool and joint attention conditions. Bars show the mean absolute change on the selected positions, on a common scale. <strong>For +1.6 s, the last 16 positions account for 69.3% of the total shift.</strong></p>
-   <div class="prefix-display"><div id="prefix-rows"></div><div class="position-box"><div id="position-plot"></div><div class="position-axis"><span>1</span><span>8</span><span>16</span><span>24</span><span>32</span></div></div></div>
-   <p id="prefix-result" aria-live="polite"></p>
-   <p class="r-caption">Eight equally weighted demonstrations, 116 full windows, eight noise draws per window. Mean absolute change across 12 normalized action coordinates. The lines span all 32 positions. Shading marks the selection.</p>
-</figure>
-</div>
-<article class="shell-prose narrative" id="influence-paths">
-  <div class="study-kicker">06.2　Forecasts and action prefixes</div>
-  <h3>Distribution of intervention effects across commands</h3>
-  <p>Over the first eight positions, replacing the 0.4, 0.8 and 1.6 second forecasts changes the actions by 0.00324, 0.00292 and 0.00142 on average. Over the final 16 positions those values rise to 0.00534, 0.00570 and 0.00407. The far forecast has a stronger concentration of its own effect late in the sequence, yet its absolute effect is smaller than either of the other two at every position.</p>
-  <p>Summing the changes caused by replacing the 1.6 s forecast across all 32 positions, the first eight account for 12.1% of the total and the last 16 for 69.3%. <strong>The response to the far horizon is concentrated in the second half of the chunk.</strong> When the controller replans after a prefix, it regenerates these later targets from a new observation.</p>
-  <p>To separate the two paths, we hold the pooled goals fixed and update only the joint attention cache, then reverse the roles. Replacing the 1.6 s forecast changes actions <strong>9.06 times as much</strong> through the cache as through the goals alone. This identifies joint attention as the more sensitive path for reading the far horizon during denoising.</p>
-</article>
-<div class="shell-stage r-section">
-<div class="r-split goal-peek"><div><small>Horizon weights &nbsp; / &nbsp; SO-101</small><h3>The goal pool favors the nearest horizon</h3>
- <p>The first and last scheduled actions are 1.55 seconds apart. Across all 32 positions, the goal pool assigns 98.05% to 98.17% of its weight to the 0.4 s forecast. Joint attention spreads weight across more horizons, with 13.25% of its dynamics weight on the 1.6 s partition.</p>
- <a class="r-link" href="#attention">Trace the two paths <span aria-hidden="true">↓</span></a></div>
- <div><small>Goal-pool intervention &nbsp; / &nbsp; SO-101</small><h3>How much do actions change if goals are shared or removed?</h3>
- <p>Sharing the goal from position 16 across all 32 actions shifted the output by 0.00081 on average. Zeroing the goal pool raised the shift to 0.00704. Joint attention remained active in both tests, isolating the change in the goal-modulation path.</p>
- <a class="r-link" href="#goal-intervention">Compare action errors <span aria-hidden="true">↓</span></a></div></div>
-</div>
-<details class="inplace" id="readout-study">
-  <summary class="shell-stage"><span class="fold-code">Readouts</span><span class="fold-title">Compare goal pooling with joint attention</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body">
-<div class="shell-prose chapter-intro reveal">
-
-  <h2>Weight distributions in both readouts</h2>
-  <p class="lead">Using WFAN0 trained on the original dataset, we recorded both readouts on 116 complete windows from eight held-out SO-101 demonstrations. The goal pool reads only dynamic memory. Joint attention also reads semantics, history and actions. <strong>For each path, we express each horizon’s share as a fraction of that path’s total weight on dynamic memory.</strong></p>
-  <p>Among weights assigned to dynamic memory, the 1.6 s partition accounts for <strong>0.00042%</strong> on average in <a class="path-jump" data-lane="goal" href="#attention">01 · FutureGoalPool</a> and <strong>13.25%</strong> in <a class="path-jump" data-lane="joint" href="#joint-attention">02 · joint attention</a>.</p>
-  <p>The goal pool supplies a vector for each action position at the start of planning. Joint attention updates its queries from the action features in each layer and denoising step. The <a class="path-jump" href="#route-test">path-specific intervention</a> measures how changing each readout affects the same set of actions.</p>
-  <a class="sdh-jump" href="#stream-attention"><span>Three streams ↓</span><span>Last vs. first D share <strong>2.34×</strong></span><span>Higher late mean in <strong>116/116</strong> windows</span></a>
-</div>
-<figure class="shell-stage query-lab reveal" id="attention" aria-labelledby="attention-title">
-  <header class="attention-heading">
-    <div>
-      <span class="eyebrow" data-lane="goal">01　/　FUTURE GOAL POOL　/　SO-101</span>
-      <h3 id="attention-title">Attention at each action position</h3>
-    </div>
-    <div class="switches" role="group" aria-label="Select attention head">
-      <button type="button" data-attn-head="mean" aria-pressed="true">Mean</button>
-      <button type="button" data-attn-head="1" aria-pressed="false" aria-label="Head 1">H1</button>
-      <button type="button" data-attn-head="2" aria-pressed="false" aria-label="Head 2">H2</button>
-      <button type="button" data-attn-head="3" aria-pressed="false" aria-label="Head 3">H3</button>
-      <button type="button" data-attn-head="4" aria-pressed="false" aria-label="Head 4">H4</button>
-    </div>
-  </header>
-  <div class="attention-body">
-    <div class="attention-transport">
-      <div class="attention-step"><span id="query-index"></span><strong id="query-time"></strong></div>
-      <button type="button" class="quiet-button" id="query-auto" aria-pressed="false" aria-controls="action-query">Play</button>
-    </div>
-    <div id="attention-share" aria-hidden="true"></div>
-    <div id="attention-cards"></div>
-    <svg id="query-svg" viewBox="0 0 960 78" preserveAspectRatio="none" aria-hidden="true"></svg>
-    <div class="attention-ruler">
-      <div id="attention-slots" aria-hidden="true"></div>
-      <input type="range" id="action-query" min="1" max="32" value="1" step="1" aria-label="Select action position">
-    </div>
-    <p class="attention-key">Drag the action scale or select a point on a curve. The strip shows shares on a 0–100% scale. Each curve spans steps 1–32 on its own vertical scale, with the minimum and maximum shown below.</p>
-  </div>
-  <figcaption>
-    <p>In all 116 complete windows, the 0.4 s forecast leads the four-head mean at every action position. Giving each of eight demonstrations equal weight, its share ranges from 98.05% to 98.17% across positions. Averaging the 32 positions gives <strong>98.13%, 1.87% and 0.00042%</strong> for the three horizons. <a href="#joint-attention">Compare the action expert’s second path ↓</a></p>
-    <details class="boundary" id="attention-detail">
-      <summary>All 32 values and calculation method <span id="attention-table-mode"></span></summary>
-      <p>We sample 16 observation times from each held-out demonstration, giving 128 candidate windows. Of these, 116 have all 32 subsequent actions and all three future frames. For each window, the goal pool builds 32 queries from the available task semantics, state history and scheduled action times.</p>
-      <p>Each head computes softmax(QKᵀ / √32), normalizing the weights for each query across all 384 positions before summing by horizon. We average windows within each demonstration, then weight the eight demonstrations equally. The four-head mean gives equal weight to H1 through H4.</p>
-      <p>Equal weight per token would allocate 16.67%, 16.67% and 66.67% to the three groups of 64, 64 and 256 positions. Departures from this reference reveal how queries favor particular partitions. The grids show per-token weights on a common logarithmic scale.</p>
-      <div class="attention-table"><table>
-        <thead><tr><th scope="col">Step</th><th scope="col">Time</th><th scope="col">+0.4 s</th><th scope="col">+0.8 s</th><th scope="col">+1.6 s</th></tr></thead>
-        <tbody id="attention-rows"></tbody>
-      </table></div>
-    </details>
-  </figcaption>
-</figure>
-
-<article class="shell-prose essay reveal">
-  <h3>How can one memory guide different actions?</h3>
-  <p>At 20 Hz, the 32 target times run from 0.05 to 1.60 seconds in 50 ms increments. Task semantics and state history stay fixed within a plan. FutureGoalPool adds their summary vectors to the encoding of each target time, then normalizes and projects the sums to form 32 queries.</p>
-  <p>Each query qᵢ can weight the same tokens differently to read out a goal gᵢ. This goal stays fixed throughout the plan. The gate at layer ℓ adds gᵢ to the denoising condition for that position. The modulated action features then supply the queries for joint attention.</p>
-  <div class="query-formula-row">
-    <div class="formula">qᵢ = Q(RMSNorm(S̄<sub>task</sub> + H̄ + PE(tᵢ)))</div>
-    <div class="formula">c<sub>ℓ,i</sub> = c + tanh(γ<sub>ℓ</sub>) · gᵢ</div>
-  </div>
-  <p class="technical-caption">Each query pools 384 tokens using four attention heads with a combined width of 128. A projection produces a 1024-dimensional goal vector. Each layer’s gate parameter starts at zero.</p>
-</article><figure class="shell-stage reveal" id="joint-attention" aria-labelledby="ja-title">
-  <header class="ja-header">
-    <div><span class="eyebrow" data-lane="joint">02　/　JOINT ATTENTION　/　SO-101</span>
-      <h3 id="ja-title">How does the action expert read each horizon?</h3>
-    </div>
-    <a class="ja-back" href="#attention">Compare with the goal pool ↑</a>
-  </header>
-  <div class="ja-body">
-    <div class="ja-guides" role="group" aria-label="Choose playback axis. Each miniature averages the other axes.">
-      <button type="button" data-ja-sweep="action" aria-pressed="true">
-        <span>Position<small>D / All</small></span>
-        <strong>6.38% → 15.15%</strong>
-      </button>
-      <button type="button" data-ja-sweep="layer" aria-pressed="false">
-        <span>Layer<small>D / All</small></span>
-        <strong>L11 · 22.77%</strong>
-      </button>
-      <button type="button" data-ja-sweep="update" aria-pressed="false">
-        <span>Denoising<small>1.6 s / D</small></span>
-        <strong>18.02% → 10.96%</strong>
-      </button>
-    </div>
-    <div class="ja-controls">
-      <label class="ja-position" for="ja-action"><span id="ja-axis">Action</span> <b id="ja-index"></b><span id="ja-time"></span></label>
-      <div class="ja-seek"><input id="ja-action" type="range" min="1" max="32" step="1" value="1">
-        <div id="ja-ticks" aria-hidden="true"></div>
-      </div>
-      <div class="ja-playback">
-        <button id="ja-avg" type="button" aria-pressed="false">All 32</button>
-        <button id="ja-play" type="button" aria-controls="ja-action" aria-pressed="false">Play</button>
-      </div>
-    </div>
-    <div class="ja-workbench">
-      <div class="ja-raster">
-        <div class="ja-modes" role="group" aria-label="Select the attention share shown in the heatmap">
-          <button type="button" data-ja-mode="0" aria-pressed="true">D / All</button>
-          <button type="button" data-ja-mode="1" aria-pressed="false">+0.4 s</button>
-          <button type="button" data-ja-mode="2" aria-pressed="false">+0.8 s</button>
-          <button type="button" data-ja-mode="3" aria-pressed="false">+1.6 s</button>
-        </div>
-        <div class="ja-legend">
-          <span id="ja-metric"></span>
-          <span class="ja-scale">0% <i></i><span id="ja-max"></span></span>
-        </div>
-        <div class="ja-map" id="ja-map" role="group" aria-label="Joint attention across 18 layers and 10 updates" aria-describedby="ja-hint"></div>
-        <div class="ja-map-key">
-          <span id="ja-axes"></span>
-          <output id="ja-point"></output>
-        </div>
-        <p id="ja-hint">Select a cell to inspect one layer and update. Select it again for the mean. Arrow keys move the selection and Esc clears it.</p>
-      </div>
-      <div class="ja-reader">
-        <div class="ja-filters">
-          <select id="ja-layer" aria-label="Expert layer"></select>
-          <select id="ja-step" aria-label="Denoising update"></select>
-          <button id="ja-reset" type="button">Reset</button>
-        </div>
-        <div class="ja-total"><span>Dynamic share of joint attention</span><strong id="ja-mass"></strong></div>
-        <div id="ja-stack" aria-hidden="true"></div>
-        <div id="ja-sources"></div>
-        <div class="ja-pairs">
-          <div class="ja-labels"><span>Horizon</span><span>Goal pool</span><span>Joint · within D</span></div>
-          <div id="ja-horizons"></div>
-        </div>
-        <p class="ja-note">Each column splits dynamic attention across horizons and sums to 100% before rounding. At a fixed position, only the right column varies by layer and update.</p>
-      </div>
-    </div>
-  </div>
-  <figcaption>
-    <p class="ja-finding">Across 32 positions, 18 layers and ten updates, dynamic memory receives <strong>10.36%</strong> of joint attention. The three horizons receive <strong>53.19%, 33.56% and 13.25%</strong> of that share. The 1.6 s group accounts for 1.37% of all joint attention.</p>
-    <p class="ja-finding">Select a curve to scan positions, layers or denoising updates. In all 116 windows, position 32 gives dynamic memory more weight than position 1. Averaging over positions and layers, every window also gives the 1.6 s group a smaller fraction of dynamic attention at the last update than at the first.</p>
-    <details class="boundary" id="route-test" hidden>
-      <summary>Path comparison · How much do actions change when one forecast is replaced?</summary>
-      <p>Holding the observation and initial noise fixed, we replace one forecast with current features. The other two horizons and all 384 positions stay intact. We update only the goal vectors, only the cached keys and values used for joint attention, or both. We then regenerate all 32 actions.</p>
-      <div class="ja-route-controls">
-        <div role="group" aria-label="Choose intervention metric">
-          <button type="button" data-route-view="change" aria-pressed="true">Action shift</button>
-          <button type="button" data-route-view="maeDelta" aria-pressed="false">Change in MAE</button>
-          <button type="button" data-route-view="mae" aria-pressed="false">Action MAE</button>
-        </div>
-        <span id="ja-base-mae"></span>
-      </div>
-      <div class="ja-route-matrix">
-        <table aria-describedby="ja-route-note">
-          <thead><tr>
-            <th scope="col">Horizon</th>
-            <th scope="col">Goals only</th>
-            <th scope="col">Joint K/V only</th>
-            <th scope="col">Both paths</th>
-          </tr></thead>
-          <tbody id="ja-route-rows"></tbody>
-        </table>
-      </div>
-      <p id="ja-route-note" aria-live="polite"></p>
-      <p>For the 0.4, 0.8 and 1.6 s replacements, the mean action shifts from updating only the joint cache are <strong>4.83, 5.88 and 9.06 times</strong> those from updating only the pooled goals. The ratio grows with the forecast horizon.</p>
-      <p>Updating both paths gives a slightly lower action MAE than the original prediction for each of the three replacements. The goals modulate the action features that produce joint attention queries. The response to updating both paths therefore depends on how the new queries match the new cache.</p>
-      <p>We use 116 complete windows with eight initial noise draws per window. Actions are in normalized training coordinates. We average across 32 positions and 12 valid dimensions, giving each of the eight demonstrations equal weight.</p>
-    </details>
-    <details class="boundary" id="ja-detail">
-      <summary>Attention weights by action position and how we compute them</summary>
-      <p>Each complete window uses eight fixed noise draws, giving 928 denoising trajectories. Each update changes all 32 positions together. The ten evaluations use flow time u from 1.0 down to 0.1, independent of the action timestamps.</p>
-      <p>We capture action queries Q and all keys K from cached inference. For each head we apply the original validity mask and compute softmax(QKᵀ / √128) in FP32 across semantics, three dynamic groups, history and actions. We sum by key group, average eight heads and eight draws, average windows within each demonstration, then give each of the eight demonstrations equal weight.</p>
-      <p>The overall columns use the weight on all valid keys as their denominator. The within-dynamics columns use only the weight on D. When aggregating layers or steps, we average the weights before taking shares. Condition streams exchange information from the first layer onward, so a key’s position determines its horizon label.</p>
-      <p>Dynamic memory receives its highest mean share in layer 11, at 22.77%. From the first to the tenth denoising step, the share of the 1.6 s partition falls from 18.02% to 10.96% within dynamics and from 1.93% to 1.08% across all joint attention.</p>
-      <div class="ja-table" tabindex="0" role="region" aria-label="Attention by action position">
-        <table>
-          <thead><tr><th scope="col">Action</th><th scope="col">Time</th><th scope="col">D / All</th>
-            <th scope="col">0.4 s · All</th><th scope="col">0.8 s · All</th><th scope="col">1.6 s · All</th>
-            <th scope="col">0.4 s · Within D</th><th scope="col">0.8 s · Within D</th><th scope="col">1.6 s · Within D</th></tr></thead>
-          <tbody id="ja-rows"></tbody>
-        </table>
-      </div>
-    </details>
-  </figcaption>
-</figure><figure class="shell-stage reveal" id="stream-attention" aria-labelledby="sdh-title">
-  <header class="sdh-head">
-    <div class="sdh-title">
-      <span class="eyebrow">SO-101　/　EXPANDED TRAINING SET　·　OFFLINE ANALYSIS</span>
-      <h3 id="sdh-title">Later actions give more weight to dynamics</h3>
-      <p>Across eight held-out demonstrations, we aggregate joint attention assigned to dynamics D at each of the 32 command positions.</p>
-    </div>
-    <div class="sdh-stat">
-      <strong>2.34×</strong>
-      <b>Mean D share at position 32 vs. 1</b>
-      <span>6.34% → 14.87%</span>
-    </div>
-    <div class="sdh-stat">
-      <strong>116/116</strong>
-      <b>Windows with higher mean D in the last eight vs. the first eight</b>
-      <span>7.18% → 13.38%</span>
-    </div>
-  </header>
-  <div class="sdh-lab" hidden>
-    <div class="sdh-nav">
-      <div role="group" aria-label="Choose a stream analysis">
-        <button type="button" aria-pressed="true" aria-controls="sdh-positions" data-sdh-view="positions"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M1 17L8 10L14 13L23 2M1 5L8 7L14 5L23 12"/></svg>Positions</button>
-        <button type="button" aria-pressed="false" aria-controls="sdh-heads" data-sdh-view="heads"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 2H22V18H2ZM2 10H22M9 2V18M16 2V18"/></svg>Head map</button>
-        <button type="button" aria-pressed="false" aria-controls="sdh-tokens" data-sdh-view="tokens"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 3H22M2 7H15M2 13H9M2 17H19"/></svg>Tokens</button>
-      </div>
-      <button type="button" id="sdh-play"></button>
-    </div>
-    <div class="sdh-stage">
-      <div class="sdh-plots">
-        <div id="sdh-positions">
-          <div class="sdh-caption"><span>Share of joint attention</span><span>Separate vertical scales</span></div>
-          <svg id="sdh-traces" role="img" aria-label="Mean curves across 32 positions. S falls from 76.55% to 66.02%, D rises from 6.34% to 14.87% and H falls from 10.93% to 9.57%."></svg>
-          <input type="range" id="sdh-position" min="1" max="32" step="1" value="1" aria-label="Choose an action position">
-        </div>
-        <div id="sdh-heads" hidden>
-          <div class="sdh-map-top">
-            <div class="sdh-keys" role="group" aria-label="Stream shown in the heatmap"></div>
-            <span class="sdh-scale">0% <i></i> 100%</span>
-          </div>
-          <div id="sdh-grid" role="group" aria-label="18 layers with 8 attention heads each" aria-describedby="sdh-axes"></div>
-          <div class="sdh-caption" id="sdh-axes"></div>
-        </div>
-        <div id="sdh-tokens" hidden>
-          <div class="sdh-caption"><span>Shares within S, D and H</span><span>0 – 100%</span></div>
-          <div id="sdh-pairs" role="group" aria-label="Select a stream to compare valid tokens and attention"></div>
-        </div>
-      </div>
-      <div class="sdh-reader">
-        <div id="sdh-current"></div>
-        <div id="sdh-values"></div>
-        <p id="sdh-finding"></p>
-      </div>
-    </div>
-  </div>
-  <figcaption>
-    <p>The 32 positions belong to a single plan generated in parallel. D contains current features, predictions and their differences. These charts cover joint attention. FutureGoalPool reads the same memory through a separate path.</p>
-    <details class="boundary" id="sdh-method">
-      <summary>Window statistics by demonstration and calculation method</summary>
-      <p>Each of eight held-out demonstrations contributes 14 or 15 complete windows. Windows within a demonstration can overlap. We use eight fixed noise draws per window and ten denoising updates per draw. For each action query we apply a single softmax over valid keys, then sum the weights for S, D, H and the action keys A.</p>
-      <p>The curve groups weights by action position and the heatmap by layer and head. We average the remaining dimensions, average windows within each demonstration, then weight demonstrations equally. The dynamics share rises from 6.34135% at position 1 to 14.86841% at position 32, a factor of 2.34. The token view compares each of S, D and H by its share of valid keys and attention among these three streams.</p>
-      <p>In all 116 windows, the mean weight on D is higher at positions 25–32 than at positions 1–8. It increases at every successive position in 46 windows and fluctuates locally in the rest.</p>
-      <table id="sdh-audit" hidden>
-        <caption>D as a share of joint attention · windows with a higher late mean / total</caption>
-        <thead><tr><th scope="col">Demo</th><th scope="col">1–8</th><th scope="col">25–32</th><th scope="col">Windows</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </details>
-  </figcaption>
-</figure>
-  </div>
-</details>
-<div class="open-study" id="goal-profile">
-  <div class="fold-body">
-<section class="shell-stage goal-study" id="goal-intervention" aria-labelledby="goal-intervention-title">
-  <div class="goal-change" id="shared-goal">
-    <div class="g-lead"><div class="issue">06.3　GOAL POOL · EXPANDED TRAINING SET</div>
-      <h3 id="goal-intervention-title">How query timing affects action generation</h3>
-      <p>We hold model weights, observations and initial noise fixed. The original policy queries memory at each action’s scheduled time. We then share one query time across positions, reverse the query times while keeping the action order, or set the pool output to zero. The action expert retains joint attention to the full dynamics memory in every condition.</p>
-    </div>
- <div class="r-scroll" role="region" aria-label="Goal pool test results" tabindex="0"><table class="r-table"><thead><tr><th scope="col">Condition</th><th scope="col">Action shift</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead><tbody><tr><th scope="row">Original timing</th><td>0.0000000</td><td>0.0912637</td><td>—</td></tr><tr><th scope="row">Share position 16 · 0.80 s</th><td>0.0008086</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">Share position 1 · 0.05 s</th><td>0.0008129</td><td>0.0912641</td><td>+0.0000004</td></tr><tr><th scope="row">Share position 32 · 1.60 s</th><td>0.0008130</td><td>0.0912604</td><td>−0.0000033</td></tr><tr><th scope="row">Reverse query times</th><td>0.0008124</td><td>0.0912597</td><td>−0.0000040</td></tr><tr><th scope="row">Zero pool output</th><td>0.0070443</td><td>0.0923356</td><td>+0.0010719</td></tr></tbody></table></div>
-    <p id="timing-result"><strong>Zeroing the goal pool changed actions 8.71 times as much as sharing the goal from position 16.</strong> Action MAE increased on all eight held-out demonstrations when the pool output was zeroed. With shared or reversed query times, aggregate MAE changed by less than 0.000005 in absolute terms. In these windows, the policy used the pooled visual signal but showed little sensitivity to precise query timing.</p>
-    <p>Each position retains its own encoding even when the goals are shared. Joint attention also updates its readout from each position’s evolving action features. These mechanisms allow the same pooled visual signal to condition different commands.</p>
-    <details class="r-details"><summary>Pairing and estimation</summary><div><p>Eight held-out demonstrations from the original task provided 116 complete windows. Eight fixed noise draws per window yield 928 paired comparisons against the original policy for each condition. We generate 32 actions with 12 active coordinates and 10 Euler updates. Action shift compares each output with the original policy’s output. MAE compares it with the demonstration.</p>
-      <p>For context, changing only the initial noise produced a mean action difference of 0.02089. This reference uses all 28 pairs among the eight original outputs in each window.</p>
-    </div></details>
-  </div>
-   <figure class="gate-panel" id="gate-study"><figcaption><h4>How large is each layer’s goal term?</h4>
-   <p>Each layer adds tanh(γ<sub>ℓ</sub>) × g<sub>i</sub> to its conditioning vector. Bar height shows the mean L2 norm of that term. Select a layer to compare its size with the change between the first and last goals.</p></figcaption>
-   <div id="gate-bars" role="group" aria-label="Select expert layer"></div>
-   <div id="gate-detail" aria-live="polite"></div>
-   <p class="r-caption">The magnitude added at layer ℓ is |tanh(γ<sub>ℓ</sub>)| × ‖g<sub>i</sub>‖₂. The gate sign determines whether the goal vector enters the denoising condition in its original or opposite direction.</p></figure>
 </section>
-  </div>
-</div>
-<article class="shell-prose narrative" id="velocity-comparison">
-  <div class="study-kicker">06.4　Actions and velocity fields</div>
-  <h3>Velocity-field error and final action error</h3>
-  <p>Flow matching turns noise into an action chunk through a sequence of updates. To examine how forecasts affect one update, we sample 128 windows from 109 LIBERO demonstrations. At a fixed flow time of u = 0.5, we compare the update vectors that the same action expert produces under different visual conditions.</p>
-  <p>With only the 1.6 s endpoint, the six-axis pose velocity field has a mean squared error of 0.1410. Restoring the 0.4 and 0.8 s forecasts brings it to 0.1171, <strong>a 17.0% reduction</strong>. This measures the direction and magnitude of an intermediate update. Each later step evaluates the velocity field at a new action state, so the final action error also depends on those subsequent updates.</p>
-</article>
-<details class="inplace paper-inset" id="velocity-test">
-  <summary class="shell-stage"><span class="fold-code">LIBERO</span><span class="fold-title">Switch between one endpoint and three horizons</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body paper">
-  <div class="shell-prose chapter-intro reveal">
 
-    <h2>How horizons, language and readout paths affect the velocity field</h2>
-    <p class="lead">For each window we hold the observation, model weights and initial noise fixed. The endpoint condition retains only the 1.6 s partition. The full condition restores both earlier horizons and their dynamic tokens.</p>
-    <p>At u = 0.5, the action expert starts from the same noisy action chunk in each condition. We compare its predicted velocity with the training target ε − A* component by component and report MSE across the six normalized pose dimensions.</p>
+<section id="comparison" class="paper chapter one-chapter">
+  <div class="shell-stage r-section">
+    <header class="r-head">
+      <div class="issue">05 &nbsp; / &nbsp; Real-world tests</div>
+      <h2>Plan transitions and inference cost</h2>
+      <p>At each replanning boundary, the robot must connect a command it has already sent to a newly proposed target. It needs to respond to fresh observations while maintaining continuity. We examine plan transitions in the controller logs and task completion in a separate test with a changed starting state.</p>
+    </header>
+    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
+      <a href="#robot-evaluation">Robot evaluation</a>
+      <a href="#robot-logs">Control logs</a>
+    </div>
   </div>
+<article id="robot-evaluation" class="shell-prose narrative">
+  <div class="study-kicker">05.1　Closed-loop execution</div>
+  <h3>Resuming a partially completed task</h3>
+  <p>Starting midway through a task requires the robot to infer progress from the current layout. In one five-bowl stacking test, the second bowl began at an angle. We evaluated whether each deployed policy could continue from that state and complete the stack.</p>
+  <p>In this test, <strong>WFAN0 completed the task 20 percentage points more often than π₀.₅</strong>. Each policy had ten attempts. WFAN0 trained with 34 additional demonstrations focused on the first grasp. The difference describes these two deployments under this starting condition.</p>
+</article>
+<div class="open-study dark-inset" id="robot-logs"><div class="fold-body">
+<article id="pilot" class="shell-prose narrative">
+  <div class="study-kicker">05.2　Robot control logs</div>
+  <h3>What does forecasting cost at inference?</h3>
+  <p>We compared policies trained on the same demonstration set under matching controller and recording settings. Including the frozen components, WFAN0 has about <strong>29.1% more parameters</strong> than π₀.₅. On this deployment, median inference latency increased by <strong>32.5%</strong>, or about 130 milliseconds per plan.</p>
+</article>
+<figure class="v-card shell-stage pilot-stats" id="handover-observation">
+  <figcaption class="issue">Robot tests &nbsp; / &nbsp; WFAN0 relative to π₀.₅</figcaption>
+  <div><div><span>Total parameters</span><b>+29.1%</b><small>Including frozen modules</small></div>
+    <div><span>Inference latency</span><b>+32.5%</b><small>400 ms to 530 ms</small></div>
+    <div><span>Joint target gap</span><b>−35.6%</b><small>Median at plan transitions</small></div></div>
+  <p class="r-caption">The control logs cover 57 independent WFAN0 runs and 13 π₀.₅ runs with randomized layouts. We summarize latency and target gaps within each run, then take medians across runs.</p>
+</figure>
+<article class="shell-prose narrative" id="plan-continuity">
+  <h3>Where does the next plan start?</h3>
+  <p>We compare the last command sent in one cycle with the first target proposed in the next, before rate limiting. The measurement averages absolute differences across the arm joints and excludes the grippers. A smaller gap leaves less of a jump for the controller to absorb.</p>
+  <p><strong>WFAN0’s median target gap was 35.6% smaller.</strong> The median of per-run 95th percentiles was also 33.9% lower. In these logs, WFAN0 typically started a new plan closer to the command the robot had just received.</p>
+</article>
+</div></div>
+</section>
+
+<section id="forecast-study" class="dark chapter one-chapter">
+  <div class="shell-stage r-section">
+    <header class="r-head">
+      <div class="issue">06 &nbsp; / &nbsp; Ablations and mechanism analysis</div>
+      <h2>How do forecasts shape actions?</h2>
+      <p>A forecast can be accurate without telling us how a policy uses it. We vary the visual information available to a fixed model while keeping observations and initial noise matched. We examine imitation error, the timing of changes in the action sequence and the errors made during generation.</p>
+    </header>
+    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
+      <a href="#vision-controls">Dynamics</a>
+      <a href="#prefix-check">Horizon roles</a>
+      <a href="#velocity-comparison">One vs. three horizons</a>
+      <a href="#discussion">Conclusion</a>
+    </div>
+  </div>
+<article id="vision-controls" class="shell-prose narrative">
+  <div class="study-kicker">06.1　Input interventions</div>
+  <h3>What does the dynamics stream contribute?</h3>
+  <p>We make two changes on held-out robot demonstrations. One replaces forecasts with the current observation while retaining the present spatial layout. The other disables the entire dynamics stream. We measure normalized mean absolute error (MAE) against the same demonstrated actions.</p>
+</article>
+<div class="shell-prose v-card ablation">
+  <table>
+    <caption>Robot test &nbsp; / &nbsp; Action sequence error</caption>
+    <thead><tr><th scope="col">Input</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead>
+    <tbody><tr><th scope="row">Full WFAN0</th><td>0.08818</td><td>—</td></tr>
+      <tr><th scope="row">Use current features in place of forecasts</th><td>0.08715</td><td>−0.00103</td></tr>
+      <tr><th scope="row">Disable the dynamics stream</th><td>0.10885</td><td>+0.02067</td></tr></tbody>
+  </table>
+  <p class="r-caption">Δ MAE measures the change in error relative to full WFAN0.</p>
+</div>
+<article class="shell-prose narrative">
+  <p>Disabling the dynamics stream <strong>raises action MAE by 23.44%</strong>. Keeping the current observation and replacing just the forecasts yields slightly lower MAE than the full model. The stream as a whole helps match demonstrations. An average over the sequence, however, cannot show which actions respond to each horizon.</p>
+</article>
+<article id="prefix-check" class="shell-prose narrative">
+  <div class="study-kicker">06.2　Roles of the three horizons</div>
+  <h3>T0 anchors the goal. T1 and T2 add context for later motion.</h3>
+  <p>We measure how the goal pool and joint attention distribute their weights across horizons. <strong>The goal pool gives 98.13% of its weight to T0.</strong> This makes the nearest forecast its primary reference. T1 and T2 play supporting roles, giving the expert a view of later changes as it refines the sequence.</p>
+  <p>Joint attention spreads its reads more broadly. <strong>T1 and T2 together receive 46.81%</strong> of the attention allocated to dynamic memory. The policy can anchor a goal in the near future while consulting a wider spatial context during generation.</p>
+</article>
+<figure id="attention" class="shell-stage v-card mix">
+  <figcaption><span class="issue">Horizon weights &nbsp; / &nbsp; Held-out robot demonstrations</span><h3>Two ways of reading the same forecasts</h3></figcaption>
+    <div class="mix-row"><b>Goal pool</b><div>
+      <div class="mixture" aria-hidden="true"><i style="width:98.13%"></i><i style="width:1.87%"></i><i style="width:0.00042%"></i></div>
+      <div class="mix-labels"><span>T0 <strong>98.13%</strong></span><span>T1 <strong>1.87%</strong></span><span>T2 <strong>&lt; 0.01%</strong></span></div>
+    </div></div>
+    <div class="mix-row"><b>Joint attention</b><div>
+      <div class="mixture" aria-hidden="true"><i style="width:53.19%"></i><i style="width:33.56%"></i><i style="width:13.25%"></i></div>
+      <div class="mix-labels"><span>T0 <strong>53.19%</strong></span><span>T1 <strong>33.56%</strong></span><span>T2 <strong>13.25%</strong></span></div>
+    </div></div>
+  <p class="r-caption">Each row is normalized separately. The joint-attention row includes only attention to dynamic memory.</p>
+</figure>
+<article class="shell-prose narrative" id="influence-paths">
+  <h3>Where do distant forecasts have the most influence?</h3>
+  <p>Attention weights describe where the model reads. To see how its output changes, we replace one forecast at a time and compare corresponding actions before and after the intervention. <strong>With T2 replaced, 69.3% of the change falls in the second half of the sequence.</strong> The corresponding shares are 56.7% for T0 and 59.5% for T1.</p>
+</article>
+<figure id="prefix-plot" class="shell-stage v-card response-chart" data-series="2">
+  <figcaption><span class="issue">Action sensitivity &nbsp; / &nbsp; Forecast replacement</span>
+    <h3>How the response varies along the sequence</h3>
+  </figcaption>
+  <div class="response-body">
+    <div><div class="switches" role="group" aria-label="Select the forecast to replace"><button type="button" data-series="0" aria-pressed="false">T0</button><button type="button" data-series="1" aria-pressed="false">T1</button><button type="button" data-series="2" aria-pressed="true">T2</button></div>
+      <div class="response-result" aria-live="polite"><strong id="later-share">69.3%</strong><span id="later-label">Share of change in the second half after replacing T2</span></div>
+    </div>
+    <div class="response-plot">
+      <div class="response-key"><small>Mean absolute change</small><b>T0</b><b>T1</b><b>T2</b></div>
+      <svg viewBox="0 0 704 218" role="img" aria-label="T2 has the smallest overall effect, with a greater share of its response in the latter half.">
+        <rect x="352" y="8" width="340" height="196" fill="#749cfc" opacity=".085"/>
+        <path class="response-grid" d="M12 204H692 M12 148H692 M12 92H692 M12 36H692 M352 8V204"/>
+        <path class="response-0" d="M12.0 143.74 L33.9 136.68 L55.9 127.02 L77.8 120.23 L99.7 110.84 L121.7 100.09 L143.6 91.88 L165.5 84.30 L187.5 78.45 L209.4 74.08 L231.4 70.85 L253.3 68.61 L275.2 65.53 L297.2 63.34 L319.1 61.20 L341.0 60.04 L363.0 58.09 L384.9 58.42 L406.8 58.55 L428.8 59.69 L450.7 60.00 L472.6 58.99 L494.6 58.39 L516.5 59.32 L538.5 60.30 L560.4 61.87 L582.3 61.20 L604.3 58.36 L626.2 54.33 L648.1 48.44 L670.1 42.02 L692.0 37.81"/>
+        <path class="response-1" d="M12.0 151.42 L33.9 146.22 L55.9 135.24 L77.8 127.93 L99.7 120.03 L121.7 111.04 L143.6 100.44 L165.5 93.68 L187.5 85.89 L209.4 80.30 L231.4 76.69 L253.3 70.85 L275.2 66.83 L297.2 62.70 L319.1 59.44 L341.0 57.39 L363.0 55.05 L384.9 53.82 L406.8 53.29 L428.8 51.83 L450.7 50.31 L472.6 50.19 L494.6 46.74 L516.5 45.19 L538.5 45.04 L560.4 43.97 L582.3 44.66 L604.3 44.56 L626.2 44.18 L648.1 40.57 L670.1 35.08 L692.0 32.18"/>
+        <path class="response-2" d="M12.0 171.70 L33.9 170.95 L55.9 168.70 L77.8 166.64 L99.7 164.57 L121.7 160.91 L143.6 157.79 L165.5 155.94 L187.5 154.58 L209.4 152.04 L231.4 149.52 L253.3 145.86 L275.2 141.35 L297.2 138.17 L319.1 134.17 L341.0 130.68 L363.0 127.51 L384.9 124.02 L406.8 119.91 L428.8 116.87 L450.7 112.29 L472.6 106.67 L494.6 101.91 L516.5 96.08 L538.5 89.17 L560.4 82.70 L582.3 75.58 L604.3 68.56 L626.2 64.85 L648.1 60.90 L670.1 57.86 L692.0 53.48"/>
+      </svg>
+      <div class="response-axis"><span>Start</span><span>Midpoint</span><span>End</span></div>
+    </div>
+  </div>
+  <p class="r-caption">Each percentage uses its own curve’s total change as the denominator. Curves share a vertical scale. Shading marks the second half.</p>
+</figure>
+<article class="shell-prose narrative">
+  <p>Replacing T2 produces a smaller absolute change than replacing either nearer forecast, but the change is more concentrated later in the sequence. Isolating the two readouts shows that replacing T2 changes actions about <strong>9.06 times as much</strong> through joint attention as through the goal pool. This points to a role for the distant forecast during refinement.</p>
+</article>
+<div class="open-study paper-inset" id="velocity-comparison"><div class="fold-body">
+<article id="velocity-test" class="shell-prose narrative">
+  <div class="study-kicker">06.3　One endpoint or three horizons</div>
+  <h3>What do intermediate forecasts add beyond the endpoint?</h3>
+  <p>An endpoint describes where the scene may end up, yet several paths can lead there. T0 and T1 add two views of how the scene evolves between the observation and T2. The expert can use the direction and order of those changes to refine the sequence.</p>
+  <p>On LIBERO we hold the model, observations and noise fixed and compare T2 alone with T0, T1 and T2 together. Midway through generation, we measure how closely the predicted update matches the training target. <strong>Adding intermediate forecasts reduces six-axis velocity-field MSE by 17.0%.</strong></p>
+</article>
   <figure class="shell-stage dark horizon-test reveal" id="endpoint-test" aria-labelledby="test-heading" data-condition="endpoint">
     <figcaption>
-      <span class="issue">FIG. 02 &nbsp; / &nbsp; LIBERO &nbsp; · &nbsp; WFAN0</span>
-      <h3 id="test-heading">One horizon or three?</h3>
+      <span class="issue">LIBERO &nbsp; / &nbsp; WFAN0</span>
+      <h3 id="test-heading">One endpoint versus three horizons</h3>
       <div class="switches" role="group" aria-label="Choose available horizons">
         <button type="button" data-condition-choice="endpoint" aria-pressed="true" aria-controls="test-display">Endpoint only</button>
         <button type="button" data-condition-choice="full" aria-pressed="false" aria-controls="test-display">All three horizons</button>
       </div>
-      <p id="test-caption" aria-live="polite">Only the 1.6 s forecast is available. Restore both earlier predictions to compare error on the same windows.</p>
+      <p id="test-caption" aria-live="polite">With T2 alone, the expert sees the predicted layout at the endpoint.</p>
     </figcaption>
     <div id="test-display">
       <div class="test-horizons" aria-hidden="true">
-        <div class="test-grid near"><i></i><b>+0.4 s</b></div>
-        <div class="test-grid near"><i></i><b>+0.8 s</b></div>
-        <div class="test-grid"><i></i><b>+1.6 s</b></div>
+        <div class="test-grid near"><i></i><b>T0</b></div>
+        <div class="test-grid near"><i></i><b>T1</b></div>
+        <div class="test-grid"><i></i><b>T2</b></div>
       </div>
       <div class="test-score"><div><span>Six-axis velocity MSE ↓</span><strong id="condition-mse">0.1410</strong></div>
         <div><span>vs. endpoint only</span><b id="condition-delta">Reference</b></div></div>
@@ -1258,94 +612,15 @@
       <div class="test-axis" aria-hidden="true"><span>0</span><span>Endpoint &nbsp; <span data-mse-endpoint>0.1410</span></span></div>
     </div>
   </figure>
-  <article class="shell-prose essay reveal" id="effect-size">
-    <h3>Current and future features in dynamic memory</h3>
-    <p>With only the endpoint, the expert still has the current features, the 1.6 s forecast and their difference. Zeroing D removes all three and raises velocity-field MSE to 0.2052. Relative to zeroing D, the full input reduces error by 42.9%, with lower error on 98 of 109 demonstrations.</p>
-  </article>
-<figure class="shell-prose study-plot reveal" aria-labelledby="intervention-title">
-  <figcaption><h4 id="intervention-title">Same action windows, different inputs</h4>
-    <span>Six-axis flow MSE ↓ · 128 windows</span>
-  </figcaption>
-  <div class="study-choices" role="group" aria-label="Select intervention">
-    <button type="button" data-ablate="time" aria-pressed="true">Horizons</button>
-    <button type="button" data-ablate="language" aria-pressed="false">Language</button>
-    <button type="button" data-ablate="readout" aria-pressed="false">Readout</button>
-  </div>
-  <div id="input-readout" aria-live="polite" aria-atomic="true"></div>
-</figure>
-<article class="shell-prose essay reveal">
-  <h3>How language reaches the action expert</h3>
-  <p>Instructions reach the action expert through two paths. The expert can read language from the semantic stream, and the time bridge conditions its visual forecasts on task semantics. Masking language only at the expert raises velocity-field MSE from 0.1171 to 0.1339. Masking it only at the bridge gives 0.1179. Masking both paths raises the error to 0.1504.</p>
+<article class="shell-prose narrative">
+  <p>This comparison measures updates to the candidate actions during flow matching. With the same weights, the multi-horizon input brings those updates closer to the demonstration target. For these tasks, <strong>the path toward the endpoint carries useful information for control.</strong></p>
 </article>
-<article class="shell-prose essay reveal" id="evidence-scope">
-  <h3>Visual content and how the expert reads it</h3>
-  <p>Keeping all three horizons and turning off per-action goal modulation gives a velocity-field MSE of 0.1131, slightly below the full model’s 0.1171. Joint attention still has access to all of dynamic memory. Restricting the input to the endpoint raises error to 0.1410. On these windows, the availability of multiple horizons has a larger effect on update accuracy than supplying a separate goal vector at each position.</p>
-  <p>The <a href="#goal-intervention">SO-101 goal-pool intervention</a> illustrates how the expert can still use this information. Even when all positions share a goal, each action retains its positional encoding and queries dynamic memory at every denoising step. Joint attention lets different positions retrieve different spatial information from the same forecasts.</p>
-</article>
-  </div>
-</details>
-<article class="shell-prose narrative" id="discussion">
-  <div class="study-kicker">06.5　Discussion</div>
-  <h3>From future features to action generation</h3>
-  <p>WFAN0 uses forecasts at three future times to generate a sequence of 32 actions. The time bridge predicts all three horizons from the same observation. The dynamics reader encodes current features, forecasts and differences into 384 tokens with spatial and temporal positions. The expert reads this memory during planning and refreshes the forecasts after executing a prefix, moving the 1.6 s window forward with the task.</p>
-  <p><strong>One dynamic memory supports two readouts.</strong> The goal pool queries it by scheduled action time, while joint attention revisits the spatial features as denoising proceeds. On held-out robot demonstrations, the goal pool assigns 98.13% of its weight to the nearest horizon. When we replace the 1.6 s forecast, updating the joint attention cache alone changes actions 9.06 times as much as updating the goals alone. The two paths favor different horizons in the same forecasts.</p>
-  <p>Compared with carrying current features forward, WFAN0 reduces 1.6 s feature MSE by 28.47% across the frame and by 40.91% in high-change regions. On LIBERO, the three-horizon input reduces intermediate velocity-field MSE by 17.0% relative to the endpoint alone. In the offline evaluation on robot demonstrations, substituting current features for the forecasts gives a slightly lower final action MAE. <strong>The response to a forecast varies by horizon, readout path and action position. A single error averaged over a chunk captures only part of that response.</strong></p>
+</div></div>
+<article id="discussion" class="shell-prose narrative">
+  <div class="study-kicker">Conclusion</div>
+  <h3>Bringing anticipated change into each decision</h3>
+  <p>WFAN0 learns cues about physical interaction from visible changes. Its world model preserves where changes happen and in what order. The expert grounds its goals in near-term predictions, consults later forecasts as it refines the sequence and updates the plan after observing the result.</p>
+  <p>Each evaluation addresses a different part of the design. Error in high-change regions measures how well the model anticipates local motion. The horizon comparison tests whether intermediate predictions help generate actions. Long-horizon simulation and robot trials examine how the full policy connects one movement to the next.</p>
 </article>
 </section>
-
-<section class="paper chapter one-chapter" id="resources">
-<div class="shell-stage r-section">
-<header class="r-head"><div class="issue">07 &nbsp; / &nbsp; Technical appendix</div><h2>Forecast error estimates and method comparison</h2></header>
-</div>
-<details class="inplace paper-inset" id="audit">
-  <summary class="shell-stage"><span class="fold-code">A</span><span class="fold-title">Forecast accuracy and input interventions</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body paper">
-<div class="notes-main in-report"><article class="notes-article shell-prose">
-<section id="step12000-audit"><h2>Forecast errors and input interventions on held-out demonstrations</h2><div data-step12000-summary></div><p><a href="#visual-evaluation">Errors by horizon ↑</a> · <a href="#vision-controls">Effect of input replacement on actions ↑</a></p></section>
-</article></div>
-  </div>
-</details>
-
-<details class="inplace paper-inset" id="compare-lawam">
-  <summary class="shell-stage"><span class="fold-code">B</span><span class="fold-title">WFAN0 and LaWAM, design comparison</span><i aria-hidden="true"></i></summary>
-  <div class="fold-body paper">
-<section id="lawam" class="method-appendix" aria-labelledby="appendix-title">
-  <div class="shell-prose notes-article">
-    <div class="eyebrow">APPENDIX B / METHOD AND SOURCES</div>
-    <h2 id="appendix-title">WFAN0 and LaWAM</h2>
-    <p>WFAN0 and LaWAM both use latent actions to describe visual change. This appendix compares what the models predict, how the action expert reads those predictions and where gradients flow during training.</p>
-  </div>
-<figure class="lineage shell-stage" aria-labelledby="lens-title">
-  <figcaption><div><span class="issue">FIG. B1 &nbsp; / &nbsp; POLICY DESIGN</span>
-    <h3 id="lens-title">How the two policies use future features</h3></div>
-    <div class="switches" role="group" aria-label="Comparison dimension">
-      <button type="button" data-design-lens="0" aria-pressed="true">Forecast</button><button type="button" data-design-lens="1" aria-pressed="false">Readout</button><button type="button" data-design-lens="2" aria-pressed="false">Training</button>
-    </div>
-  </figcaption>
-  <div class="pair" aria-live="polite"><div class="track track-0">
-    <div class="track-title"><b>LaWAM</b><span>CHEN ET AL.  ·  v2</span></div>
-    <div class="track-graphic" aria-hidden="true"></div><h4></h4><p></p>
-  </div><div class="track track-1">
-    <div class="track-title"><b>WFAN0</b><span>SO-101</span></div>
-    <div class="track-graphic" aria-hidden="true"></div><h4></h4><p></p>
-  </div></div>
-  <div class="figure-note">T marks the end of each policy’s action chunk. <a href="https://arxiv.org/html/2606.15768v2" target="_blank" rel="noopener">LaWAM v2 · Sec. 3 &amp; App. E ↗</a></div>
-</figure>
-  <div class="shell-prose notes-article appendix-body">
-    <h3>B.1　Forecast targets and physical time</h3>
-    <p>LaWAM uses its latent world model, LaWM, to predict a spatial visual subgoal at the end of an action chunk from current features and a latent action. Its action queries already encode physical time to represent command times across sampling rates.</p>
-    <p>WFAN0 uses physical time for both forecasting and readout. A shared Bridge conditions forecasts on horizons of 0.4, 0.8 and 1.6 seconds from the same observation. At readout, each target time shapes its own query. All 32 positions can access the complete memory across all three horizons without fixed interpolation between adjacent forecasts.</p>
-    <h3>B.2　What can the action expert read?</h3>
-    <p>In LaWAM, Alternate-DiT alternates between semantics and current and endpoint features. WFAN0 adds a memory spanning three marked horizons. FutureGoalPool uses task semantics, causal state history and each command end time to read goals for layer-wise gating. At each denoising step the expert also uses joint attention to read the conditions, including dynamic memory, alongside the evolving actions.</p>
-    <p>LaWAM uses images and instructions as inputs and learns from end-effector actions. On SO-101, WFAN0 also reads the robot’s state history and predicts absolute joint targets for both arms.</p>
-    <h3>B.3　Which parameters are updated?</h3>
-    <p>During the second LaWAM stage, future-feature supervision can update the forward decoder. In the SO-101 recipe, WFAN0 freezes the decoder parameters while allowing forecast gradients to reach the Bridge through it. Action gradients stop at the forecast before it enters the dynamics stream. These settings control parameter updates and upstream gradient flow separately.</p>
-    <p class="appendix-links"><a href="https://arxiv.org/html/2606.15768v2">Chen et al. · LaWAM v2, Sec. 3, E.3–E.6 ↗</a><a href="#architecture">WFAN0 architecture ↗</a><a href="#forecast-study">Endpoint intervention ↗</a></p>
-  </div>
-</section>
-  </div>
-</details>
-
-<div class="shell-stage report-end"><a class="home-jump" href="#approach">Back to the top ↑</a></div>
-</section>
-</main><footer class="site-footer shell-stage"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>Visual prediction for long-horizon manipulation</p><a href="#resources">Technical notes</a><a href="#discussion">Conclusions</a></footer></body></html>
+</main><footer class="site-footer shell-stage"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>Visual prediction for long-horizon manipulation</p><a href="#discussion">Conclusions</a><a href="#approach">Back to top ↑</a></footer></body></html>

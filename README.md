@@ -1,5 +1,16 @@
 # WFAN0 · 双语单页技术报告
 
+## V2 本地工作版
+
+直接打开[中文报告](site/zh/index.html)或[英文报告](site/index.html)。运行 `node preview.mjs` 可在本机预览[中文版](http://127.0.0.1:4173/zh/)和[英文版](http://127.0.0.1:4173/en/)。
+
+V2 使用 `site/assets/report-v2.js`、`site/assets/report-v2.css` 和 `site/assets/media/report-v2/`。修改结果后运行 `node tools/verify-reader.mjs` 核对两种语言、数据来源和图表。RoboSPA 在 L3 和 L5 各自对 14 个任务族等权平均。
+
+用 `node tools/export-reader.mjs ../WFAN0-reader` 将中英文页面、图表和媒体复制到一个新目录，再压缩该目录即可离线阅读。完整的 `site/` 还存放旧版数据和研究素材，离线阅读包只收录新版所用文件。V1 保存在本地标签 `report-v1-20261219`。
+
+<details>
+<summary>V1 存档说明及历史维护记录</summary>
+
 多时间尺度视觉预见、逐动作时间目标与三流动作生成。
 
 在线访问：[中文版](https://abyssiphix.github.io/WFAN0/zh/) · [English](https://abyssiphix.github.io/WFAN0/)。网页公开可读，访客无需 GitHub 账号。
@@ -86,3 +97,5 @@ LIBERO 1,943/2,000 = 97.15% 与 RoboSPA 历史结果来自归档聚合；不能�
 `.github/workflows/pages.yml` 将 `site/` 发布到 GitHub Pages。推送到 `main` 后自动部署，部署成功后核验中英文线上页面。分享顶部的 `github.io` 链接即可。
 
 原始证据、缓存、临时脚本和压缩交接包不纳入公开仓库；公开文件须通过脱敏与大小检查。Pages 产物仅包含 `site/`，不包含权重或训练数据。作者、机构、最终引用与材料许可仍待补齐。
+
+</details>
