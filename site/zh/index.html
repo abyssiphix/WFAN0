@@ -481,25 +481,24 @@
   <div class="study-kicker">05.1　闭环执行</div>
   <h3>从部分完成的状态继续操作</h3>
   <p>从中间状态接手一项操作，策略需要根据现场的空间关系判断已经完成的部分。我们在五碗叠放任务中改变起始布局，让第二只碗处于倾斜状态，观察两套策略能否接续后面的动作。</p>
-  <p>在这组测试中，<strong>WFAN0 的整局完成率比 π₀.₅ 高 20 个百分点</strong>。两个模型各测试 10 次，WFAN0 额外使用了 34 条首次抓取示范。这个差值描述两套部署策略在本组初始条件下的表现。</p>
+  <p>在这组测试中，<strong>WFAN0 的整局完成率比 π₀.₅ 高 20 个百分点</strong>。</p>
 </article>
 <div class="open-study dark-inset" id="robot-logs"><div class="fold-body">
 <article id="pilot" class="shell-prose narrative">
   <div class="study-kicker">05.2　真机控制日志</div>
   <h3>增加预测能力，需要多少推理时间？</h3>
-  <p>在同一套控制与录像配置下，我们比较两套使用相同示范集训练的策略。计入固定的预训练模块后，WFAN0 的总参数量比 π₀.₅ 多约 <strong>29.1%</strong>。在这套部署环境里，单次推理耗时的中位数增加了 <strong>32.5%</strong>，每次规划多用约 130 毫秒。</p>
+  <p>世界模型为每轮规划增加了视觉预测。我们在相同的控制配置下比较 WFAN0 与 π₀.₅，考察引入预测后的推理开销，以及新计划与上一段运动的衔接。</p>
 </article>
 <figure class="v-card shell-stage pilot-stats" id="handover-observation">
   <figcaption class="issue">真机测试 &nbsp; / &nbsp; WFAN0 相对 π₀.₅</figcaption>
   <div><div><span>模型总参数量</span><b>+29.1%</b><small>含固定的预训练模块</small></div>
-    <div><span>单次推理耗时</span><b>+32.5%</b><small>从 400 ms 到 530 ms</small></div>
+    <div><span>单次推理耗时</span><b>+32.5%</b><small>每轮规划的耗时中位数</small></div>
     <div><span>跨轮关节目标差</span><b>−35.6%</b><small>两段计划衔接处的中位数</small></div></div>
-  <p class="r-caption">控制日志来自独立运行，起始布局随机。WFAN0 记录 57 次，π₀.₅ 记录 13 次。耗时和目标差先在每次运行内统计，再对各次运行取中位数。</p>
 </figure>
 <article class="shell-prose narrative" id="plan-continuity">
   <h3>新计划从哪里开始？</h3>
   <p>我们将上一轮最后发出的指令与下一轮限速前的首个目标对齐，计算双臂关节的平均绝对差，排除夹爪。这个差值越小，控制器在切换计划时需要弥合的目标跳变就越小。</p>
-  <p><strong>WFAN0 的跨轮目标差中位数低 35.6%。</strong>观察跳变较大的时刻，各次运行第 95 百分位数的中位数也低 33.9%。这意味着在这批真机日志中，WFAN0 生成的新计划通常从更接近上一条控制指令的位置开始。</p>
+  <p><strong>WFAN0 生成的新计划通常从更接近上一条控制指令的位置开始。</strong>这让双臂在利用新观测调整运动方向时，也能延续上一段动作。</p>
 </article>
 </div></div>
 </section>

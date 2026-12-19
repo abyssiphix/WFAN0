@@ -188,7 +188,6 @@
 .pilot-stats b{font-size:clamp(2.1rem,4.1vw,4.15rem)}
 .pilot-stats>div>div:last-child b{color:var(--t1)}
 .pilot-stats small{font:450 .92rem/1.7 var(--sans);color:var(--soft)}
-.report-v2 .pilot-stats .r-caption {border-top:1px solid var(--line);padding-top:20px}
 .report-v2 .v-card.ablation{width:var(--reading-width);padding:clamp(20px,2.7vw,34px)}
 .ablation table{width:100%;border-collapse:collapse;color:inherit;table-layout:fixed}
 .ablation caption{text-align:start;font:540 .85rem/1.5 var(--mono);letter-spacing:.04em;color:var(--brand);padding-bottom:16px}

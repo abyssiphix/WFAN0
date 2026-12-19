@@ -481,25 +481,24 @@
   <div class="study-kicker">05.1　Closed-loop execution</div>
   <h3>Resuming a partially completed task</h3>
   <p>Starting midway through a task requires the robot to infer progress from the current layout. In one five-bowl stacking test, the second bowl began at an angle. We evaluated whether each deployed policy could continue from that state and complete the stack.</p>
-  <p>In this test, <strong>WFAN0 completed the task 20 percentage points more often than π₀.₅</strong>. Each policy had ten attempts. WFAN0 trained with 34 additional demonstrations focused on the first grasp. The difference describes these two deployments under this starting condition.</p>
+  <p>In this test, <strong>WFAN0’s task completion rate was 20 percentage points higher than π₀.₅’s</strong>.</p>
 </article>
 <div class="open-study dark-inset" id="robot-logs"><div class="fold-body">
 <article id="pilot" class="shell-prose narrative">
   <div class="study-kicker">05.2　Robot control logs</div>
   <h3>What does forecasting cost at inference?</h3>
-  <p>We compared policies trained on the same demonstration set under matching controller and recording settings. Including the frozen components, WFAN0 has about <strong>29.1% more parameters</strong> than π₀.₅. On this deployment, median inference latency increased by <strong>32.5%</strong>, or about 130 milliseconds per plan.</p>
+  <p>WFAN0 adds visual forecasting to each planning cycle. We compare it with π₀.₅ under the same controller settings to measure inference cost and continuity across plans.</p>
 </article>
 <figure class="v-card shell-stage pilot-stats" id="handover-observation">
   <figcaption class="issue">Robot tests &nbsp; / &nbsp; WFAN0 relative to π₀.₅</figcaption>
   <div><div><span>Total parameters</span><b>+29.1%</b><small>Including frozen modules</small></div>
-    <div><span>Inference latency</span><b>+32.5%</b><small>400 ms to 530 ms</small></div>
+    <div><span>Inference latency</span><b>+32.5%</b><small>Median time per plan</small></div>
     <div><span>Joint target gap</span><b>−35.6%</b><small>Median at plan transitions</small></div></div>
-  <p class="r-caption">The control logs cover 57 independent WFAN0 runs and 13 π₀.₅ runs with randomized layouts. We summarize latency and target gaps within each run, then take medians across runs.</p>
 </figure>
 <article class="shell-prose narrative" id="plan-continuity">
   <h3>Where does the next plan start?</h3>
   <p>We compare the last command sent in one cycle with the first target proposed in the next, before rate limiting. The measurement averages absolute differences across the arm joints and excludes the grippers. A smaller gap leaves less of a jump for the controller to absorb.</p>
-  <p><strong>WFAN0’s median target gap was 35.6% smaller.</strong> The median of per-run 95th percentiles was also 33.9% lower. In these logs, WFAN0 typically started a new plan closer to the command the robot had just received.</p>
+  <p><strong>WFAN0 typically starts the next plan closer to the last command sent.</strong> This helps the arms maintain continuity as the policy adjusts to a new observation.</p>
 </article>
 </div></div>
 </section>

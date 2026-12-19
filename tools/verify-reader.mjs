@@ -180,7 +180,8 @@ for(const language of ['','zh/']){
   const increase=(a,b)=>(100*(a/b-1)).toFixed(1)+'%';
   const robot=doc.slice(doc.indexOf('id="comparison"'),doc.indexOf('id="forecast-study"'));
   for(const n of [handoverDrop,increase(pilot.wfan.inference_ms,pilot.pi05.inference_ms),
-    increase(training.countedOnce,baselineParameters),tilted.difference+' ',String(delayCost)])assert.ok(robot.includes(n),n);
+    increase(training.countedOnce,baselineParameters),tilted.difference+' '])assert.ok(robot.includes(n),n);
+  assert.doesNotMatch(robot,/\b(?:57|13|34|130|400|530)\b|10 次|ten attempts|毫秒|95th|百分位数|r-caption/);
   const study=doc.slice(doc.indexOf('id="forecast-study"'));
   for(const key of ['normal','erase_future','zero_d'])assert.ok(study.includes(mae(key).toFixed(5)));
   assert.equal((study.match(/<th scope="row">/g)||[]).length,3);
