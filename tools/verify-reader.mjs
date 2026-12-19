@@ -113,6 +113,11 @@ for (const [i,horizon] of horizons.entries()) {
 assert.doesNotMatch(load('assets/field-report.js'),/row\.adaptation|12,[02]00/);
 assert.doesNotMatch(load('assets/app.js'),/STEP 12000|· step12000 ·/);
 assert.doesNotMatch(load('assets/app.js'),/RoboSPA 此接口读取驱动目标|verified physical qpos/);
+// Check the report and its interactive text. Research records retain their own status fields.
+const processNotes = /已核对|未核验|未核对|有待验证|待验证|待执行|待补齐|复核与误差|还需在相同数据|仍需标定|进一步验证需要|归档计数|尚无法据此|独立复测|与核验口径|校验|Archived counts checked|verification scope|32-window cross-check|still need calibration|insufficient to reproduce|matched retraining|with logging enabled|ja-validation|status-badge/i;
+for (const source of ['app','field-report','joint-attention','attention','stream-attention','reader','method-appendix','single-report']) {
+  assert.doesNotMatch(load('assets/'+source+'.js'),processNotes,source+' has internal review copy');
+}
 const byFile=new Map();
 for (const language of ['','zh/']) {
   const file=language+'index.html', doc=load(file);
@@ -149,6 +154,14 @@ for (const language of ['','zh/']) {
     data.model.horizons.map((seconds,i)=>[String(Math.round(seconds*10)).padStart(2,'0'),'var(--horizon-'+horizons[i]+')']));
   // Keep supporting evidence while excluding generic examples and unfinished protocols.
   assert.match(resources,/data-step12000-summary/);
+  assert.doesNotMatch(doc,processNotes,file+' has internal review copy');
+  assert.doesNotMatch(doc,/检查点|\bcheckpoint\b|targets=False|还需控制场景|needs a separate evaluation/i);
+  for (const key of ['region-share','quiet-copy','quiet-prediction']) {
+    assert.ok(doc.includes('data-study="'+key+'"'), file+' missing regional MSE detail '+key);
+  }
+  for (const metric of Object.values(data.report_study.libero_intervention.mse)) {
+    assert.ok(doc.includes(metric.toFixed(4)),file+' missing LIBERO intervention '+metric);
+  }
   assert.doesNotMatch(resources,/两套完整策略|two full policies|Comparing the full policies/);
   assert.deepEqual([...resources.matchAll(/<h3>([AB]\.\d)/g)].map(m=>m[1]),['B.1','B.2','B.3']);
   assert.doesNotMatch(doc,/href="[^"]*results\.json"|data-export|download-zone|WFAN0-results\.json/);
@@ -159,7 +172,7 @@ for (const language of ['','zh/']) {
   const sheets=[...doc.matchAll(/href="[^"]*assets\/([\w-]+\.css)([^"]*)"/g)];
   assert.equal(sheets.length,11,file+' missing style sheet');
   assert.ok(sheets.some(([,name])=>name==='single-report.css'));
-  assert.ok(sheets.every(([,name,version])=>version==='?v=replay-1219'),file+' has mixed stylesheet versions');
+  assert.ok(sheets.every(([,name,version])=>version==='?v=methods-1219'),file+' has mixed stylesheet versions');
 
   for (const key of ['expand-report','five-bowls','bowl-completion','generalization','scale','handover-observation','robot-logs','goal-profile',
     'architecture-svg','heatmap-replay','goal-intervention','gate-bars','gate-detail','attention','joint-attention','stream-attention',

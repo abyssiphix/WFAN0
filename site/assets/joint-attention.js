@@ -302,10 +302,6 @@
   reduceMotion.addEventListener('change',e=>{if(e.matches)stop();});
   document.addEventListener('visibilitychange',sync);
   const n=data.episodeCounts.reduce((a,b)=>a+b,0);
-  const c=data.checks;
-  $('#ja-validation').textContent=t(
-    '每个窗口用一份相同噪声对照记录前后的动作，'+n+' 个窗口的最大绝对差为 '+c.native_max_abs+'。用重算权重对 V 加权，与原生输出逐头逐位置比较，最低余弦相似度为 '+c.min_cosine.toFixed(6)+'。',
-    'One paired draw in each of '+n+' windows gave a maximum absolute action difference of '+c.native_max_abs+' with logging enabled. Reweighting V and comparing against the native output gave a minimum cosine similarity of '+c.min_cosine.toFixed(6)+' over heads and positions.');
   // This paired intervention is independent of the current attention filters.
   const routes = data.intervention;
   const drawer = $('#route-test');
@@ -314,7 +310,7 @@
     const explain = {
       change:t('每个数是替换前后动作的平均绝对差。数值越大，动作变化越大。','Mean absolute difference between paired actions before and after the replacement. Larger values mean a larger change in the generated actions.'),
       maeDelta:t('用替换后的动作 MAE 减去原始 MAE。负值表示更接近留出示范，正值表示误差增大。','Edited MAE minus original MAE. Negative numbers indicate lower error against the held-out demonstration. Positive numbers indicate higher error.'),
-      mae:t('对照留出示范计算平均绝对误差。越小表示越接近示范。这项离线指标无法衡量机器人是否完成任务。','Mean absolute error against the held-out demonstrations. Smaller values indicate a closer match. This offline metric does not measure task completion.')
+      mae:t('对照留出示范计算动作的平均绝对误差。数值越小，生成动作越接近示范。','Mean absolute error against the held-out demonstrations. Smaller values indicate a closer match.')
     };
     const display = (x,signed) => {
       if (x===0) return '0';

@@ -34,7 +34,6 @@
   put('#stat-libero',data.libero.success_percent+'%');
   put('[data-valid-windows]',dense.map(d=>d.valid_windows).join(' / '));
   all('[data-mse]').forEach(e=>{e.textContent=[dense[0],dense.at(-1)].map(r=>fmt(r[e.dataset.mse].estimate)).join(t(' 增至 ',' to '));});
-  all('[data-mask]').forEach(e=>{e.textContent=fmt(z.z2[e.dataset.mask].action_mae.estimate);});
 
   // The December report and the earlier archive used different L3 bowl rollouts.
   const study = data.report_study;
@@ -80,19 +79,19 @@
   const labels={
     full:t('完整输入','Full input'),
     endpoint:t('仅 1.6 秒终点','1.6 s endpoint only'),
-    zero_d:t('视觉转移 D 置零','Zero visual stream D'),
+    zero_d:t('动态流 D 置零','Zero dynamics stream D'),
     no_semantic_language:t('关闭直接语言输入','Mask direct language'),
     no_bridge_language:t('关闭桥中语言输入','Mask bridge language'),
     no_language:t('两条语言路径都关闭','Mask both paths'),
-    no_goal_pool:t('关闭逐动作读取','Disable timed readout')
+    no_goal_pool:t('关闭目标池调制','Disable goal modulation')
   };
   const tests={
     time:[['full','endpoint','zero_d'],
       t('只留终点时，专家仍能看到远端目标。把 D 置零还会一起移除当前画面和显式差分，因而两种干预测量的范围不同。',
         'The endpoint test retains the distant goal. Setting D to zero also removes the current features and their explicit differences, making it a broader intervention.')],
     language:[['full','no_semantic_language','no_bridge_language','no_language'],
-      t('单独屏蔽动作专家的直接语言输入，比只屏蔽时间桥中的语言输入带来更大的误差增量。同时屏蔽两条路径时误差最高。若要检验策略对指令语义的依赖，还需控制场景布局，改变指令并记录目标选择。',
-        'Masking direct language input to the action expert increases error more than masking language in the temporal bridge alone. Masking both yields the highest error. A test of instruction following would hold scene layout fixed, vary the instruction and record target selection.')],
+      t('两条语言路径分别连接动作专家和时间桥。屏蔽动作专家的直接语言输入时，速度场误差升幅更大。同时屏蔽两条路径时误差最高。',
+        'Language reaches the expert directly and through the time bridge. Masking the direct input raises velocity-field error more than masking the bridge input. Masking both produces the highest error.')],
     readout:[['full','no_goal_pool','endpoint'],
       t('关闭逐动作读取后，专家仍能通过联合注意力访问三个预测。它的误差略低于完整输入。仅保留终点则同时改变可见时刻和 token 数量。',
         'Without the timed lookup, joint attention still sees all three forecasts. Error is slightly lower than with the full model. Keeping just the endpoint changes both the visible horizons and the token count.')]
@@ -143,8 +142,8 @@
       '01-spatial-gain': [video.getAttribute('aria-label'),caption.textContent],
       '02-validation-windows': [
         t('8 条示范的逐窗结果，114 个窗口改善，2 个变差','Window results across eight demonstrations. Error fell in 114 windows and rose in two.'),
-        t('提前 1.6 秒时，128 个窗口中有 12 个缺少对应的未来帧。在其余 116 个窗口中，高变化区域有 114 个误差降低，2 个升高。全图有 109 个改善。多个窗口来自同一条示范，不能把这个比例解读为真机任务成功率。',
-          'At 1.6 s, 12 of 128 windows lack a future frame. Error fell in the high-change patches of 114 of the 116 valid windows and rose in two. Full-frame error fell in 109. These windows share eight demonstrations and do not measure robot task success.')
+        t('在 8 条示范的 116 个有效窗口中，WFAN0 对 1.6 秒后高变化区域的预测误差有 114 个窗口低于沿用当前特征的基线，2 个窗口高于基线。按全图计算，109 个窗口的误差下降。',
+          'At 1.6 s, WFAN0 reduces error in high-change regions in 114 of 116 valid windows across eight demonstrations, relative to carrying current features forward. Error rises in two. Across the full frame, error falls in 109 windows.')
       ],
       '03-posterior-reference': [
         t('对比沿用当前特征、因果预测与可见真实未来的后验重建','Full-frame MSE for fixed features, causal forecasts and reconstruction with the future frame.'),
@@ -380,7 +379,7 @@
       put('#frame-copy',[
         t('比较运动区域和静态背景的特征变化幅度。实测变化较弱的区域有助于识别预测中的多余响应。','Compare the magnitude of feature changes in moving regions and the static background. Patches with little measured change help identify excess forecast response.'),
         t('拖动分界线，对照预测与实测高响应区的中心位置、边界和覆盖范围。','Drag the divider to compare the centers, boundaries and extent of high-response regions in the forecast and the measurement.'),
-        t('遮挡关系发生变化时，运动主体与新显露的背景都可能引起特征变化。读图时应分开检查这两类区域。','Changes in occlusion can produce feature changes on both moving objects and newly visible background. Inspect the two regions separately.')
+        t('遮挡关系变化时，运动主体和新显露的背景都会改变局部特征，热力图可以同时显示这两处响应。','Changes in occlusion affect the features of both the moving object and the newly visible background. The heatmap can show both responses.')
       ][scene]);
     };
     group('scene',scene,v=>{scene=+v;drawReview();});

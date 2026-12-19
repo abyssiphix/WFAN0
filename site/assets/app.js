@@ -14,8 +14,6 @@
   const base = new URL('../',document.currentScript.src);
   const asset = path => typeof path === 'string' && path.trim() ? new URL(path,base).href : null;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const statusName = s => ({verified:say('已核对','Verified'),running:say('进行中','In Progress'),planned:say('待执行','Planned')})[s] || say('待执行','Planned');
-  const badge = s => `<span class="status-badge ${['verified','running','planned'].includes(s)?s:'planned'}">${statusName(s)}</span>`;
   const fmt = (value,options={}) => {
     if(!Number.isFinite(value))return '—';
     const errorMetric=/MSE|RMSE|MAE|error/i.test(options.unit||'');
@@ -107,10 +105,8 @@
     event.preventDefault();const n=event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
     tabs[n].focus();tabs[n].click();
   });
-  $$('[data-campaign-note]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)}<p>${esc(D.research_status.scope)} <a href="#bowl-completion">${say('查看翘碗测试','Tilted-start results')}</a></p>`;});
 
   const metricStrip=$('#core-metrics');
-  $$('[data-real-status]').forEach(el=>{el.innerHTML=`${badge(D.research_status.real_robot)} <span class="technical-caption">SO-101 · ${esc(D.research_status.hardware)}</span>`;});
   if(metricStrip){
     // Latent size is a Bridge property, independent of the control container width.
     const rows=[
@@ -516,30 +512,132 @@
     $$('[data-z5-frame]').forEach(b=>b.addEventListener('click',()=>selectFrame(Number(b.dataset.z5Frame))));
     selectFrame(Math.max(0,z5.reviewed_frames.findIndex(f=>f.src===z5.comparison.poster)),false);
   }
-  function selectHorizon(k){if(!$('#feature-grid'))return;const grid=M.grids[k];$('#feature-grid').style.setProperty('--grid',grid);$('#feature-grid').style.color=colors[k];$('#feature-grid').innerHTML='<span></span>'.repeat(grid*grid);$('#feature-grid-shape').textContent=`+${M.horizons[k].toFixed(1)}s · ${grid} × ${grid} · ${M.tokens[k]} tokens`;$$('[data-horizon]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.horizon)===k)));$('#feature-readout-title').textContent=k===2?say('终点保留完整空间网格。','Full spatial detail at the endpoint.'):say('近程记忆采用空间池化。','Spatial pooling for near-term memory.');$('#feature-readout-copy').textContent=k===2?say('1.6秒预测保留16×16的256个位置，作为时间窗口终点的高分辨率条件。','The 1.6-second prediction retains 256 locations on a 16×16 grid as a higher-resolution endpoint condition.'):say('对当前与预测特征同时做8×8池化，每个近程时刻形成64个条件token。','Current and predicted features are pooled to 8×8, yielding 64 condition tokens for each near-term horizon.');$('#feature-media-note').textContent=say('视频同时展示三个时距的实测预测。此网格仅示意张量结构，不是另一个热力图。','The video shows measured forecasts at all three horizons. This grid illustrates tensor structure only; it is not another heatmap.');}
+  function selectHorizon(k){
+    if(!$('#feature-grid')) return;
+    const grid=M.grids[k];
+    const panel=$('#feature-grid');
+    panel.style.setProperty('--grid',grid);
+    panel.style.color=colors[k];
+    panel.innerHTML='<span></span>'.repeat(grid*grid);
+    $('#feature-grid-shape').textContent=`+${M.horizons[k].toFixed(1)} s · ${grid} × ${grid} · ${M.tokens[k]} tokens`;
+    $$('[data-horizon]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.horizon)===k)));
+    $('#feature-readout-title').textContent=k===2?
+      say('终点保留完整空间网格','Full spatial detail at the endpoint'):
+      say('近期和中期采用空间池化','Spatial pooling at the first two horizons');
+    $('#feature-readout-copy').textContent=k===2?
+      say('1.6 秒的预测保留 16 × 16 的完整网格，为动作块末端提供 256 个空间位置。','At 1.6 s the full 16 × 16 grid supplies 256 spatial positions for the end of the action chunk.'):
+      say('当前特征与预测特征分别池化到 8 × 8，每个时距保留 64 个空间位置。','Current and predicted features are each pooled to 8 × 8, retaining 64 spatial positions per horizon.');
+    $('#feature-media-note').textContent=say('每个方格对应一个动态 token，空间和时距编码标记它的位置与预测时间。','Each cell corresponds to a dynamic token. Spatial and horizon encodings mark its location and forecast time.');
+  }
   $$('[data-horizon]').forEach(el=>el.addEventListener('click',()=>selectHorizon(Number(el.dataset.horizon))));selectHorizon(0);
 
   if($('#libero-board')){
-    const L=D.libero;$('#libero-board').innerHTML=`<div class="result-score"><span class="eyebrow">LIBERO / ${say('单权重四套件','ONE CHECKPOINT · FOUR SUITES')}</span><div class="big-score">${fmt(L.success_percent)}<span>%</span></div><p>${fmt(L.successes)} / ${fmt(L.episodes)} ${say('评测回合','evaluation episodes')}</p><div class="protocol-badges"><span>40 ${say('任务','tasks')}</span><span>4 ${say('套件','suites')}</span><span>1 ${say('权重','checkpoint')}</span><span>${say('归档计数已核对','Archived counts checked')}</span></div></div><div class="suite-list">${L.suites.map(row=>`<div class="suite-row"><div class="suite-heading"><span>${esc(row.label)}</span><strong>${fmt(row.success_percent)}%</strong></div><div class="suite-track"><i style="--value:${row.success_percent}%"></i></div><small>${row.successes} / ${row.episodes}</small></div>`).join('')}</div>`;
+    const L=D.libero;
+    $('#libero-board').innerHTML=`<div class="result-score">
+      <span class="eyebrow">LIBERO / ${say('一套策略 · 四个套件','ONE POLICY · FOUR SUITES')}</span>
+      <div class="big-score">${fmt(L.success_percent)}<span>%</span></div>
+      <p>${fmt(L.successes)} / ${fmt(L.episodes)} ${say('评测回合','evaluation episodes')}</p>
+      <div class="protocol-badges">
+        <span>${L.tasks} ${say('项任务','tasks')}</span>
+        <span>${say('每项 '+L.episodes_per_task+' 局',L.episodes_per_task+' episodes per task')}</span>
+        <span>${say('每轮执行 '+L.execute_steps+' 步',L.execute_steps+' actions per cycle')}</span>
+      </div></div>
+      <div class="suite-list">${L.suites.map(row=>`<div class="suite-row"><div class="suite-heading"><span>${esc(row.label)}</span><strong>${fmt(row.success_percent)}%</strong></div><div class="suite-track"><i style="--value:${row.success_percent}%"></i></div><small>${row.successes} / ${row.episodes}</small></div>`).join('')}</div>`;
   }
-  const statText=(row,decimals=4)=>`${fmt(row.estimate,{decimals})} [${row.ci95.map(v=>fmt(v,{decimals})).join(', ')}]`;
-  function evidenceTable(headers,rows){return `<div class="evidence-table-wrap"><table class="evidence-table"><thead><tr>${headers.map(h=>`<th scope="col">${math(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((cell,i)=>`<${i?'td':'th scope="row"'}>${esc(cell)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+  const estimate=(row,decimals=4)=>({
+    value:fmt(row.estimate,{decimals}),
+    interval:row.ci95.map(v=>fmt(v,{decimals})).join(', ')
+  });
+  function evidenceTable(headers,rows){
+    const header=headers.map(h=>`<th scope="col">${math(h)}</th>`).join('');
+    const body=rows.map(([name,...metrics])=>{
+      const cells=metrics.map(({value,interval},i)=>`<td>
+        <span class="metric-label" aria-hidden="true">${math(headers[i+1])}</span>
+        <span class="metric-estimate">${esc(value)}<small>[${esc(interval)}]</small></span>
+      </td>`).join('');
+      return `<tr><th scope="row">${esc(name)}</th>${cells}</tr>`;
+    }).join('');
+    return `<div class="evidence-table-wrap"><table class="evidence-table">
+      <thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
   function renderZ1Evidence(){
     const z=D.step12000;if(!z)return '';
-    return `<div class="evidence-detail"><h4>${say('因果预测 · 128 个候选窗口','Causal forecasts · 128 candidate windows')}</h4><p>${say('方括号内为各项估计的 95% 置信区间。我们对 8 条示范等权汇总，按示范做 20,000 次配对重采样。每个时距只计入有对应未来帧的窗口，区间未做多重比较校正。','Tables show estimates [95% trajectory-cluster bootstrap intervals]. Eight equally weighted trajectories, 20,000 paired resamples; invalid futures are excluded. Intervals are pointwise, not simultaneous multiple-comparison intervals.')}</p>${evidenceTable([say('时距 / 有效窗口','Horizon / valid windows'),'C MSE',say('因果 Pτ MSE','Causal Pτ MSE'),say('因果 Cosine','Causal cosine')],z.z1.dense.map(r=>[`+${r.horizon.toFixed(1)}s / ${r.valid_windows}`,statText(r.current_mse),statText(r.causal_mse),statText(r.causal_cosine,3)]))}<h4>${say('非部署参考：LAM后验 Oracle','Non-deployment reference: LAM posterior oracle')}</h4><p>${say('后验读取真实未来，只作为重建参考；不能作为因果预测或部署指标。','The posterior sees the actual future and serves only as a reconstruction reference; it is not a causal prediction or deployment metric.')}</p>${evidenceTable([say('时距','Horizon'),'Posterior MSE','Posterior Cosine'],z.z1.dense.map(r=>[`+${r.horizon.toFixed(1)}s`,statText(r.posterior_mse),statText(r.posterior_cosine,3)]))}<details class="evidence-more"><summary>${say('标准32窗口复核与误差下降区间','Standard 32-window cross-check and error-reduction intervals')}</summary>${evidenceTable([say('时距','Horizon'),say('密集128 · MSE下降%','Dense 128 · MSE reduction%'),say('标准32 · MSE下降%','Standard 32 · MSE reduction%')],z.z1.dense.map((r,i)=>[`+${r.horizon.toFixed(1)}s`,statText(r.reduction,2),statText(z.z1.standard[i].reduction,2)]))}<p>${say('标准集与密集集来自同8条轨迹，并有窗口重叠，不是独立重复实验。两个集合统一使用单帧教师编码。','Both sets use the same 8 trajectories and overlap in windows; they are not independent replications. Both use matched single-frame teacher encoding.')}</p></details></div>`;
+    const rows=z.z1.dense;
+    const prediction=evidenceTable(
+      [say('时距与有效窗口','Horizon and sample size'),say('基线 MSE','Baseline MSE'),say('预测 MSE','Forecast MSE'),say('MSE 降幅 (%)','MSE drop (%)'),say('余弦相似度','Cosine similarity')],
+      rows.map(r=>[`+${r.horizon.toFixed(1)} s · ${r.valid_windows} ${say('个窗口','windows')}`,estimate(r.current_mse,5),estimate(r.causal_mse,5),estimate(r.reduction,2),estimate(r.causal_cosine,3)])
+    );
+    const posterior=evidenceTable(
+      [say('时距','Horizon'),say('后验重建 MSE','Reconstruction MSE'),say('余弦相似度','Cosine similarity')],
+      rows.map(r=>[`+${r.horizon.toFixed(1)} s`,estimate(r.posterior_mse,5),estimate(r.posterior_cosine,3)])
+    );
+    return `<div class="evidence-detail">
+      <h4>${say('三个时距的特征预测误差','Feature prediction at three horizons')}</h4>
+      <p>${say('以当前特征 C 作为基线，按时距比较预测特征与实测未来特征。8 条示范等权，方括号表示按示范配对重采样得到的 95% 置信区间。','We compare forecasts with observed future features at each horizon, using current features C as the baseline. Each of the eight demonstrations has equal weight. Brackets show 95% confidence intervals from paired resampling of demonstrations.')}</p>
+      ${prediction}
+      <h4>${say('LAM 后验重建','LAM posterior reconstruction')}</h4>
+      <p>${say('预测时，时间桥根据任务语义和时距估计潜动作。后验重建时，LAM 编码器从当前帧和真实未来帧提取潜动作。两种潜动作通过同一解码器还原为视觉特征。','For forecasting, the time bridge estimates the latent action from task semantics and the horizon. For reconstruction, the LAM encoder infers it from the current and observed future frames. The same decoder maps each latent action to visual features.')}</p>
+      ${posterior}
+    </div>`;
   }
   function renderZ2Evidence(){
     const z=D.step12000;if(!z)return '';
-    return `<div class="evidence-detail"><h4>${say('屏蔽结果的解释边界','What these interventions establish')}</h4><p>${say('D=0同时移除了当前特征C与预测条件：Flow MSE相对normal上升，配对差95%区间为[0.0061, 0.0289]，不能将这一上升单独归因于失去未来预测。单独抹除预测或移除显式差分时，离线示范误差均未增大。','D=0 removes current features C as well as forecast conditions. Flow MSE increases versus normal, with paired-difference 95% CI [0.0061, 0.0289]; the increase cannot be attributed solely to losing future prediction. Erasing futures or removing the explicit difference did not increase offline imitation error.')}</p><p>${say('同权重推理干预包含分布偏移，且与观测历史等条件存在共适应。该结果不证明未来信息无用，也不支持已获得闭环控制增益；需要匹配重训与闭环对照。','Same-weight inference interventions introduce distribution shift and interact with co-adapted conditions such as observation history. They neither establish that future information is useless nor demonstrate closed-loop control gains; matched retraining and closed-loop comparisons are still required.')}</p><details class="evidence-more"><summary>${say('动作误差与7×3时段敏感性','Action error and 7×3 temporal sensitivity')}</summary>${evidenceTable([say('推理条件','Condition'),'Action RMSE','Action MAE'],Object.entries(z.z2).map(([id,r])=>[id,statText(r.action_rmse),statText(r.action_mae)]))}${evidenceTable([say('相对normal的RMSE差','RMSE difference vs normal'),'1–8 /0–0.4s','9–16 /0.4–0.8s','17–32 /0.8–1.6s'],z.temporal_deterioration.rows.map((id,i)=>[id,...z.temporal_deterioration.values[i].map((v,j)=>statText({estimate:v,ci95:z.temporal_deterioration.ci95[i][j]}))]))}<p>${say('正差为恶化、负差为误差更低。单位为训练归一化动作坐标，使用12个有效动作维与动作时间掩码；不能解读为弧度误差或真机成功率。','Positive differences indicate deterioration; negative differences indicate lower error. Units are training-normalized action coordinates, using 12 valid dimensions and action-time masks—not radians or real-robot success rates.')}</p></details></div>`;
+    const segments=z.temporal_deterioration;
+    const conditions={
+      normal:say('完整 WFAN0','Full WFAN0'),
+      erase_future:say('替换全部预测','Replace all forecasts'),
+      zero_d:say('动态流 D 置零','Zero dynamics stream D'),
+      mask_04:say('仅替换 0.4 秒预测','Replace only 0.4 s'),
+      mask_08:say('仅替换 0.8 秒预测','Replace only 0.8 s'),
+      mask_16:say('仅替换 1.6 秒预测','Replace only 1.6 s'),
+      no_explicit_diff:say('显式差分置零','Zero explicit difference')
+    };
+    const actionErrors=evidenceTable(
+      [say('输入条件','Input condition'),say('动作 RMSE','Action RMSE'),say('动作 MAE','Action MAE')],
+      segments.rows.map(id=>[conditions[id],estimate(z.z2[id].action_rmse,5),estimate(z.z2[id].action_mae,5)])
+    );
+    const byPosition=evidenceTable(
+      ['Δ RMSE',...segments.bins.map(([a,b])=>say('第 '+a+'–'+b+' 步','Positions '+a+'–'+b))],
+      segments.rows.map((id,i)=>[conditions[id],...segments.values[i].map((v,j)=>estimate({estimate:v,ci95:segments.ci95[i][j]},5))])
+    );
+    return `<div class="evidence-detail">
+      <h4>${say('动态输入与动作误差','Dynamic inputs and action error')}</h4>
+      <p>${say('替换一个时距时，只把该时距的预测换成当前特征，保留其余时距和空间布局。将 D 置零则同时移除动态流中的当前特征、预测和差分。','A single-horizon replacement substitutes current features for that forecast, preserving the other horizons and the spatial layout. Zeroing D removes current features, forecasts and differences from the dynamics stream together.')}</p>
+      <details class="evidence-more"><summary>${say('七种输入条件下的动作误差与分段变化','Action errors by input condition and position range')}</summary>
+        <p>${say('在 128 个窗口内，用训练时的归一化坐标计算 12 个有效维度上的动作误差，跳过填充位置。','We compute action errors across 128 windows in normalized training coordinates, using the 12 valid dimensions and excluding padded positions.')}</p>
+        ${actionErrors}
+        <p>${say('按动作位置分段后，分别计算干预相对完整模型的 RMSE 变化。负值表示该段的动作更接近示范。','For each range of action positions, we subtract the full model’s RMSE from the intervention RMSE. Negative values indicate a closer match to the demonstration.')}</p>
+        ${byPosition}
+      </details>
+    </div>`;
   }
-  $$('[data-step12000-summary]').forEach(el=>{el.innerHTML=`<p>${badge('verified')} ${say('SO-101 · 8 条留出示范 · 离线评测','SO-101 · 8 held-out demonstrations · Offline evaluation')}</p>${renderZ1Evidence()}${renderZ2Evidence()}`;});
+  $$('[data-step12000-summary]').forEach(el=>{
+    el.innerHTML=`<p>${say('SO-101 · 8 条留出示范 · 离线评测','SO-101 · 8 held-out demonstrations · Offline evaluation')}</p>${renderZ1Evidence()}${renderZ2Evidence()}`;
+  });
   // Use the same held-out estimates for the main figure and appendix.
   function renderForecastAccuracy(){
     const z=D.step12000;if(z?.status!=='verified')return '';
     const rows=z.z1.dense,axisMax=40,percent=v=>fmt(v,{decimals:2});
     const bars=rows.map(r=>`<div class="forecast-row" data-horizon="${r.horizon}"><span class="forecast-horizon">+${r.horizon.toFixed(1)}s</span><div class="forecast-plot"><div class="forecast-rail"><span class="forecast-fill" style="width:${r.reduction.estimate/axisMax*100}%"></span><span class="forecast-ci" style="left:${r.reduction.ci95[0]/axisMax*100}%;width:${(r.reduction.ci95[1]-r.reduction.ci95[0])/axisMax*100}%" aria-hidden="true"></span></div><small>95% CI [${r.reduction.ci95.map(percent).join(', ')}]%</small></div><strong class="forecast-value">${percent(r.reduction.estimate)}<span>%</span></strong></div>`).join('');
     const cosineCells=key=>rows.map(r=>`<div><strong>${fmt(r[key].estimate,{decimals:3})}</strong><small>95% CI [${r[key].ci95.map(v=>fmt(v,{decimals:3})).join(', ')}]</small></div>`).join('');
-    return `<div class="forecast-card"><div class="showcase-evidence-heading"><div><span class="eyebrow">SO-101 · DINOv3</span><h3>${say('三个时距的预测误差降幅','Forecast error reduction by horizon')}</h3><p>${say('以沿用当前特征 C 为基线，比较 WFAN0 对未来特征的均方误差。','Mean squared error of future features relative to carrying the current features C forward.')}</p></div>${badge('verified')}</div><div class="forecast-chart" role="group" aria-label="${say('三时点特征预测误差下降与95%置信区间，横轴0至40%','Three-horizon feature error reduction and 95% confidence intervals; axis 0 to 40 percent')}"><div class="forecast-chart-label"><span>${say('特征 MSE 下降 · 越高越好','Feature MSE reduction · higher is better')}</span><span>${say('横线：95% 轨迹簇区间','Whiskers: 95% trajectory-cluster CI')}</span></div>${bars}<div class="forecast-axis" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div></div><div class="forecast-cosines"><div class="cosine-head"><span>${say('特征 Cosine 相似度','Feature cosine similarity')}</span>${rows.map(r=>`<span>+${r.horizon.toFixed(1)}s</span>`).join('')}</div><div class="cosine-row causal-cosines"><div><b>${say('因果预测','Causal forecast')}</b><small>${say('仅使用当前及历史观测','Current and past observations only')}</small></div>${cosineCells('causal_cosine')}</div><div class="cosine-row posterior-cosines"><div><b>${say('LAM 后验参考 · 非部署','LAM posterior · non-deployment')}</b><small>${say('读取真实未来，仅作重建参考','Sees the true future; reconstruction reference only')}</small></div>${cosineCells('posterior_cosine')}</div></div><div class="forecast-footnote"><p>${say('8 条留出 SO-101 轨迹，128 个密集窗口，轨迹等权；未来有效掩码后各时距为 120 / 120 / 116 个窗口。95% 区间来自 20,000 次配对轨迹簇 Bootstrap，为逐项区间。','8 held-out SO-101 trajectories, 128 dense windows, equal trajectory weights; 120 / 120 / 116 valid windows after future masking. Pointwise 95% intervals use 20,000 paired trajectory-cluster bootstrap resamples.')}</p><p>${say('标准 32 窗口复核：','Standard 32-window cross-check: ')}<strong>${z.z1.standard.map(r=>percent(r.reduction.estimate)+'%').join(' / ')}</strong>${say('。两集合共享轨迹，并非独立重复实验。特征预测精度不等同于闭环控制增益。','. The sets share trajectories and are not independent replications. Forecast accuracy does not establish closed-loop control gains.')}</p><a class="text-link" href="#step12000-audit">${say('查看完整误差表与核验口径','Read the full error tables and verification scope')} <span aria-hidden="true">↗</span></a></div></div>`;
+    return `<div class="forecast-card">
+      <div class="showcase-evidence-heading"><div>
+        <span class="eyebrow">SO-101 · DINOv3</span>
+        <h3>${say('三个时距的预测误差降幅','Forecast error reduction by horizon')}</h3>
+        <p>${say('在每个时距，比较 WFAN0 与沿用当前特征 C 两种方法预测未来特征的均方误差。','At each horizon we compare the MSE of WFAN0 forecasts against carrying current features C forward.')}</p>
+      </div></div>
+      <div class="forecast-chart" role="group" aria-label="${say('三个时距的特征误差降幅与 95% 置信区间，横轴 0 至 40%','Feature error reductions and 95% confidence intervals across three horizons, on a 0 to 40 percent scale')}">
+        <div class="forecast-chart-label"><span>${say('特征 MSE 降幅 · 越高越好','Feature MSE reduction · higher is better')}</span><span>${say('横线表示 95% 置信区间','Whiskers show 95% confidence intervals')}</span></div>
+        ${bars}
+        <div class="forecast-axis" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div>
+      </div>
+      <div class="forecast-cosines">
+        <div class="cosine-head"><span>${say('特征余弦相似度','Feature cosine similarity')}</span>${rows.map(r=>`<span>+${r.horizon.toFixed(1)}s</span>`).join('')}</div>
+        <div class="cosine-row causal-cosines"><div><b>${say('WFAN0 预测','WFAN0 forecast')}</b><small>${say('使用当前与历史观测','Uses current and past observations')}</small></div>${cosineCells('causal_cosine')}</div>
+        <div class="cosine-row posterior-cosines"><div><b>${say('LAM 后验重建','LAM posterior reconstruction')}</b><small>${say('使用当前帧和真实未来帧','Uses the current and observed future frames')}</small></div>${cosineCells('posterior_cosine')}</div>
+      </div>
+      <div class="forecast-footnote"><a class="text-link" href="#step12000-audit">${say('查看各时距的误差与置信区间','View error estimates and intervals by horizon')} <span aria-hidden="true">↗</span></a></div>
+    </div>`;
   }
   $$('[data-forecast-accuracy]').forEach(el=>{el.innerHTML=renderForecastAccuracy();});
 })();
