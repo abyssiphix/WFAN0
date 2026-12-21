@@ -33,25 +33,23 @@
       <h1 id="hero-title"><span class="hero-name">WFAN<em>0</em></span> <span class="hero-subject">从视觉预测到双臂操作</span></h1>
       <p>WFAN0 是面向长程操作的视觉语言动作模型。它根据任务指令和当前观测，预测 <strong>T0、T1 和 T2</strong> 三个未来时刻的视觉特征，让双臂在每次规划时同时考虑眼前的变化和后续的目标。</p>
     </div>
-        <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
+    <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
       <figcaption>
         <strong id="take-title">双臂五碗叠放</strong>
-        <span>真机测试</span>
+        <span>RoboSPA L5 · 仿真自主执行</span>
       </figcaption>
       <div class="take-screen">
-        <video id="foresight-video" width="768" height="432" src="../assets/media/report-v2/five-bowls.mp4?v=064115" poster="../assets/media/report-v2/five-bowls.jpg?v=064115" controls muted loop playsinline preload="metadata" aria-label="双臂将五只碗叠到中央盘子上，顶视与腕部视角" aria-describedby="take-note">
-          <a href="../assets/media/report-v2/five-bowls.mp4?v=064115">打开五碗实拍</a>
+        <video id="foresight-video" width="606" height="374" src="../assets/media/report-v2/robospa-five-bowls.mp4" poster="../assets/media/report-v2/robospa-five-bowls.jpg" controls muted loop playsinline preload="metadata" aria-label="RoboSPA L5 仿真中，双臂依次抓取五只碗并叠放到盘中">
+          <a href="../assets/media/report-v2/robospa-five-bowls.mp4">打开五碗叠放仿真视频</a>
         </video>
-        <span class="take-rate" aria-label="以实际速度的 2.5 倍播放">2.5×</span>
       </div>
       <div class="take-controls" hidden>
         <button type="button" id="take-play" aria-controls="foresight-video">播放</button>
-        <input type="range" id="take-progress" min="0" max="35.44" step="0.04" value="0" aria-label="五碗叠放播放进度">
-        <span id="take-time">0:00 / 0:35</span>
+        <input type="range" id="take-progress" min="0" max="26.87" step="0.01" value="0" aria-label="仿真叠碗播放进度">
+        <span id="take-time">0:00 / 0:26</span>
         <button type="button" id="take-expand" aria-controls="foresight-video">全屏</button>
       </div>
-      <div class="take-points" id="take-points" role="group" aria-label="跳转到操作片段"></div>
-      <p id="take-note"><span>顶视与腕部相机同步回放</span><a class="synced-link" id="to-heat" href="#heatmap-replay">看同步热力图 ↓</a></p>
+      <div class="take-points" id="take-points" role="group" aria-label="跳转到仿真片段"></div>
     </figure>
     <div class="cover-actions" id="highlights">
       <a class="motivation-jump" href="#motivation">设计思路与框架 <span aria-hidden="true">↓</span></a>
@@ -410,14 +408,14 @@
       <p>为了看清世界模型学到了什么，我们把每次观测对应的预测与后来实际发生的变化放在一起。先比较变化出现的位置，再测量预测特征与真实未来特征之间的距离。</p>
     </header>
     <div class="chapter-topics" role="navigation" aria-label="本章目录">
-      <a href="#heatmap-replay">同步热力图</a>
+      <a href="#heatmap-replay">真机热力图</a>
       <a href="#visual-evaluation">特征预测误差</a>
       <a href="#research-boards">4K 动态图板</a>
     </div>
   </div>
 <div id="heatmap-replay" class="shell-stage foresight-panel z5-stage reveal">
 <div class="foresight-media">
-<div class="z5-heading"><span class="media-label">五碗叠放 · 三时距热力图</span></div>
+<div class="z5-heading"><span class="media-label">真机五碗叠放 · 三时距热力图</span></div>
 <div class="heat-lens" role="group" aria-label="放大一个预测时距" hidden>
   <button type="button" data-lens="all" aria-pressed="true">总览</button>
   <button type="button" data-lens="0" aria-pressed="false">T0</button>
@@ -437,8 +435,8 @@
   <span id="heat-time">0:00 / 0:35</span>
   <button type="button" id="heat-expand" aria-controls="heat-video">全屏</button>
 </div>
-<div class="heat-links"><span>上排预测，下排实测。由近到远依次为 T0、T1、T2。</span><a class="synced-link" id="to-take" href="#five-bowls">回看同一时刻的实拍 ↑</a></div>
-<p id="heat-note">热力图与开场实拍逐帧对齐。六幅图共用同一色阶，亮区表示相对当前观测的特征变化更大。短横线表示缺少对照画面。</p>
+<div class="heat-links"><span>上排预测，下排实测。由近到远依次为 T0、T1、T2。</span></div>
+<p id="heat-note">六幅图共用同一色阶，亮区表示相对当前观测的特征变化更大。短横线表示缺少对照画面。</p>
 <div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="定格关键时刻"><button type="button" data-still="4" aria-controls="heat-video" aria-pressed="false">左臂接近</button><button type="button" data-still="7" aria-controls="heat-video" aria-pressed="false">移向盘子</button><button type="button" data-still="18.6" aria-controls="heat-video" aria-pressed="false">右臂转移</button></div>
 </div></div>
 <article id="heatmap-reading" class="shell-prose narrative">
@@ -645,13 +643,9 @@
   <div class="shell-stage r-section">
     <header class="r-head">
       <div class="issue">05 &nbsp; / &nbsp; 真机测试</div>
-      <h2>连续控制中的规划衔接与执行成本</h2>
-      <p>真机上的每一次重规划，都需要把上一段已经发出的指令和新生成的目标接起来。模型要及时响应新观测，也要尽量保持动作连续。我们用控制日志衡量两轮计划之间的衔接，并用整局测试观察起始状态改变后的执行表现。</p>
+      <h2>起始状态变化下的长程操作</h2>
+      <p>在真机上，物体的位置和姿态会随操作改变。每次重新规划时，WFAN0 都从最新观测出发预测场景变化。动作专家结合这些预测、任务语义和近期运动历史，生成下一段动作。</p>
     </header>
-    <div class="chapter-topics" role="navigation" aria-label="本章目录">
-      <a href="#robot-evaluation">真机评测</a>
-      <a href="#robot-logs">控制日志</a>
-    </div>
   </div>
 <article id="robot-evaluation" class="shell-prose narrative">
   <div class="study-kicker">05.1　闭环执行</div>
@@ -659,24 +653,6 @@
   <p>从中间状态接手一项操作，策略需要根据现场的空间关系判断已经完成的部分。我们在五碗叠放任务中改变起始布局，让第二只碗处于倾斜状态，观察两套策略能否接续后面的动作。</p>
   <p>在这组测试中，<strong>WFAN0 的整局完成率比 π₀.₅ 高 20 个百分点</strong>。</p>
 </article>
-<div class="open-study dark-inset" id="robot-logs"><div class="fold-body">
-<article id="pilot" class="shell-prose narrative">
-  <div class="study-kicker">05.2　真机控制日志</div>
-  <h3>增加预测能力，需要多少推理时间？</h3>
-  <p>世界模型为每轮规划增加了视觉预测。我们在相同的控制配置下比较 WFAN0 与 π₀.₅，考察引入预测后的推理开销，以及新计划与上一段运动的衔接。</p>
-</article>
-<figure class="v-card shell-stage pilot-stats" id="handover-observation">
-  <figcaption class="issue">真机测试 &nbsp; / &nbsp; WFAN0 相对 π₀.₅</figcaption>
-  <div><div><span>模型总参数量</span><b>+29.1%</b><small>含固定的预训练模块</small></div>
-    <div><span>单次推理耗时</span><b>+32.5%</b><small>每轮规划的耗时中位数</small></div>
-    <div><span>跨轮关节目标差</span><b>−35.6%</b><small>两段计划衔接处的中位数</small></div></div>
-</figure>
-<article class="shell-prose narrative" id="plan-continuity">
-  <h3>新计划从哪里开始？</h3>
-  <p>我们将上一轮最后发出的指令与下一轮限速前的首个目标对齐，计算双臂关节的平均绝对差，排除夹爪。这个差值越小，控制器在切换计划时需要弥合的目标跳变就越小。</p>
-  <p><strong>WFAN0 生成的新计划通常从更接近上一条控制指令的位置开始。</strong>这让双臂在利用新观测调整运动方向时，也能延续上一段动作。</p>
-</article>
-</div></div>
 </section>
 
 <section id="forecast-study" class="dark chapter one-chapter">
@@ -798,4 +774,6 @@
   <p>这也解释了我们为什么同时关注预测和控制。高变化区域的误差衡量世界模型能否预见局部运动，单终点与三时距对照衡量这些变化能否帮助动作生成。长程仿真和真机测试再把这两种能力放回连续执行中，考察策略能否将一段动作可靠地接到下一段。</p>
 </article>
 </section>
-</main><footer class="site-footer shell-stage"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>视觉预测与双臂长程操作</p><a href="#discussion">结论</a><a href="#approach">回到顶部 ↑</a></footer></body></html>
+</main>
+<footer class="site-footer shell-stage"><a href="#approach">回到顶部 ↑</a></footer>
+</body></html>

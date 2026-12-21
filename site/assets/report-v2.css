@@ -1,15 +1,13 @@
 /* Shared presentation for the bilingual, six-chapter report. */
 .report-v2 {--t0:#72b2ff;--t1:#47e6d5;--t2:#b9a4ff}
 .report-v2 .cover-copy p strong {font-weight:650;color:var(--hero-strong)}
-.take-screen{position:relative;width:100%;min-width:0;isolation:isolate}
-.take-rate{position:absolute;inset:clamp(8px,1vw,14px) clamp(8px,1vw,14px) auto auto;pointer-events:none;z-index:1;padding:4px 10px;border-radius:5px;background:#102746ed;border:1px solid #bddaff52;color:#fff;font:630 clamp(.81rem,1.1vw,1rem)/1.34 var(--mono);font-variant-numeric:tabular-nums;box-shadow:0 1px 5px #06102126}
-.report-v2 .bowl-take #take-note{margin-top:12px;line-height:1.62;color:var(--navy-400)}
-.report-v2 .bowl-take #take-note>span{font-weight:400}
+.report-v2 .site-footer {justify-content:flex-end;padding-block:20px}
+.report-v2 #five-bowls {--take-ratio:606/374}
+.report-v2 #foresight-video {aspect-ratio:var(--take-ratio)}
 .report-v2 #five-bowls:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;width:100%;height:100%;max-width:none;max-height:none;background:#030912;padding:0;margin:0}
-.report-v2 #five-bowls:fullscreen :is(figcaption,#take-points,#take-note){display:none}
-.report-v2 #five-bowls:fullscreen :is(.take-screen,.take-controls){width:min(100vw,calc((100vh - 74px)*16/9));max-width:none}
+.report-v2 #five-bowls:fullscreen :is(figcaption,#take-points){display:none}
+.report-v2 #five-bowls:fullscreen :is(.take-screen,.take-controls){width:min(100vw,calc((100vh - 74px)*var(--take-ratio)));max-width:none}
 .report-v2 #five-bowls:fullscreen .take-controls{padding-inline:12px}
-.report-v2 #five-bowls:fullscreen .take-rate{font-size:clamp(.85rem,1.6vw,1.6rem)}
 .report-v2 input[type="range"]{accent-color:var(--accent);cursor:pointer}
 .report-v2 .z5-stage.foresight-panel{display:block;overflow:hidden;border-radius:9px;color:var(--navy-200)}
 .report-v2 .foresight-media{padding:clamp(18px,2vw,28px)}
@@ -22,12 +20,10 @@
 .report-v2 .rationale-copy a,.report-v2 .v-card a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em}
 .report-v2 .rationale-copy p strong {font-weight:675}
 .report-v2 .one-chapter>.narrative:last-child {margin-bottom:0}
-.report-v2 .one-chapter#results,.report-v2 .one-chapter#comparison {padding-bottom:0}
-.report-v2 #comparison #robot-logs .fold-body {padding-bottom:var(--text-gap)}
+.report-v2 .one-chapter#results {padding-bottom:0}
 .report-v2 .one-chapter#forecast-study {border-top:1px solid var(--navy-825)}
 .report-v2 .one-chapter .narrative h3,.report-v2 .r-head h2 {word-break:normal;overflow-wrap:anywhere}
 .report-v2 .open-study.paper-inset>.fold-body {--body-copy:#2b3a4e;--marker:var(--blue-700);--fine:#475d7a;--rule:var(--navy-250);color:var(--ink)}
-.report-v2 #robot-logs .pilot-stats>.issue{color:var(--t0)}
 .report-v2 #architecture .model-opening h2:lang(en){word-spacing:.03em}
 .report-v2 .r-head h2:lang(en),.report-v2 .model-opening h2:lang(en){line-height:1.14}
 .report-v2 :is(.system-map,.frame-study,.v-card){margin:var(--text-gap) auto;border:1px solid var(--navy-825);border-radius:13px;background:var(--navy-925);color:var(--navy-50);--line:var(--navy-825);--soft:var(--navy-350);--rail:var(--navy-850);--brand:var(--blue-300);--second:var(--navy-450)}
@@ -193,10 +189,10 @@
 .loop-legend span:nth-child(2)::before,.mixture i:nth-child(2){background:var(--t1)}
 .loop-legend span:nth-child(3)::before,.mixture i:nth-child(3){background:var(--t2)}
 /* Each RoboSPA difficulty has its own scale-aligned pair of means. */
-.bench-body,.by-level,.pilot-stats>div,.response-body{margin-top:clamp(24px,3.2vw,42px)}
+.bench-body,.by-level,.response-body{margin-top:clamp(24px,3.2vw,42px)}
 .bench-body{grid-template-columns:minmax(0,.82fr) minmax(0,1.72fr);gap:5%}
 .bench-summary>small{font:500 .9rem/1.55 var(--sans);color:var(--soft)}
-.bench-summary strong,.pilot-stats b,.response-result strong{font:620 clamp(2.45rem,4.8vw,4.65rem)/1.08 var(--mono);color:var(--brand);margin-block:14px;display:block;letter-spacing:-.07em}
+.bench-summary strong,.response-result strong{font:620 clamp(2.45rem,4.8vw,4.65rem)/1.08 var(--mono);color:var(--brand);margin-block:14px;display:block;letter-spacing:-.07em}
 .bench-summary em,.pair-delta small{font:600 .98rem/1.4 var(--sans);color:inherit;letter-spacing:normal}
 .bench-summary em{font:600 60% var(--mono);letter-spacing:-.05em}
 .bench-summary p{font:510 1.04rem/1.73 var(--mono);color:var(--soft);margin:0}
@@ -223,14 +219,6 @@
 .by-level .bench-rails>div{grid-template-columns:4.1rem 1fr 4.9rem;font-size:1.07rem}
 .by-level .rail{height:14px}
 .by-level .bench-rails>div+div{margin-top:12px}
-.pilot-stats>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.pilot-stats>div>div{padding-inline:clamp(14px,2vw,30px);border-left:1px solid var(--line)}
-.pilot-stats>div>div:first-child{padding-left:0;border-left:0}
-.pilot-stats>div>div:last-child{padding-right:0}
-.pilot-stats span{font:560 clamp(1rem,1.45vw,1.3rem)/1.5 var(--sans)}
-.pilot-stats b{font-size:clamp(2.1rem,4.1vw,4.15rem)}
-.pilot-stats>div>div:last-child b{color:var(--t1)}
-.pilot-stats small{font:450 .92rem/1.7 var(--sans);color:var(--soft)}
 .report-v2 .v-card.ablation{width:var(--reading-width);padding:clamp(20px,2.7vw,34px)}
 .ablation table{width:100%;border-collapse:collapse;color:inherit;table-layout:fixed}
 .ablation caption{text-align:start;font:540 .85rem/1.5 var(--mono);letter-spacing:.04em;color:var(--brand);padding-bottom:16px}
@@ -376,13 +364,6 @@
   .by-level .pair-delta small{font-size:.85rem}
   .by-level .rail{height:11px}
   .bench-summary strong{font-size:clamp(2rem,7.4vw,3rem)}
-  .pilot-stats>div{grid-template-columns:1fr}
-  .pilot-stats>div>div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:16px 0;gap:5px 12px;border:0}
-  .pilot-stats>div>div:first-child{padding-top:0}
-  .pilot-stats>div>div+div{border-top:1px solid var(--line)}
-  .pilot-stats>div>div:last-child{padding-bottom:0}
-  .pilot-stats b{grid-column:2;grid-row:1/3;margin:0;font-size:clamp(1.65rem,7.4vw,2.4rem)}
-  .pilot-stats small{font-size:.82rem}
   .mix-labels {gap:8px 20px;font-size:.86rem}
   .mix-labels span::before{margin-right:4px}
   .report-v2 .v-card.ablation{padding:20px 14px}
@@ -405,8 +386,6 @@
   .report-v2 .v-card.ablation{padding-inline:10px}
   .ablation th:first-child{width:39%}
   .bench-summary p{font-size:.87rem}
-  .pilot-stats b{font-size:1.65rem}
-  .pilot-stats span{font-size:.91rem}
   .loop-head b:nth-of-type(1){left:35%}
 }
 @media(prefers-reduced-motion:reduce){

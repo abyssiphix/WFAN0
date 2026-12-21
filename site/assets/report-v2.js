@@ -155,7 +155,7 @@
     });
   }
 
-  // Keep playback controls outside the image so the bottom two panels remain visible.
+  // Both players use the local timeline of their own video.
   function bindRecording(video,id,chapters=[],autoStart=false){
     const toggle=$('#'+id+'-play'), range=$('#'+id+'-progress'), expand=$('#'+id+'-expand');
     const time=$('#'+id+'-time');
@@ -170,6 +170,7 @@
     };
     const refresh=()=>{
       const seconds=video.currentTime;
+      if(Number.isFinite(video.duration) && video.duration>0 && +range.max!==video.duration) range.max=video.duration;
       range.value=seconds;
       showTime(seconds);
       toggle.textContent=video.paused?say('播放','Play'):say('暂停','Pause');
@@ -191,7 +192,7 @@
       video.currentTime=seconds;
       refresh();
     };
-    if(points)$$('[data-replay-time]').forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.replayTime)));
+    marks.forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.replayTime)));
     range.addEventListener('input',()=>jump(+range.value));
     toggle.addEventListener('click',flip);
     video.addEventListener('click',()=>{if(!video.controls)flip();});
@@ -230,35 +231,21 @@
     motion.addEventListener('change',()=>{if(motion.matches)video.pause();});
     return jump;
   }
+  // The RoboSPA rollout and the real-robot heatmaps have independent timelines.
   const take=$('#foresight-video'),heat=$('#heat-video');
-  const clip={fps:25,encoding:{frames:886},
-    chapters:[{"time":4,"label":{"zh":"左臂取碗","en":"Left grasp"}},{"time":15.2,"label":{"zh":"右臂接手","en":"Right arm"}},{"time":32.8,"label":{"zh":"最后落位","en":"Final placement"}}]};
-  const seekTake=bindRecording(take,'take',clip.chapters,true);
-  const seekHeat=heat && bindRecording(heat,'heat');
-  if(seekTake && seekHeat){
-    // The two 25 fps edits preserve the same 886 consecutive 10 Hz frames.
-    const targetFrame = new URLSearchParams(location.search).get('frame');
-    if (targetFrame!==null && /^\d+$/.test(targetFrame) && +targetFrame<clip.encoding.frames) {
-      seekTake(+targetFrame/clip.fps);
-    }
-    // Both edits use one frame clock, including the three wrist-camera inserts.
-    const sync=(from,seek)=>{
-      from.pause();
-      seek(Math.min((clip.encoding.frames-1)/clip.fps,Math.floor(from.currentTime*clip.fps+1e-5)/clip.fps));
-    };
-    $('#to-heat').addEventListener('click',()=>sync(take,seekHeat));
-    $('#to-take').addEventListener('click',()=>{
-      // Before loading, the preview shows the reference still rather than frame zero.
-      if(!heat.readyState && heat.preload==='none'){
-        seekTake(6.4);
-      }else sync(heat,seekTake);
-    });
-    heat.addEventListener('play',()=>take.pause());
-    take.addEventListener('play',()=>heat.pause());
-    document.addEventListener('visibilitychange',()=>{
-      if(document.hidden){take.pause();heat.pause();}
-    });
-  }
+  const seekTake=bindRecording(take,'take',[
+    {time:6, label:{zh:'右臂取碗',en:'Right grasp'}},
+    {time:14, label:{zh:'左臂取碗',en:'Left grasp'}},
+    {time:26.2, label:{zh:'最后落位',en:'Final placement'}}
+  ],true);
+  const seekHeat=bindRecording(heat,'heat');
+  const targetFrame=new URLSearchParams(location.search).get('frame');
+  if(targetFrame!==null && /^\d+$/.test(targetFrame) && +targetFrame<403) seekTake(+targetFrame/15);
+  heat.addEventListener('play',()=>take.pause());
+  take.addEventListener('play',()=>heat.pause());
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){take.pause();heat.pause();}
+  });
   group('lens','all',key=>{
     const crop=$('.heat-crop');
     crop.dataset.column=key;

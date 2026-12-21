@@ -90,6 +90,8 @@ assert.doesNotMatch(JSON.stringify(data),/field estimates|operator estimates|现
 const pilot=data.report_study.so101_pilot;
 const handoverDrop=(100*(1-pilot.wfan.handover_p50/pilot.pi05.handover_p50)).toFixed(1)+'%';
 const delayCost=pilot.wfan.inference_ms-pilot.pi05.inference_ms;
+assert.equal(handoverDrop,'35.6%');
+assert.equal(delayCost,130);
 const sharedStyles=load('assets/styles.css');
 const gridStyles=load('assets/field-report.css');
 const readerStyles=load('assets/reader.css');
@@ -100,7 +102,6 @@ assert.equal(theme['--navy-25'],'#ffffff');
 assert.equal(theme['--navy-200'],'#eef2f8');
 
 // Reader checks are separate from the archived experiments above.
-assert.equal(delayCost,130);
 const {libero_intervention:lib, frozen_libero:frozen, libero_reference:reference} = data.report_study;
 const suiteMean = avg(data.libero.suites.map(s=>s.success_percent));
 close(suiteMean,97.15);
@@ -148,16 +149,24 @@ for(const language of ['','zh/']){
   }
   const body=doc.replace(/<details\b[\s\S]*?<\/details>/g,'');
   for(const id of ['motivation','framework','inputs','world-model','action-query','expert-training','joint-training',
-    'visual-evaluation','two-clocks','execution-cycle','robospa-study','libero-study','robot-logs',
+    'visual-evaluation','two-clocks','execution-cycle','robospa-study','libero-study','robot-evaluation',
     'attention','prefix-plot','velocity-comparison','discussion']) assert.ok(body.includes('id="'+id+'"'),id);
   const first=doc.slice(0,doc.indexOf('id="foresight"'));
-  assert.equal((first.match(/2\.5×/g)||[]).length,1);
-  assert.match(first,/class="take-screen"[\s\S]*?class="take-rate"/);
+  const opener=first.slice(first.indexOf('id="five-bowls"'),first.indexOf('id="highlights"'));
+  assert.match(opener,/RoboSPA L5/);
+  assert.match(opener,/src="[^"]*\/robospa-five-bowls\.mp4"/);
+  assert.match(opener,/poster="[^"]*\/robospa-five-bowls\.jpg"/);
+  assert.doesNotMatch(opener,/2\.5×|take-rate|真机|实拍|wrist|robot test/i);
+  for(const source of [doc,js])assert.doesNotMatch(source,/to-heat|to-take|064115|开场实拍|opening recording/);
+  const footer=doc.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  assert.match(footer,/^\s*<a href="#approach">(?:回到顶部|Back to top) ↑<\/a>\s*$/);
   for(const rendered of [doc,js])assert.doesNotMatch(rendered,/data-robot-speed|data-speed-copy|1×|原速|film-speed/);
   for(const key of ['T0','T1','T2','DINOv3','JEPA','83.25%'])assert.ok(first.includes(key),key);
   assert.doesNotMatch(first,/16 × 16|32 ×|0\.05 |384 tokens|1,024|4、10、17|≥|× 32|λ|cross-embodiment/);
   const vision=doc.slice(doc.indexOf('id="foresight"'),doc.indexOf('id="time-lab"'));
   assert.equal((vision.match(/data-plate=/g)||[]).length,4);
+  assert.ok(vision.includes('report-v2/forecast.mp4'));
+  assert.match(vision,/真机五碗叠放|Real robot/i);
   assert.doesNotMatch(vision,/data-robot-speed|1×|原速/);
   for(const h of data.step12000.z1.dense)assert.ok(vision.includes(percent(h.reduction.estimate)));
   const sim=doc.slice(doc.indexOf('id="results"'),doc.indexOf('id="comparison"'));
@@ -175,12 +184,10 @@ for(const language of ['','zh/']){
   }
   for (const key of [percent(suiteMean),percent(reference.All),'40'])assert.ok(sim.includes(key),key);
   for (const s of data.libero.suites) assert.ok(sim.includes(s.success_percent.toFixed(1)+'%'));
-  // The paired baseline preflight counts tied parameters only once.
-  const baselineParameters=3616757520;
-  const increase=(a,b)=>(100*(a/b-1)).toFixed(1)+'%';
   const robot=doc.slice(doc.indexOf('id="comparison"'),doc.indexOf('id="forecast-study"'));
-  for(const n of [handoverDrop,increase(pilot.wfan.inference_ms,pilot.pi05.inference_ms),
-    increase(training.countedOnce,baselineParameters),tilted.difference+' '])assert.ok(robot.includes(n),n);
+  assert.ok(robot.includes(tilted.difference+' '));
+  assert.doesNotMatch(doc,/robot-logs|handover-observation|plan-continuity|pilot-stats|05\.2\s|控制日志|control(?:ler)? logs/i);
+  assert.doesNotMatch(robot,/29\.1%|32\.5%|35\.6%/);
   assert.doesNotMatch(robot,/\b(?:57|13|34|130|400|530)\b|10 次|ten attempts|毫秒|95th|百分位数|r-caption/);
   const study=doc.slice(doc.indexOf('id="forecast-study"'));
   for(const key of ['normal','erase_future','zero_d'])assert.ok(study.includes(mae(key).toFixed(5)));
@@ -193,4 +200,4 @@ for(const language of ['','zh/']){
   }
 }
 assert.deepEqual(pageIDs[0],pageIDs[1]);
-console.log('Verified bilingual V2, six chapters, separate RoboSPA level means, LIBERO, robot logs, interventions and offline media.');
+console.log('Verified bilingual V2, RoboSPA opening, six chapters, benchmark means, robot evaluation, interventions, footer and offline media.');

@@ -33,25 +33,23 @@
       <h1 id="hero-title"><span class="hero-name">WFAN<em>0</em></span> <span class="hero-subject">Visual forecasts for dual-arm control</span></h1>
       <p>WFAN0 is a vision-language-action model for long-horizon manipulation. Given an instruction and the current observation, it predicts visual features at three future times, <strong>T0, T1 and T2</strong>. The policy uses these forecasts to coordinate both arms across a sequence of actions.</p>
     </div>
-        <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
+    <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
       <figcaption>
         <strong id="take-title">Five bowls, two arms</strong>
-        <span>ROBOT TEST</span>
+        <span>RoboSPA L5 · Simulation</span>
       </figcaption>
       <div class="take-screen">
-        <video id="foresight-video" width="768" height="432" src="assets/media/report-v2/five-bowls.mp4?v=064115" poster="assets/media/report-v2/five-bowls.jpg?v=064115" controls muted loop playsinline preload="metadata" aria-label="Two arms stack five bowls on the central plate, with overhead and wrist footage" aria-describedby="take-note">
-          <a href="assets/media/report-v2/five-bowls.mp4?v=064115">Open recording</a>
+        <video id="foresight-video" width="606" height="374" src="assets/media/report-v2/robospa-five-bowls.mp4" poster="assets/media/report-v2/robospa-five-bowls.jpg" controls muted loop playsinline preload="metadata" aria-label="In a RoboSPA L5 simulation, two arms pick up five bowls in sequence and stack them on a plate.">
+          <a href="assets/media/report-v2/robospa-five-bowls.mp4">Open the simulated five-bowl rollout</a>
         </video>
-        <span class="take-rate" aria-label="Playback at 2.5 times real time">2.5×</span>
       </div>
       <div class="take-controls" hidden>
         <button type="button" id="take-play" aria-controls="foresight-video">Play</button>
-        <input type="range" id="take-progress" min="0" max="35.44" step="0.04" value="0" aria-label="Five-bowl playback position">
-        <span id="take-time">0:00 / 0:35</span>
+        <input type="range" id="take-progress" min="0" max="26.87" step="0.01" value="0" aria-label="Simulation playback position">
+        <span id="take-time">0:00 / 0:26</span>
         <button type="button" id="take-expand" aria-controls="foresight-video">Full screen</button>
       </div>
-      <div class="take-points" id="take-points" role="group" aria-label="Jump to part of the run"></div>
-      <p id="take-note"><span>Synchronized overhead and wrist views</span><a class="synced-link" id="to-heat" href="#heatmap-replay">Sync heatmaps ↓</a></p>
+      <div class="take-points" id="take-points" role="group" aria-label="Jump to a stage of the simulation"></div>
     </figure>
     <div class="cover-actions" id="highlights">
       <a class="motivation-jump" href="#motivation">Why WFAN0? <span aria-hidden="true">↓</span></a>
@@ -418,7 +416,7 @@
   </div>
 <div id="heatmap-replay" class="shell-stage foresight-panel z5-stage reveal">
 <div class="foresight-media">
-<div class="z5-heading"><span class="media-label">Five-bowl stacking · Forecasts and observations</span></div>
+<div class="z5-heading"><span class="media-label">Real robot · Five-bowl stacking across three horizons</span></div>
 <div class="heat-lens" role="group" aria-label="Enlarge one forecast horizon" hidden>
   <button type="button" data-lens="all" aria-pressed="true">All</button>
   <button type="button" data-lens="0" aria-pressed="false">T0</button>
@@ -438,8 +436,8 @@
   <span id="heat-time">0:00 / 0:35</span>
   <button type="button" id="heat-expand" aria-controls="heat-video">Full screen</button>
 </div>
-<div class="heat-links"><span>Forecasts above, observations below. T0, T1 and T2 run from near to far.</span><a class="synced-link" id="to-take" href="#five-bowls">Sync with recording ↑</a></div>
-<p id="heat-note">The overlay is aligned frame by frame with the opening recording. All panels share one scale. Brighter regions indicate greater feature change relative to the current view. A dash marks missing data.</p>
+<div class="heat-links"><span>Forecasts above, observations below. T0, T1 and T2 run from near to far.</span></div>
+<p id="heat-note">All panels share one scale. Brighter regions indicate greater feature change relative to the current view. A dash marks missing data.</p>
 <div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="Freeze a moment"><button type="button" data-still="4" aria-controls="heat-video" aria-pressed="false">Left approach</button><button type="button" data-still="7" aria-controls="heat-video" aria-pressed="false">Over the plate</button><button type="button" data-still="18.6" aria-controls="heat-video" aria-pressed="false">Right transfer</button></div>
 </div></div>
 <article id="heatmap-reading" class="shell-prose narrative">
@@ -646,13 +644,9 @@
   <div class="shell-stage r-section">
     <header class="r-head">
       <div class="issue">05 &nbsp; / &nbsp; Real-world tests</div>
-      <h2>Plan transitions and inference cost</h2>
-      <p>At each replanning boundary, the robot must connect a command it has already sent to a newly proposed target. It needs to respond to fresh observations while maintaining continuity. We examine plan transitions in the controller logs and task completion in a separate test with a changed starting state.</p>
+      <h2>Long-horizon manipulation from a changed starting state</h2>
+      <p>Each action can change the positions and orientations of objects in the workspace. When WFAN0 replans, it forecasts how the scene will evolve from the latest observation. The action expert combines these forecasts with the task instruction and recent motion history to generate the next sequence.</p>
     </header>
-    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
-      <a href="#robot-evaluation">Robot evaluation</a>
-      <a href="#robot-logs">Control logs</a>
-    </div>
   </div>
 <article id="robot-evaluation" class="shell-prose narrative">
   <div class="study-kicker">05.1　Closed-loop execution</div>
@@ -660,24 +654,6 @@
   <p>Starting midway through a task requires the robot to infer progress from the current layout. In one five-bowl stacking test, the second bowl began at an angle. We evaluated whether each deployed policy could continue from that state and complete the stack.</p>
   <p>In this test, <strong>WFAN0’s task completion rate was 20 percentage points higher than π₀.₅’s</strong>.</p>
 </article>
-<div class="open-study dark-inset" id="robot-logs"><div class="fold-body">
-<article id="pilot" class="shell-prose narrative">
-  <div class="study-kicker">05.2　Robot control logs</div>
-  <h3>What does forecasting cost at inference?</h3>
-  <p>WFAN0 adds visual forecasting to each planning cycle. We compare it with π₀.₅ under the same controller settings to measure inference cost and continuity across plans.</p>
-</article>
-<figure class="v-card shell-stage pilot-stats" id="handover-observation">
-  <figcaption class="issue">Robot tests &nbsp; / &nbsp; WFAN0 relative to π₀.₅</figcaption>
-  <div><div><span>Total parameters</span><b>+29.1%</b><small>Including frozen modules</small></div>
-    <div><span>Inference latency</span><b>+32.5%</b><small>Median time per plan</small></div>
-    <div><span>Joint target gap</span><b>−35.6%</b><small>Median at plan transitions</small></div></div>
-</figure>
-<article class="shell-prose narrative" id="plan-continuity">
-  <h3>Where does the next plan start?</h3>
-  <p>We compare the last command sent in one cycle with the first target proposed in the next, before rate limiting. The measurement averages absolute differences across the arm joints and excludes the grippers. A smaller gap leaves less of a jump for the controller to absorb.</p>
-  <p><strong>WFAN0 typically starts the next plan closer to the last command sent.</strong> This helps the arms maintain continuity as the policy adjusts to a new observation.</p>
-</article>
-</div></div>
 </section>
 
 <section id="forecast-study" class="dark chapter one-chapter">
@@ -799,4 +775,6 @@
   <p>Each evaluation addresses a different part of the design. Error in high-change regions measures how well the model anticipates local motion. The horizon comparison tests whether intermediate predictions help generate actions. Long-horizon simulation and robot trials examine how the full policy connects one movement to the next.</p>
 </article>
 </section>
-</main><footer class="site-footer shell-stage"><a class="wordmark" href="#approach" aria-label="WFAN0"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8V2h6M20 2h6v6M26 20v6h-6M8 26H2v-6M8 14h12M14 8v12"/></svg>WFAN<span>0</span></a><p>Visual prediction for long-horizon manipulation</p><a href="#discussion">Conclusions</a><a href="#approach">Back to top ↑</a></footer></body></html>
+</main>
+<footer class="site-footer shell-stage"><a href="#approach">Back to top ↑</a></footer>
+</body></html>
