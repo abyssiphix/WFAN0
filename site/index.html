@@ -90,101 +90,305 @@
 <figure class="shell-stage system-map" id="framework" data-layer="all" aria-labelledby="map-label">
   <figcaption>
     <span id="map-label">WFAN0 &nbsp; / &nbsp; Observation to control</span>
-    <div class="switches" role="group" aria-label="Highlight a pathway"><button type="button" data-map-layer="all" aria-pressed="true">Overview</button><button type="button" data-map-layer="vision" aria-pressed="false">Forecast</button><button type="button" data-map-layer="motion" aria-pressed="false">Action</button><button type="button" data-map-layer="feedback" aria-pressed="false">Feedback</button></div>
+    <div class="switches" role="group" aria-label="Highlight a pathway">
+      <button type="button" data-map-layer="all" aria-pressed="true">Overview</button>
+      <button type="button" data-map-layer="vision" aria-pressed="false">Forecast</button>
+      <button type="button" data-map-layer="goal" aria-pressed="false">01 Goal pool</button>
+      <button type="button" data-map-layer="attention" aria-pressed="false">02 Joint attention</button>
+      <button type="button" data-map-layer="feedback" aria-pressed="false">Feedback</button>
+    </div>
   </figcaption>
-  <svg viewBox="0 0 1200 444" class="map-wide" role="img" aria-label="The world model forecasts changes at T0, T1 and T2. The action expert uses these predictions, the task and recent state to generate actions. Execution brings a new observation.">
+  <svg viewBox="0 0 1404 708" xmlns="http://www.w3.org/2000/svg" class="map-wide" role="img" aria-labelledby="map-title map-description">
+    <title id="map-title">WFAN0 dual-path architecture</title>
+    <desc id="map-description">The decoder combines current visual features C with latent actions predicted from task semantics S. Parallel forecasts at T0, T1 and T2 form dynamic memory D. The goal pool uses S and motion history H to query D and guide actions through gated modulation. Joint attention revisits the S, D and H cache during denoising. The robot executes the action prefix and replans with new observations.</desc>
     <defs>
-      <pattern id="wmGrid" width="10.33" height="10" patternUnits="userSpaceOnUse"><path d="M10.33 0H0V10" fill="none" stroke="#627c9e" stroke-width="1"/></pattern>
-      <radialGradient id="wmHalo0"><stop stop-color="#68afff" stop-opacity=".85"/><stop offset="1" stop-color="#68afff" stop-opacity="0"/></radialGradient><radialGradient id="wmHalo1"><stop stop-color="#27d7c2" stop-opacity=".85"/><stop offset="1" stop-color="#27d7c2" stop-opacity="0"/></radialGradient><radialGradient id="wmHalo2"><stop stop-color="#ac98fa" stop-opacity=".85"/><stop offset="1" stop-color="#ac98fa" stop-opacity="0"/></radialGradient>
-      <linearGradient id="wmPane" x2=".88" y2="1"><stop stop-color="#193358"/><stop offset="1" stop-color="#0d1e38"/></linearGradient>
-      <marker id="wmArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#78b8ff"/></marker>
+      <marker id="map-arrow-vision" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="#b1c9e8"/></marker>
+      <marker id="map-arrow-goal" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="var(--t0)"/></marker>
+      <marker id="map-arrow-attention" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="var(--t1)"/></marker>
+      <marker id="map-arrow-feedback" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="var(--t2)"/></marker>
+      <marker id="map-arrow-action" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="#c8e4ff"/></marker>
+      <linearGradient id="map-panel" x2="0.8" y2="1">
+        <stop stop-color="#203859"/><stop offset="1" stop-color="#162a49"/>
+      </linearGradient>
+      <linearGradient id="map-stages">
+        <stop stop-color="#407bbc"/><stop offset=".65" stop-color="var(--t0)"/><stop offset="1" stop-color="#c9e8ff"/>
+      </linearGradient>
+      <linearGradient id="map-trace" x2="0" y2="1">
+        <stop stop-color="var(--t0)" stop-opacity=".28"/><stop offset="1" stop-color="var(--t0)" stop-opacity="0"/>
+      </linearGradient>
+      <pattern id="map-ticks" width="10" height="20" patternUnits="userSpaceOnUse">
+        <rect width="7" height="20" rx="2" fill="white"/>
+      </pattern>
+      <mask id="map-ruler" maskUnits="userSpaceOnUse" x="0" y="0" width="217" height="20">
+        <rect width="217" height="20" fill="url(#map-ticks)"/>
+      </mask>
+      <pattern id="map-coarse" width="12" height="10" patternUnits="userSpaceOnUse">
+        <path d="M12 0H0V10" fill="none" stroke="var(--navy-925)" stroke-width="2"/>
+      </pattern>
+      <pattern id="map-fine" width="6" height="5" patternUnits="userSpaceOnUse">
+        <path d="M6 0H0V5" fill="none" stroke="var(--navy-925)" stroke-width="1.5"/>
+      </pattern>
     </defs>
+    <g class="map-headings">
+      <g transform="translate(54 26)" data-flow="vision goal attention feedback">
+        <path d="M2 5H22M2 12H22M2 19H22 M7 2V8M16 9V15M10 16V22"/><text x="35" y="19">Conditioning</text>
+      </g>
+      <g transform="translate(382 26)" data-flow="vision goal attention">
+        <path d="M12 2 23 8 12 14 1 8Z M1 12 12 18 23 12 M1 16 12 22 23 16"/><text x="35" y="19">World Model &amp; Dynamic Memory</text>
+      </g>
+      <g transform="translate(746 26)" data-flow="goal attention">
+        <path d="M1 12H6Q10 12 10 8V7Q10 4 14 4H23M19 1 23 4 19 7 M6 12Q10 12 10 16V17Q10 20 14 20H23M19 17 23 20 19 23"/><text x="35" y="19">Dual-Path Conditioning</text>
+      </g>
+      <g transform="translate(1063 26)" data-flow="goal attention feedback">
+        <path d="M2 12H6L9 3 14 21 17 12H23"/><text x="35" y="19">Action Expert</text>
+      </g>
+    </g>
+
+    <rect class="map-expert" data-flow="goal attention feedback" x="1063" y="88" width="317" height="536" rx="16"/>
+    <!-- Shared semantic and motion context. The gap at the visual input is a crossing, not a junction. -->
     <g class="map-wires">
-      <path class="pulse vision" d="M216 206 H297"/>
-      <path class="pulse motion" d="M577 186 C616 186 625 161 666 161 M577 234 C616 234 625 258 666 258"/>
-      <path class="pulse motion" d="M912 206H984"/>
-      <path class="pulse motion minor" d="M126 106V63 Q126 44 146 44 H771Q790 44 790 63V88"/>
-      <path class="pulse feedback" d="M1077 314 V370 Q1077 391 1057 391 H148 Q126 391 126 370 V314"/>
-    </g>
-    <g class="map-node vision motion feedback">
-      <rect x="35" y="107" width="181" height="206" rx="15"/>
-      <g transform="translate(81 145)" class="ink"><path d="M8 9h18l7-8h22l8 8h18q7 0 7 7v39q0 7-7 7H8q-7 0-7-7V16q0-7 7-7Z"/><circle cx="45" cy="34" r="18"/><path d="M45 23q-11 0-11 11M72 20h5"/></g>
-      <text x="126" y="252">Observation</text>
-      <text x="126" y="284" class="map-sub">Images & state</text>
-    </g>
-    <g class="map-node vision motion">
-      <rect x="298" y="89" width="279" height="242" rx="15"/>
-      <g transform="translate(347 176)" class="plane plane0">
-      <path d="M0 0 62 -25 62 55 0 80Z" fill="#0b1e36" stroke="currentColor" stroke-width="1.7"/>
-      <g transform="matrix(1,-.403,0,1,0,0)">
-        <path d="M0 0H62V80H0Z" fill="url(#wmGrid)" opacity=".76"/>
-        <path d="M1 58 C14 30 26 65 61 19" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="3 3" />
-        <circle cx="14" cy="46" r="23" fill="url(#wmHalo0)"/>
-        <circle cx="14" cy="46" r="4.5" fill="currentColor"/>
+      <path class="map-line map-goal" data-flow="goal" d="M335 177V96Q335 82 349 82H871Q885 82 885 96V140" marker-end="url(#map-arrow-goal)"/>
+      <path class="map-line map-attention" data-flow="attention" d="M335 517V615Q335 629 349 629H871Q885 629 885 615V544" marker-end="url(#map-arrow-attention)"/>
+      <path class="map-line map-context map-trunk" data-flow="goal attention" d="M335 177V327M335 343V517"/>
+      <path class="map-line map-context" data-flow="goal attention" d="M310 517H335"/>
+      <g class="map-route-label map-goal" data-flow="goal" transform="translate(532 82)">
+        <rect x="-36" y="-15" width="72" height="30" rx="15"/><text y="6">S · H</text>
       </g>
-      <text x="30" y="-27" class="map-code" text-anchor="middle">T0</text>
-    </g>
-    <g transform="translate(407 169)" class="plane plane1">
-      <path d="M0 0 62 -25 62 55 0 80Z" fill="#0b1e36" stroke="currentColor" stroke-width="1.7"/>
-      <g transform="matrix(1,-.403,0,1,0,0)">
-        <path d="M0 0H62V80H0Z" fill="url(#wmGrid)" opacity=".76"/>
-        <path d="M1 58 C14 30 26 65 61 19" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="3 3" />
-        <circle cx="31" cy="42" r="23" fill="url(#wmHalo1)"/>
-        <circle cx="31" cy="42" r="4.5" fill="currentColor"/>
+      <g class="map-route-label map-attention" data-flow="attention" transform="translate(532 629)">
+        <rect x="-36" y="-15" width="72" height="30" rx="15"/><text y="6">S · H</text>
       </g>
-      <text x="30" y="-27" class="map-code" text-anchor="middle">T1</text>
+      <path class="map-line map-vision" data-flow="vision goal attention" d="M310 177H335"/>
+      <path class="map-line map-vision" data-flow="vision" d="M335 177H379" marker-end="url(#map-arrow-vision)"/>
+      <path class="map-line map-vision" data-flow="vision" d="M532 238V273" marker-end="url(#map-arrow-vision)"/>
+      <path class="map-line map-vision" data-flow="vision" d="M310 335H379" marker-end="url(#map-arrow-vision)"/>
+      <path class="map-line map-vision" data-flow="vision" d="M357 335V460Q357 473 370 473H379" marker-end="url(#map-arrow-vision)"/>
+      <path class="map-line map-vision" data-flow="vision" d="M532 394V429" marker-end="url(#map-arrow-vision)"/>
+      <circle class="map-port" data-flow="vision goal attention" cx="335" cy="177" r="4.5"/>
+      <circle class="map-port" data-flow="goal attention" cx="335" cy="517" r="4.5"/>
+      <circle class="map-port" data-flow="vision" cx="357" cy="335" r="4.5"/>
     </g>
-    <g transform="translate(467 162)" class="plane plane2">
-      <path d="M0 0 62 -25 62 55 0 80Z" fill="#0b1e36" stroke="currentColor" stroke-width="1.7"/>
-      <g transform="matrix(1,-.403,0,1,0,0)">
-        <path d="M0 0H62V80H0Z" fill="url(#wmGrid)" opacity=".76"/>
-        <path d="M1 58 C14 30 26 65 61 19" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="3 3" />
-        <circle cx="48" cy="30" r="23" fill="url(#wmHalo2)"/>
-        <circle cx="48" cy="30" r="4.5" fill="currentColor"/>
+    <!-- A single memory branches to stage goals and to the reusable context. -->
+    <g class="map-wires">
+      <path class="map-line map-context" data-flow="goal attention" d="M682 473H712"/>
+      <path class="map-line map-goal" data-flow="goal" d="M712 473V239Q712 225 726 225H743" marker-end="url(#map-arrow-goal)"/>
+      <path class="map-line map-attention" data-flow="attention" d="M712 473H743" marker-end="url(#map-arrow-attention)"/>
+      <circle class="map-port map-split" data-flow="goal attention" cx="712" cy="473" r="6"/>
+      <path class="map-line map-goal" data-flow="goal" d="M1024 225H1079" marker-end="url(#map-arrow-goal)"/>
+      <path class="map-line map-attention" data-flow="attention" d="M1024 429H1079" marker-end="url(#map-arrow-attention)"/>
+    </g>
+    <!-- Conditioning -->
+    <g class="map-node" data-node="semantics" data-flow="vision goal attention feedback" transform="translate(54 116)">
+      <rect class="map-panel" width="256" height="122" rx="12"/>
+      <text class="map-title" x="128" y="37">S · Task semantics</text>
+      <text class="map-sub" x="128" y="70">Task + multi-view images</text>
+      <text class="map-sub" x="128" y="100">π₀.₅ VLM backbone</text>
+    </g>
+    <g class="map-node" data-node="current" data-flow="vision feedback" transform="translate(54 276)">
+      <rect class="map-panel" width="256" height="118" rx="12"/>
+      <text class="map-title" x="128" y="36">C · Current visual features</text>
+      <text class="map-sub" x="128" y="68">Current scene image</text>
+      <text class="map-sub" x="128" y="98">Frozen DINOv3 encoder</text>
+    </g>
+    <g class="map-node" data-node="history" data-flow="goal attention feedback" transform="translate(54 432)">
+      <rect class="map-panel" width="256" height="170" rx="12"/>
+      <text class="map-title" x="128" y="36">H · Motion history</text>
+      <text class="map-sub" x="128" y="68">Recent robot states</text>
+      <text class="map-sub" x="128" y="98">Motion context over time</text>
+      <g class="map-state-trace" transform="translate(27 107)">
+        <path d="M0 28Q22 28 37 18T76 16Q97 21 112 30T155 21Q179 1 202 4V46H0Z" fill="url(#map-trace)"/>
+        <path d="M0 28Q22 28 37 18T76 16Q97 21 112 30T155 21Q179 1 202 4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="0" cy="28" r="4"/><circle cx="37" cy="18" r="4"/><circle cx="76" cy="16" r="4"/>
+        <circle cx="112" cy="30" r="4"/><circle cx="155" cy="21" r="4"/><circle cx="202" cy="4" r="4"/>
       </g>
-      <text x="30" y="-27" class="map-code" text-anchor="middle">T2</text>
     </g>
-      <text x="437" y="283">World model</text>
-      <text x="437" y="311" class="map-sub">Multi-horizon forecasts</text>
+
+    <!-- World model and dynamic memory -->
+    <g class="map-node" data-node="bridge" data-flow="vision" transform="translate(382 116)">
+      <rect class="map-panel" width="300" height="122" rx="12"/>
+      <text class="map-title" x="150" y="37">Latent action bridge</text>
+      <text class="map-sub" x="150" y="70">Predicts latent actions from S</text>
+      <text class="map-horizons" x="150" y="101"><tspan class="map-phase-0">T0</tspan> · <tspan class="map-phase-1">T1</tspan> · <tspan class="map-phase-2">T2</tspan></text>
     </g>
-    <g class="map-node motion">
-      <rect x="667" y="89" width="245" height="242" rx="15"/>
-      <g fill="none">
-        <path stroke="#70b4ff" stroke-width="1.3" opacity="0.4" d="M718 168 C768 155 802 273 861 171"/>
-      <path stroke="#42dfcc" stroke-width="1.3" opacity="0.4" d="M718 179 C768 170 802 259 861 181"/>
-      <path stroke="#70b4ff" stroke-width="1.3" opacity="0.4" d="M718 190 C768 185 802 245 861 191"/>
-      <path stroke="#42dfcc" stroke-width="3" opacity="1" d="M718 201 C768 200 802 231 861 201"/>
-      <path stroke="#70b4ff" stroke-width="1.3" opacity="0.4" d="M718 212 C768 215 802 217 861 211"/>
-      <path stroke="#42dfcc" stroke-width="1.3" opacity="0.4" d="M718 223 C768 230 802 203 861 221"/>
-      <path stroke="#70b4ff" stroke-width="1.3" opacity="0.4" d="M718 234 C768 245 802 189 861 231"/>
-      <path stroke="#42dfcc" stroke-width="1.3" opacity="0.4" d="M718 245 C768 260 802 175 861 241"/>
+    <g class="map-node" data-node="decoder" data-flow="vision" transform="translate(382 276)">
+      <rect class="map-panel" width="300" height="118" rx="12"/>
+      <text class="map-title" x="150" y="36">World model decoder</text>
+      <text class="map-sub" x="150" y="68">Combines C with latent actions</text>
+      <text class="map-sub" x="150" y="98">to forecast features in parallel</text>
+    </g>
+    <g class="map-node" data-node="memory" data-flow="vision goal attention" transform="translate(382 432)">
+      <rect class="map-panel" width="300" height="170" rx="12"/>
+      <text class="map-title" x="150" y="27">D · Multi-horizon <tspan x="150" dy="23">dynamic memory</tspan></text>
+      <text class="map-sub" x="150" y="76">Fuses C with predicted changes</text>
+      <g class="map-planes" transform="translate(0 111)">
+        <g class="map-phase-0" transform="translate(58 0)">
+          <g transform="matrix(.9 0 -.42 .9 -24 -18)">
+            <rect y="5" width="72" height="40" fill="currentColor" opacity=".25"/>
+            <rect width="72" height="40" fill="currentColor" opacity=".82"/>
+            <rect width="72" height="40" fill="url(#map-coarse)" stroke="currentColor"/>
+          </g>
+          <text y="45">T0</text>
+        </g>
+        <g class="map-phase-1" transform="translate(150 0)">
+          <g transform="matrix(.9 0 -.42 .9 -24 -18)">
+            <rect y="5" width="72" height="40" fill="currentColor" opacity=".25"/>
+            <rect width="72" height="40" fill="currentColor" opacity=".82"/>
+            <rect width="72" height="40" fill="url(#map-coarse)" stroke="currentColor"/>
+          </g>
+          <text y="45">T1</text>
+        </g>
+        <g class="map-phase-2" transform="translate(242 0)">
+          <g transform="matrix(.9 0 -.42 .9 -24 -18)">
+            <rect y="5" width="72" height="40" fill="currentColor" opacity=".25"/>
+            <rect width="72" height="40" fill="currentColor" opacity=".82"/>
+            <rect width="72" height="40" fill="url(#map-fine)" stroke="currentColor"/>
+          </g>
+          <text y="45">T2</text>
+        </g>
       </g>
-      <text x="790" y="130" class="map-code">Goal guidance</text>
-      <text x="790" y="283">Action expert</text>
-      <text x="790" y="311" class="map-sub">Adaptive readout</text>
     </g>
-    <g class="map-node motion feedback">
-      <rect x="986" y="107" width="179" height="206" rx="15"/>
-      <path d="M1019 180 Q1050 146 1080 169 T1140 171" class="ink" stroke-dasharray="3 7"/>
-      <g fill="#4aded2"><circle cx="1020" cy="226" r="4"/><circle cx="1032" cy="223.4116246611696" r="2.4"/><circle cx="1044" cy="216.16185917503728" r="2.4"/><circle cx="1056" cy="205.69417386441907" r="2.4"/><circle cx="1068" cy="194.09274553797974" r="2.4"/><circle cx="1080" cy="183.66748580920878" r="2.4"/><circle cx="1092" cy="176.4941243075564" r="2.4"/><circle cx="1104" cy="174.00091887974511" r="2.4"/><circle cx="1116" cy="176.68428117531218" r="2.4"/><circle cx="1128" cy="184.00993821033506" r="2.4"/><circle cx="1140" cy="194.51930921479973" r="4"/></g>
-      <text x="1076" y="252">Actions</text>
-      <text x="1076" y="284" class="map-sub">Execute prefix</text>
+
+    <!-- Dual-path conditioning -->
+    <g class="map-node map-goal" data-node="pool" data-flow="goal" transform="translate(746 143)">
+      <rect class="map-panel" width="278" height="183" rx="12"/>
+      <text class="map-title" x="139" y="34">01 · Temporal goal pool</text>
+      <text class="map-sub" x="139" y="68">Queries D using summaries</text>
+      <text class="map-sub" x="139" y="98">of S and H to extract a goal</text>
+      <text class="map-sub" x="139" y="128">for each action stage</text>
+      <g transform="translate(31 146)"><rect width="217" height="20" fill="url(#map-stages)" mask="url(#map-ruler)"/></g>
     </g>
-    <g class="map-notes motion vision">
-      <rect x="286" y="26" width="305" height="36" rx="18"/>
-      <text x="438" y="50">Task context & recent state</text>
+    <g class="map-node map-attention" data-node="cache" data-flow="attention" transform="translate(746 357)">
+      <rect class="map-panel" width="278" height="184" rx="12"/>
+      <text class="map-title" x="139" y="38">02 · Shared condition cache</text>
+      <g class="map-streams" transform="translate(0 57)">
+        <g transform="translate(29 0)"><rect width="68" height="34" rx="5"/><text x="34" y="24">[S]</text></g>
+        <g transform="translate(105 0)"><rect width="68" height="34" rx="5"/><text x="34" y="24">[D]</text></g>
+        <g transform="translate(181 0)"><rect width="68" height="34" rx="5"/><text x="34" y="24">[H]</text></g>
+      </g>
+      <text class="map-sub" x="139" y="125">Built once per plan</text>
+      <text class="map-sub" x="139" y="155">Reused during denoising</text>
     </g>
-    <g class="map-notes feedback">
-      <rect x="460" y="372" width="280" height="38" rx="19"/>
-      <text x="600" y="398">Replan on new observations</text>
+
+    <!-- Action expert -->
+    <text class="map-expert-label" x="1221" y="123" data-flow="goal attention">Flow-matching generation</text>
+    <g class="map-node map-goal" data-node="gate" data-flow="goal" transform="translate(1082 143)">
+      <rect class="map-panel" width="279" height="162" rx="12"/>
+      <text class="map-title" x="139.5" y="50">01 · Goal-gated modulation</text>
+      <text class="map-sub" x="139.5" y="89">Stage goals steer the</text>
+      <text class="map-sub" x="139.5" y="119">candidate action sequence</text>
+    </g>
+    <g class="map-node map-attention" data-node="readout" data-flow="attention" transform="translate(1082 357)">
+      <rect class="map-panel" width="279" height="138" rx="12"/>
+      <text class="map-title" x="139.5" y="32">02 · Joint attention readout</text>
+      <text class="map-sub" x="139.5" y="63">Each denoising update</text>
+      <text class="map-sub" x="139.5" y="90">revisits spatial cues</text>
+      <text class="map-sub" x="139.5" y="117">across horizons</text>
+    </g>
+    <g class="map-node map-action" data-node="output" data-flow="goal attention feedback" transform="translate(1082 529)">
+      <rect class="map-panel" width="279" height="77" rx="12"/>
+      <text class="map-title" x="139.5" y="30">Continuous action sequence</text>
+      <text class="map-sub" x="139.5" y="61">Execute prefix</text>
+    </g>
+    <g class="map-wires">
+      <path class="map-line map-goal" data-flow="goal" d="M1221 305V354" marker-end="url(#map-arrow-goal)"/>
+      <path class="map-line map-action" data-flow="goal attention" d="M1221 495V526" marker-end="url(#map-arrow-action)"/>
+    </g>
+
+    <!-- The return path feeds the next observation into all three encoders. -->
+    <g class="map-wires map-feedback" data-node="feedback" data-flow="feedback">
+      <path class="map-line" d="M1221 606V652Q1221 672 1201 672H48Q26 672 26 650V191Q26 177 40 177H51" marker-end="url(#map-arrow-feedback)"/>
+      <path class="map-line" d="M26 335H51" marker-end="url(#map-arrow-feedback)"/>
+      <path class="map-line" d="M26 517H51" marker-end="url(#map-arrow-feedback)"/>
+      <circle class="map-port" cx="26" cy="335" r="4"/><circle class="map-port" cx="26" cy="517" r="4"/>
+      <g class="map-return" transform="translate(702 672)">
+        <rect x="-243" y="-19" width="486" height="38" rx="19"/>
+        <text y="6">New observations trigger the next forecast &amp; plan</text>
+      </g>
     </g>
   </svg>
   <ol class="map-small">
-    <li class="vision motion feedback"><b>Task and observations</b><span>Instruction, images and recent state</span></li>
-    <li class="vision motion"><b>World model</b><span class="pills"><i>T0</i><i>T1</i><i>T2</i></span></li>
-    <li class="motion"><b>Action expert</b><span>Goal guidance and adaptive readout</span></li>
-    <li class="motion feedback"><b>Actions</b><span>Execute the first part</span></li>
-    <li class="feedback"><span>↻ &nbsp; Replan on new observations</span></li>
+    <li>
+      <details open>
+        <summary data-flow="vision goal attention feedback">Conditioning</summary>
+        <div class="map-stack map-inputs">
+          <div class="map-card" data-node="semantics" data-flow="vision goal attention feedback">
+            <b>S · Task semantics</b>
+            <span>The π₀.₅ vision-language backbone encodes the instruction and multi-view images.</span>
+          </div>
+          <div class="map-card" data-node="current" data-flow="vision feedback">
+            <b>C · Current visual features</b>
+            <span>A frozen DINOv3 encoder extracts features from the current scene.</span>
+          </div>
+          <div class="map-card" data-node="history" data-flow="goal attention feedback">
+            <b>H · Motion history</b>
+            <span>Recent robot states provide motion context over time.</span>
+          </div>
+        </div>
+      </details>
+    </li>
+    <li>
+      <details open>
+        <summary data-flow="vision goal attention">World Model &amp; Dynamic Memory</summary>
+        <div class="map-stack map-prediction">
+          <div class="map-card" data-node="bridge" data-flow="vision">
+            <b>Latent action bridge</b>
+            <span>Task semantics S guide latent action predictions at T0, T1 and T2.</span>
+          </div>
+          <span class="map-step" data-flow="vision" aria-hidden="true"></span>
+          <div class="map-card" data-node="decoder" data-flow="vision">
+            <b>World model decoder</b>
+            <span>The decoder combines C with latent actions to forecast future visual features in parallel.</span>
+          </div>
+          <span class="map-step" data-flow="vision" aria-hidden="true"></span>
+          <div class="map-card" data-node="memory" data-flow="vision goal attention">
+            <b>D · Multi-horizon dynamic memory</b>
+            <span>Both paths read the same memory, which combines C with predicted changes across horizons.</span>
+            <span class="map-tiles" aria-hidden="true"><i class="map-phase-0">T0</i><i class="map-phase-1">T1</i><i class="map-phase-2">T2</i></span>
+          </div>
+        </div>
+      </details>
+    </li>
+    <li>
+      <details open>
+        <summary data-flow="goal attention">Dual-Path Conditioning</summary>
+        <div class="map-stack map-paths">
+          <div class="map-card map-goal" data-node="pool" data-flow="goal">
+            <b>01 · Temporal goal pool</b>
+            <span>The pool uses summaries of S and H to query D for a goal at each action stage.</span>
+            <span class="map-ticks" aria-hidden="true"></span>
+          </div>
+          <div class="map-card map-attention" data-node="cache" data-flow="attention">
+            <b>02 · Shared condition cache</b>
+            <span>The three streams are cached once per plan and reused across denoising updates.</span>
+            <span class="map-tags"><i>[S]</i><i>[D]</i><i>[H]</i></span>
+          </div>
+        </div>
+      </details>
+    </li>
+    <li>
+      <details open>
+        <summary data-flow="goal attention feedback">Action Expert</summary>
+        <div class="map-stack map-action-stack">
+          <b class="map-generation" data-flow="goal attention">Flow-matching generation</b>
+          <div class="map-card map-goal" data-node="gate" data-flow="goal">
+            <b>01 · Goal-gated modulation</b>
+            <span>Goals from the temporal pool guide the candidate action sequence at each stage.</span>
+          </div>
+          <span class="map-step" data-flow="goal" aria-hidden="true"></span>
+          <div class="map-card map-attention" data-node="readout" data-flow="attention">
+            <b>02 · Joint attention readout</b>
+            <span>Each denoising update reads the S, D and H cache to revisit spatial cues across horizons.</span>
+          </div>
+          <span class="map-step" data-flow="goal attention" aria-hidden="true"></span>
+          <div class="map-card map-action" data-node="output" data-flow="goal attention feedback">
+            <b>Continuous action sequence</b>
+            <span>Execute prefix</span>
+          </div>
+        </div>
+      </details>
+    </li>
+    <li class="map-return-card" data-node="feedback" data-flow="feedback">
+      <span aria-hidden="true">↺</span>New observations trigger the next forecast &amp; plan
+    </li>
   </ol>
 </figure>
 <div class="open-study" id="initialization">

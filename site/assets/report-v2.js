@@ -122,7 +122,38 @@
     sectionsToReveal.forEach(el=>{if(!el.classList.contains('visible'))reveal.observe(el);});
     document.documentElement.classList.add('reveal-ready');
   }
-  group('map-layer','all',name=>$('#framework').dataset.layer=name);
+  // A shared set of paths drives both the SVG and the compact disclosure list.
+  const framework = $('#framework');
+  if (framework) {
+    const parts = $$('[data-flow]',framework);
+    const layers = $$('[data-map-layer]',framework);
+    const cards = $$('.map-small details',framework);
+    const selectLayer = group('map-layer','all',name=>{
+      framework.dataset.layer = name;
+      for (const part of parts) {
+        const included = part.dataset.flow.split(' ').includes(name);
+        part.classList.toggle('is-muted',name !== 'all' && !included);
+        part.classList.toggle('is-lit',name !== 'all' && included);
+      }
+      for (const card of cards) {
+        if (!$('summary',card).classList.contains('is-muted')) card.open = true;
+      }
+    });
+    $('.switches',framework).addEventListener('keydown',event=>{
+      const current = layers.indexOf(event.target);
+      if (current < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+      const last = layers.length - 1;
+      const next = {
+        ArrowLeft: current ? current - 1 : last,
+        ArrowRight: current === last ? 0 : current + 1,
+        Home: 0, End: last
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      layers[next].focus();
+      selectLayer(layers[next].dataset.mapLayer);
+    });
+  }
 
   // Keep playback controls outside the image so the bottom two panels remain visible.
   function bindRecording(video,id,chapters=[],autoStart=false){
