@@ -122,12 +122,6 @@
       <mask id="map-ruler" maskUnits="userSpaceOnUse" x="0" y="0" width="217" height="20">
         <rect width="217" height="20" fill="url(#map-ticks)"/>
       </mask>
-      <pattern id="map-coarse" width="12" height="10" patternUnits="userSpaceOnUse">
-        <path d="M12 0H0V10" fill="none" stroke="var(--navy-925)" stroke-width="2"/>
-      </pattern>
-      <pattern id="map-fine" width="6" height="5" patternUnits="userSpaceOnUse">
-        <path d="M6 0H0V5" fill="none" stroke="var(--navy-925)" stroke-width="1.5"/>
-      </pattern>
     </defs>
     <g class="map-headings">
       <g transform="translate(54 26)" data-flow="vision goal attention feedback">
@@ -217,34 +211,13 @@
     </g>
     <g class="map-node" data-node="memory" data-flow="vision goal attention" transform="translate(382 432)">
       <rect class="map-panel" width="300" height="170" rx="12"/>
-      <text class="map-title" x="150" y="36">D · 多时距动态记忆</text>
-      <text class="map-sub" x="150" y="67">融合当前特征 C 与未来视觉变化</text>
-      <g class="map-planes" transform="translate(0 106)">
-        <g class="map-phase-0" transform="translate(58 0)">
-          <g transform="matrix(.9 0 -.42 .9 -24 -18)">
-            <rect y="5" width="72" height="40" fill="currentColor" opacity=".25"/>
-            <rect width="72" height="40" fill="currentColor" opacity=".82"/>
-            <rect width="72" height="40" fill="url(#map-coarse)" stroke="currentColor"/>
-          </g>
-          <text y="45">T0</text>
-        </g>
-        <g class="map-phase-1" transform="translate(150 0)">
-          <g transform="matrix(.9 0 -.42 .9 -24 -18)">
-            <rect y="5" width="72" height="40" fill="currentColor" opacity=".25"/>
-            <rect width="72" height="40" fill="currentColor" opacity=".82"/>
-            <rect width="72" height="40" fill="url(#map-coarse)" stroke="currentColor"/>
-          </g>
-          <text y="45">T1</text>
-        </g>
-        <g class="map-phase-2" transform="translate(242 0)">
-          <g transform="matrix(.9 0 -.42 .9 -24 -18)">
-            <rect y="5" width="72" height="40" fill="currentColor" opacity=".25"/>
-            <rect width="72" height="40" fill="currentColor" opacity=".82"/>
-            <rect width="72" height="40" fill="url(#map-fine)" stroke="currentColor"/>
-          </g>
-          <text y="45">T2</text>
-        </g>
-      </g>
+      <text class="map-title" x="150" y="48">D · 多时距动态记忆</text>
+      <text class="map-sub" x="150" y="86">融合当前特征 C 与未来视觉变化</text>
+      <text class="map-horizons" y="130">
+        <tspan class="map-phase-0" x="70">T0</tspan>
+        <tspan class="map-phase-1" x="150">T1</tspan>
+        <tspan class="map-phase-2" x="230">T2</tspan>
+      </text>
     </g>
 
     <!-- Dual-path conditioning -->
@@ -341,7 +314,7 @@
           <div class="map-card" data-node="memory" data-flow="vision goal attention">
             <b>D · 多时距动态记忆</b>
             <span>融合当前特征 C 与各时距的视觉变化，供两条路径共同读取。</span>
-            <span class="map-tiles" aria-hidden="true"><i class="map-phase-0">T0</i><i class="map-phase-1">T1</i><i class="map-phase-2">T2</i></span>
+            <span class="map-horizons" aria-hidden="true"><i class="map-phase-0">T0</i><i class="map-phase-1">T1</i><i class="map-phase-2">T2</i></span>
           </div>
         </div>
       </details>

@@ -99,9 +99,9 @@
 .map-wide .map-route-label text,.map-wide .map-return text {fill:var(--route);font:550 18px var(--sans);letter-spacing:0}
 .map-wide .map-route-label text {font-family:var(--mono)}
 .map-wide .map-state-trace {color:var(--t0);fill:currentColor}
-.map-wide .map-horizons,.map-wide .map-planes text,.map-wide .map-streams text {font:630 19px var(--mono);letter-spacing:0}
+.map-wide .map-horizons,.map-wide .map-streams text {font:630 19px var(--mono);letter-spacing:0}
 .map-wide .map-horizons {fill:var(--navy-450)}
-.map-wide .map-horizons tspan,.map-wide .map-planes text {fill:currentColor}
+.map-wide .map-horizons tspan {fill:currentColor}
 .map-wide .map-goal .map-panel {fill:#18355b;stroke:var(--t0)}
 .map-wide .map-attention .map-panel {fill:#103643;stroke:var(--t1)}
 .map-wide :is(.map-goal,.map-attention) .map-title,.map-wide .map-streams text {fill:var(--route)}
@@ -307,10 +307,8 @@
   .map-small .map-attention {background:#103643;border-color:var(--t1)}
   .map-small .map-card.is-lit {border-color:var(--focus-route);box-shadow:inset 3px 0 0 var(--focus-route)}
   .map-small .map-generation {color:var(--navy-350);margin-bottom:12px;font-size:.92rem}
-  .map-small .map-tiles,.map-small .map-tags {display:flex;justify-content:center;gap:6%;margin-top:12px}
-  .map-small :is(.map-tiles,.map-tags) i {font:600 .9rem/1.5 var(--mono);text-align:center}
-  .map-small .map-tiles i::before {content:"";display:block;margin:0 auto 5px;width:48px;height:24px;transform:skewX(-20deg);background:linear-gradient(90deg,var(--navy-925) 1px,transparent 1px),linear-gradient(var(--navy-925) 1px,transparent 1px);background-size:8px 6px;background-color:currentColor;opacity:.85}
-  .map-small .map-tiles .map-phase-2::before {background-size:4px 3px}
+  .map-small .map-horizons,.map-small .map-tags {display:flex;justify-content:center;gap:6%;margin-top:12px}
+  .map-small :is(.map-horizons,.map-tags) i {font:600 .9rem/1.5 var(--mono);text-align:center}
   .map-small .map-tags i {color:var(--t1);background:#174552;border:1px solid #31807e;flex:1 0 0;max-width:76px;padding:3px;border-radius:4px}
   .map-small .map-ticks {display:block;width:100%;max-width:245px;height:14px;background:linear-gradient(90deg,#407bbc,var(--t0),#c9e8ff);mask:repeating-linear-gradient(90deg,black 0 6px,transparent 6px 10px);margin:14px auto 4px}
   .map-small .map-step {color:var(--navy-450);display:grid;justify-items:center;padding:3px 0 6px}
