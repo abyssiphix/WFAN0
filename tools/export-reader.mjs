@@ -8,11 +8,15 @@ const source = fileURLToPath(new URL('../site/', import.meta.url));
 const boards = ['zh','en'].flatMap(lang => [1,2,3,4].flatMap(i =>
   ['.mp4','-1080.mp4','.webp'].map(ext => `board-${i}-${lang}${ext}`)
 ));
-const media = ['robospa-five-bowls.mp4','robospa-five-bowls.jpg','forecast.mp4','forecast.jpg', ...boards];
+const films = ['robospa-five-bowls', 'five-bowls', 't0', 't1', 't2', 'forecast']
+  .flatMap(name => [name+'.mp4', name+'.jpg']);
+const media = [...films, ...boards];
 export const readerFiles = Object.freeze([
   'index.html', 'zh/index.html', 'en/index.html',
   ...['favicon.svg','omnidimension.jpg','report-v2.js','styles.css','field-report.css',
-    'reader.css','single-report.css','report-v2.css'].map(file => 'assets/'+file),
+    'reader.css','single-report.css','report-v2.css','edition.css','edition.js',
+    'research.css','article.css','film.js','figures.css','long.css'].map(file => 'assets/'+file),
+  ...[1,2,3,4,5].map(n => 'assets/progress-'+n+'.jpg'),
   ...media.map(file => 'assets/media/report-v2/'+file)
 ]);
 

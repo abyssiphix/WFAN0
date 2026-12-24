@@ -7,24 +7,24 @@
   --math: "STIX Two Math","Cambria Math",Georgia,serif;
 
   /* Slate-navy scale */
-  --navy-1000: #050b16;
-  --navy-975: #081121;
-  --navy-950: #0b1629;
-  --navy-925: #101e36;
-  --navy-900: #162744;
-  --navy-875: #1c3052;
-  --navy-850: #233a60;
-  --navy-825: #2c4670;
-  --navy-750: #3b557d;
-  --navy-700: #4b648a;
-  --navy-550: #7d90ab;
-  --navy-450: #9eb0c7;
-  --navy-400: #b3c2d6;
-  --navy-350: #c8d4e4;
-  --navy-250: #dde5f0;
-  --navy-200: #eef2f8;
-  --navy-100: #f7f9fc;
-  --navy-50: #fbfcfe;
+  --navy-1000: #070e14;
+  --navy-975: #0b151e;
+  --navy-950: #0e1b26;
+  --navy-925: #132533;
+  --navy-900: #192f41;
+  --navy-875: #1f394f;
+  --navy-850: #24445f;
+  --navy-825: #2c5170;
+  --navy-750: #3b5f7d;
+  --navy-700: #4b6e8a;
+  --navy-550: #7d96ab;
+  --navy-450: #9eb5c7;
+  --navy-400: #b3c6d6;
+  --navy-350: #cbd7e1;
+  --navy-250: #e0e7ed;
+  --navy-200: #f0f3f6;
+  --navy-100: #f8fafb;
+  --navy-50: #fcfdfd;
   --navy-25: #ffffff;
 
   /* Surfaces */
@@ -36,36 +36,36 @@
   --paper-card: var(--navy-25);
 
   /* Primary action and selected controls */
-  --btn-primary-bg: #2563eb;
-  --btn-primary-hover: #3b82f6;
-  --btn-primary-active: #1d4ed8;
+  --btn-primary-bg: #538dbd;
+  --btn-primary-hover: #6b9dc6;
+  --btn-primary-active: #4480b1;
   --btn-primary-fg: #ffffff;
   --pill-active-bg: rgba(59, 130, 246, 0.18);
   --pill-active-border: rgba(110, 176, 255, 0.46);
-  --pill-active-fg: #eff6ff;
+  --pill-active-fg: #f5f7f9;
 
   /* Brand and comparison series */
-  --blue-700: #154bb8;
-  --blue-600: #1d63dc;
-  --blue-300: #6eb0ff;
-  --blue-200: #a8d1ff;
+  --blue-700: #396b94;
+  --blue-600: #4582b4;
+  --blue-300: #96bad7;
+  --blue-200: #c8d5df;
   --accent: var(--blue-300);
   --ours-paper: var(--blue-600);
-  --baseline-paper: #94a3b8;
+  --baseline-paper: #94a8b8;
 
   /* Forecast horizons and attention streams */
-  --cyan-300: #2dd4bf;
+  --cyan-300: #48a2b9;
   --mint: var(--cyan-300);
   --horizon-near: var(--cyan-300);
   --joint: var(--cyan-300);
-  --horizon-mid: #60a5fa;
+  --horizon-mid: #89b1d1;
   --goal: var(--horizon-mid);
-  --violet-300: #a78bfa;
+  --violet-300: #b0bbd5;
   --purple: var(--violet-300);
   --horizon-far: var(--violet-300);
   --stream-a: var(--violet-300);
   --stream-s: var(--navy-400);
-  --stream-d: #38bdf8;
+  --stream-d: #6a9dc6;
   --amber: #f59e0b;
   --amber-300: #fbbf24;
   --stream-h: var(--amber-300);
@@ -79,12 +79,12 @@
   --warning-line: color-mix(in srgb, var(--amber) 52%, transparent);
   --negative-paper: #954e31;
   --muted: var(--navy-450);
-  --hero-strong: #f1f5f9;
-  --paper-title: #0b192e;
-  --paper-strong: #1e293b;
-  --paper-muted: #5b6b82;
-  --paper-line: #dce5f2;
-  --paper-active: #0f2342;
+  --hero-strong: #f2f5f8;
+  --paper-title: #101e29;
+  --paper-strong: #1e2e3b;
+  --paper-muted: #5b7082;
+  --paper-line: #e1e8ed;
+  --paper-active: #162a3b;
   --button-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(37, 99, 235, 0.28);
   --paper-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.03);
   --chart-tint: color-mix(in srgb, var(--ours-paper) 9%, var(--paper-card));
@@ -101,8 +101,8 @@
 
 /* Header follows the section behind it without changing its geometry. */
 .site-header{transition:background .2s,color .2s,border-color .2s}
-.site-header.is-on-paper{background:rgba(247, 249, 252, 0.90);color:var(--paper-title);border-bottom-color:#e2e8f0;color-scheme:light}
-.site-header.is-on-paper nav{color:#475569}
+.site-header.is-on-paper{background:rgba(247, 249, 252, 0.90);color:var(--paper-title);border-bottom-color:#e3eaef;color-scheme:light}
+.site-header.is-on-paper nav{color:#475a69}
 .site-header.is-on-paper nav a:hover,.site-header.is-on-paper nav a.active{color:var(--blue-700)}
 /* The source is square. The header uses the horizontal mark in its center. */
 .site-brand{display:flex;align-items:center;justify-self:start;width:clamp(150px,18vw,184px);max-width:100%;min-height:44px;color:var(--navy-25)}

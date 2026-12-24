@@ -1,0 +1,130 @@
+/* Figure captions and their controls share the page axis in both languages. */
+@layer figures73 {
+#main .chapter-num {
+ display:inline-grid!important; place-items:center; width:1.65em; height:1.65em;
+ padding:0; margin-inline-end:.25em; vertical-align:.13em; border-radius:50%; background:var(--pine);
+ color:white!important; font:600 .65em/1 Arial,sans-serif!important; letter-spacing:0
+}
+#main :is(.chapter h2,.chapter h3,.study-title, .sequence>h3, .ablation caption,.graphHead h4,.settings h4, #phase-name,#map-label,.media-label){
+ text-align:center!important; text-wrap:balance; letter-spacing:normal
+}
+#main .chapter h2{line-height:1.48!important}
+#main .narrative h3 {text-align:center!important; margin-bottom:11px!important}
+#main .narrative .sec72{font-size:.9em;font-weight:600;margin-right:.35em}
+#main .chapter :is(figcaption, .study-title,.z5-heading,.heat-top,.plate-toolbar,.graphHead,.frame-body,.response-body),
+#main #endpoint-test{
+ display:block!important; text-align:center!important; width:100%!important; max-width:100%!important;
+ margin-inline:auto!important; padding-inline:0!important
+}
+#main #endpoint-test{width:var(--page)!important}
+#main .chapter :is(figcaption,.study-title,.heat-top,.graphHead){
+ margin-block:0 15px!important; padding-block:0!important; border:none!important
+}
+#main .chapter :is(figcaption, .study-title, .frame-options) .issue{
+ display:block!important; text-align:center!important; padding:0!important; margin:0 auto 5px!important;
+ font:400 13px/1.45 var(--sans)!important;color:var(--gray)!important
+}
+#main .chapter :is(figcaption,.study-title,.study-heading) h3,
+#main :is(.media-label,#map-label,.graphHead h4,#frames .study-title){
+ display:block!important; width:100%!important; margin:0 auto!important; padding:0!important;
+ color:var(--carbon)!important; font:650 18px/1.45 var(--sans)!important;text-align:center!important;
+ text-wrap:balance;letter-spacing:0!important
+}
+#main .chapter :is(.switches,.loop-buttons,.plate-controls,.heat-lens,.z5-keyframes,.layers73,.sorter,.reading-key,.loop-legend,.response-key,.mix-labels,.choices){
+ display:flex!important; flex-flow:row wrap!important; align-items:center!important; justify-content:center!important;
+ width:fit-content!important; max-width:100%!important; margin-inline:auto!important;
+ padding-inline:0!important; gap:6px; position:static!important; overflow:visible!important;
+ box-shadow:none!important; border:0!important
+}
+#main .chapter :is(.switches,.loop-buttons,.plate-controls,.heat-lens,.z5-keyframes,.choices) button{
+ flex:0 0 auto!important; min-width:0; max-width:100%; margin:0!important;
+ text-align:center!important; line-height:1.35!important; border-radius:3px!important;
+}
+#main .chapter :is(.r-caption,.study-source,.chartHint,.sequence-note,#test-caption,#phase-desc,.frame-options p,.heat-links,#heat-note,#showcase figcaption p,.settings p){
+ text-align:center!important; text-wrap:pretty; width:min(100%,740px)!important; max-width:100%!important;
+ margin:12px auto 0!important; padding:0!important; font:400 14px/1.55 var(--sans)!important;
+ color:var(--gray)!important
+}
+#main .chapter :is(.r-caption,.study-source,.chartHint,.sequence-note,#test-caption,#phase-desc,.frame-options p,.heat-links,#heat-note,#showcase figcaption p,.settings p):not(:has(br)){text-wrap:balance}
+#main .chapter :is(#framework,#frames,#research-boards,#forecast-accuracy,#execution-cycle,#libero-results,#attention,#prefix-plot,.ablation,#endpoint-test,#heatmap-replay,.sequence,.results-study){margin-block:38px!important}
+#main #framework .layers73{margin-block:13px 0;gap:8px}
+#main #framework .layers73 .switches{margin:0!important;padding-block:0!important}
+#main #framework #motion-toggle{position:static!important;margin:0!important;width:32px!important;height:32px!important;transform:none!important}
+#main #framework figcaption{inset:auto!important}
+#main #heatmap-replay .heat-lens{margin-block:12px 0!important}
+#main #heatmap-replay .heat-links{display:block!important}
+#main #heatmap-replay #heat-note{margin-top:4px!important}
+#main #heatmap-replay .z5-keyframes{margin-block:12px 0!important}
+#main #frames .frame-body{padding:0!important}
+#main #frames .frame-options{display:block!important;text-align:center!important;margin:0 auto 15px!important;width:100%!important;padding:0!important}
+#main #frames .frame-options>div:first-child>:is(.issue,h3){
+ display:inline!important; color:var(--gray)!important; font:400 13px/1.45 var(--sans)!important;
+ letter-spacing:0!important;margin:0!important;vertical-align:middle
+}
+#main #frames .frame-options h3:before{content:" · ";white-space:pre}
+#main #frames .study-title{margin:5px auto 0!important}
+#main #frames .frame-options p{margin-block:5px 13px!important}
+#main #frames .switches{margin-block:7px 0!important}
+#main #frames .frame-split{width:min(100%,680px)!important;margin:0 auto!important;aspect-ratio:16/9}
+#main #showcase {width:100%;margin:0 auto!important}
+#main #showcase .plate-toolbar{padding:0!important;margin:0 auto 14px!important}
+#main #showcase .switches {margin-block:0!important}
+#main #showcase .plate-controls{margin-block:9px 0!important;gap:8px!important}
+#main #showcase .plate-controls button{height:32px!important;width:35px!important;padding:0!important}
+#main #showcase figcaption{margin:0 auto!important;min-height:3.5em}
+#main #showcase figcaption p{margin-top:8px!important}
+#main #execution-cycle .loop-buttons{margin:12px auto 0!important}
+#main #execution-cycle .switches{margin-block:0 14px!important}
+#main #execution-cycle .loop-layout{display:flex!important;flex-direction:column;gap:14px;align-items:center;margin:0 auto!important}
+#main #execution-cycle .loop-copy{width:100%!important;padding:0!important;margin:0 auto!important;min-height:0!important;text-align:center}
+#main #execution-cycle #phase-id,#main #execution-cycle #phase-name{display:inline!important;vertical-align:middle}
+#main #execution-cycle #phase-name{margin:0 0 0 8px!important;font-size:16px!important}
+#main #execution-cycle #phase-desc{margin-top:4px!important;min-height:1.55em}
+#main #execution-cycle .loop-chart{width:min(100%,670px)!important;margin:0 auto!important}
+#main .loop-legend{gap:16px!important}
+#main :is(.sequence>p,.study-heading p){text-align:center!important;text-wrap:balance;max-width:710px!important;margin:10px auto 12px!important}
+#main #robospa-study .graphHead{margin-block:32px 0!important}
+#main #robospa-study .sorter{margin-block:8px 0!important;gap:7px!important;flex-direction:column!important}
+#main #robospa-study .sorter>span{font:400 13px/1.45 var(--sans);color:var(--gray)}
+#main #robospa-study .sorter .choices{margin:0!important}
+#main #robospa-study .reading-key{gap:22px!important;margin-block:9px 13px!important}
+#main #robospa-study .expandScores{margin:16px auto!important}
+#main #robospa-study .settings{display:block!important;margin:24px auto 0!important;width:100%!important;max-width:100%!important;padding:18px 0 0!important}
+#main #robospa-study .settings p{margin-top:7px!important}
+#main .horizon-pair>strong{display:block;text-align:center}
+#main #libero-results .bench-summary{text-align:center!important}
+#main .ablation caption{padding:0 0 12px!important;color:var(--carbon)!important;font:600 17px/1.45 var(--sans)!important}
+#main #attention .mix-row{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;text-align:center!important;margin:20px auto 0!important;width:min(100%,760px)}
+#main #attention .mix-row>b{text-align:center!important;font:600 15px/1.4 var(--sans)!important}
+#main #attention .mix-labels{column-gap:18px!important;margin-block:8px 0!important}
+#main #attention .mix-row+.mix-row{margin-top:24px}
+#main #attention .r-caption{margin-top:19px!important}
+#main #endpoint-test #test-caption{min-height:0!important}
+#main #endpoint-test .test-horizons{padding-top:0!important}
+@media(min-width:801px){
+ #main #robospa-study .aggregate .summary-column{padding-inline:clamp(13px,1.8vw,24px)!important;text-align:center}
+ #main #robospa-study .aggregate .summary-column :is(h4,.lead-gap,.relative){text-align:center}
+ #main #robospa-study .aggregate .measure span{text-align:left}
+}
+#main #prefix-plot .response-body{margin:14px auto 0!important}
+#main #prefix-plot .response-result{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:12px;margin:9px auto 13px!important}
+#main #prefix-plot .response-result>*{margin:0!important;text-align:center!important;max-width:100%!important}
+#main #prefix-plot .response-plot{margin:0 auto;width:min(100%,680px)}
+#main #prefix-plot .response-key{column-gap:14px!important;margin-block:0 6px!important}
+#main #prefix-plot .response-key small{margin-inline:0!important}
+#main #endpoint-test .switches{margin:14px auto 0!important}
+#main #endpoint-test #test-display{width:min(100%,620px);margin:0 auto}
+body .site-footer{display:flex!important;justify-content:center!important;align-items:center!important;padding-block:26px!important}
+@media(max-width:760px){
+ #main .chapter :is(#framework,#frames,#research-boards,#forecast-accuracy,#execution-cycle,#libero-results,#attention,#prefix-plot,.ablation,#endpoint-test,#heatmap-replay,.sequence,.results-study){margin-block:29px!important}
+ #main #execution-cycle #phase-desc{min-height:3.1em}
+ #main .chapter :is(figcaption,.study-title,.study-heading) h3,#main :is(.media-label,#map-label,.graphHead h4,#frames .study-title){font-size:17px!important}
+ #main #showcase .switches,#main #framework .switches{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,380px)!important;gap:6px!important}
+ #main #framework .switches button:first-child{grid-column:1/-1}
+ #main #showcase .switches button,#main #framework .switches button{width:100%!important;white-space:normal!important}
+ #main #framework .layers73{flex-flow:column nowrap!important;width:100%!important}
+ #main #robospa-study .sorter{gap:6px!important}
+ #main .chapter :is(.switches,.loop-buttons,.heat-lens,.z5-keyframes,.choices) button{min-height:34px!important}
+ #main #execution-cycle .loop-legend{column-gap:10px!important}
+}
+}

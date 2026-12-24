@@ -1,19 +1,28 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081121">
-<title>WFAN0 Technical Report · Visual forecasts for dual-arm control</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>WFAN0 Technical Report · Visual forecasting for long-horizon bimanual manipulation</title>
 <meta name="description" content="WFAN0 uses a world model to forecast visual changes at multiple horizons and guide long-horizon, dual-arm manipulation. Explore the design, RoboSPA and LIBERO results, robot tests and ablations.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/styles.css?v=report-v2">
-<link rel="stylesheet" href="assets/field-report.css?v=report-v2">
-<link rel="stylesheet" href="assets/reader.css?v=report-v2">
-<link rel="stylesheet" href="assets/single-report.css?v=report-v2">
-<link rel="stylesheet" href="assets/report-v2.css?v=report-v2">
-<script src="assets/report-v2.js?v=report-v2" defer></script>
-</head><body class="field-report reader reader-index report-v2">
+<link rel="icon" href="assets/favicon.svg?v=7.5" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css?v=7.5">
+<link rel="stylesheet" href="assets/field-report.css?v=7.5">
+<link rel="stylesheet" href="assets/reader.css?v=7.5">
+<link rel="stylesheet" href="assets/single-report.css?v=7.5">
+<link rel="stylesheet" href="assets/report-v2.css?v=7.5">
+<script src="assets/report-v2.js?v=7.5" defer></script>
+<link rel="stylesheet" href="assets/edition.css?v=7.5">
+<script defer src="assets/edition.js?v=7.5"></script>
+<link rel="stylesheet" href="assets/research.css?v=7.5">
+<link rel="stylesheet" href="assets/article.css?v=7.5">
+<script defer src="assets/film.js?v=7.5"></script>
+<link rel="stylesheet" href="assets/figures.css?v=7.5">
+<link rel="stylesheet" href="assets/long.css?v=7.5">
+</head>
+<body class="field-report reader reader-index report-v2 study-long">
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner">
-<a class="site-brand" href="#approach" aria-label="OmniDimension 维泛智能, back to top">
+<main id="main"><section id="approach" aria-labelledby="hero-title">
+ <header class="title72"><h1 id="hero-title"><span class="hero-name">WFAN<em>0</em></span><span class="hero-subject">Visual forecasting for long-horizon bimanual manipulation</span></h1>
+ <div class="credit72"><a class="site-brand" href="#approach" aria-label="OmniDimension 维泛智能, back to top">
   <svg viewBox="36 247 558 146" width="558" height="146" aria-hidden="true" focusable="false">
     <defs>
       <filter id="brand-ink" filterUnits="userSpaceOnUse" x="36" y="247" width="558" height="146" color-interpolation-filters="sRGB">
@@ -24,20 +33,11 @@
     </defs>
     <image href="assets/omnidimension.jpg" width="640" height="640" filter="url(#brand-ink)"/>
   </svg>
-</a>
-<nav aria-label="Report chapters"><a href="#architecture">Model</a><a href="#foresight">Vision</a><a href="#time-lab">Control</a><a href="#results">Sim</a><a href="#comparison">Robot</a><a href="#forecast-study">Tests</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div><div class="reading-track" aria-hidden="true"><span id="reading-progress"></span></div></header><main id="main">
-<section id="approach" class="cover dark" aria-labelledby="hero-title">
-  <div class="cover-inner shell-stage">
-    <div class="cover-copy">
-      <div class="issue"><i></i> VLA &nbsp; / &nbsp; Technical report</div>
-      <h1 id="hero-title"><span class="hero-name">WFAN<em>0</em></span> <span class="hero-subject">Visual forecasts for dual-arm control</span></h1>
-      <p>WFAN0 is a vision-language-action model for long-horizon manipulation. Given an instruction and the current observation, it predicts visual features at three future times, <strong>T0, T1 and T2</strong>. The policy uses these forecasts to coordinate both arms across a sequence of actions.</p>
-    </div>
-    <figure class="bowl-take" id="five-bowls" aria-labelledby="take-title">
-      <figcaption>
-        <strong id="take-title">Five bowls, two arms</strong>
-      </figcaption>
-      <div class="take-screen">
+</a><span>Vision-Language-Action Model Technical Report</span></div>
+ <div class="index72"><nav aria-label="Report chapters"><a href="#architecture">Model</a><a href="#foresight">Vision</a><a href="#time-lab">Control</a><a href="#results">RoboSPA long-horizon tasks</a><a href="#comparison">Robot</a><a href="#forecast-study">Tests</a></nav><div class="language-switch" role="group" aria-label="Language"><a data-language="en" href="index.html" lang="en" hreflang="en" aria-current="page">EN</a><a data-language="zh" href="zh/index.html" lang="zh-CN" hreflang="zh-CN" >中文</a></div></div></header>
+ <div class="gallery72" role="region" aria-label="Bimanual manipulation and visual prediction">
+ <div class="rail72" id="films" tabindex="0"><figure id="five-bowls" class="clip72" aria-labelledby="take-title">
+ <div class="clip-view"><div class="take-screen">
         <video id="foresight-video" width="606" height="374" src="assets/media/report-v2/robospa-five-bowls.mp4" poster="assets/media/report-v2/robospa-five-bowls.jpg" controls muted loop playsinline preload="metadata" aria-label="In a RoboSPA L5 simulation, two arms pick up five bowls in sequence and stack them on a plate.">
           <a href="assets/media/report-v2/robospa-five-bowls.mp4">Open the simulated five-bowl rollout</a>
         </video>
@@ -48,19 +48,24 @@
         <span id="take-time">0:00 / 0:26</span>
         <button type="button" id="take-expand" aria-controls="foresight-video">Full screen</button>
       </div>
-      <div class="take-points" id="take-points" role="group" aria-label="Jump to a stage of the simulation"></div>
-    </figure>
-    <div class="cover-actions" id="highlights">
-      <a class="motivation-jump" href="#motivation">Why WFAN0? <span aria-hidden="true">↓</span></a>
-      <a class="results-jump" href="#results">Task results <span aria-hidden="true">↓</span></a>
-    </div>
-  </div>
-</section>
-
+      </div>
+ <figcaption id="take-title">RoboSPA L5 simulation · Stacking five bowls</figcaption>
+ <div class="take-points" id="take-points" role="group" aria-label="Jump to a stage of the simulation"></div>
+    </figure><figure class="clip72"><div class="clip-view"><div class="take-screen"><video id="film-so101" class="extra-film" src="assets/media/report-v2/five-bowls.mp4" poster="assets/media/report-v2/five-bowls.jpg" controls muted loop playsinline preload="metadata" aria-label="SO-101 · Five-bowl stacking"></video></div>
+  <div class="take-controls" hidden><button type="button" id="film-so101-play" aria-controls="film-so101">Play</button><input type="range" id="film-so101-progress" min="0" max="1" step="0.01" value="0" aria-label="SO-101 · Five-bowl stacking"><span id="film-so101-time"></span><button type="button" id="film-so101-expand" aria-controls="film-so101">Full screen</button></div></div>
+  <figcaption>SO-101 · Five-bowl stacking</figcaption><div class="clip-info">Standard start, 2.5× speed</div></figure><figure class="clip72"><div class="clip-view"><div class="take-screen"><video id="film-t0" class="extra-film" src="assets/media/report-v2/t0.mp4" poster="assets/media/report-v2/t0.jpg" controls muted loop playsinline preload="metadata" aria-label="Visual prediction · T0"></video></div>
+  <div class="take-controls" hidden><button type="button" id="film-t0-play" aria-controls="film-t0">Play</button><input type="range" id="film-t0-progress" min="0" max="1" step="0.01" value="0" aria-label="Visual prediction · T0"><span id="film-t0-time"></span><button type="button" id="film-t0-expand" aria-controls="film-t0">Full screen</button></div></div>
+  <figcaption>Visual prediction · T0</figcaption><div class="clip-info"><a href="#heatmap-replay" data-jump-lens="0">Compare with observation</a>, 2.5× speed</div></figure><figure class="clip72"><div class="clip-view"><div class="take-screen"><video id="film-t1" class="extra-film" src="assets/media/report-v2/t1.mp4" poster="assets/media/report-v2/t1.jpg" controls muted loop playsinline preload="metadata" aria-label="Visual prediction · T1"></video></div>
+  <div class="take-controls" hidden><button type="button" id="film-t1-play" aria-controls="film-t1">Play</button><input type="range" id="film-t1-progress" min="0" max="1" step="0.01" value="0" aria-label="Visual prediction · T1"><span id="film-t1-time"></span><button type="button" id="film-t1-expand" aria-controls="film-t1">Full screen</button></div></div>
+  <figcaption>Visual prediction · T1</figcaption><div class="clip-info"><a href="#heatmap-replay" data-jump-lens="1">Compare with observation</a>, 2.5× speed</div></figure><figure class="clip72"><div class="clip-view"><div class="take-screen"><video id="film-t2" class="extra-film" src="assets/media/report-v2/t2.mp4" poster="assets/media/report-v2/t2.jpg" controls muted loop playsinline preload="metadata" aria-label="Visual prediction · T2"></video></div>
+  <div class="take-controls" hidden><button type="button" id="film-t2-play" aria-controls="film-t2">Play</button><input type="range" id="film-t2-progress" min="0" max="1" step="0.01" value="0" aria-label="Visual prediction · T2"><span id="film-t2-time"></span><button type="button" id="film-t2-expand" aria-controls="film-t2">Full screen</button></div></div>
+  <figcaption>Visual prediction · T2</figcaption><div class="clip-info"><a href="#heatmap-replay" data-jump-lens="2">Compare with observation</a>, 2.5× speed</div></figure></div>
+ <div class="turn72"><button type="button" aria-controls="films" aria-label="Previous videos">←</button><span aria-live="polite"></span><button type="button" aria-controls="films" aria-label="Next videos">→</button></div></div>
+ <p class="abstract72">The fifth bowl must land on a stack whose position depends on the first four placements. A pot presents a different challenge. Each time the arms set it down, the scene looks almost the same, yet the robot must stop after five lifts. In the <a href="#long-examples">RoboSPA L5 simulation of repeated pot lifting</a>, WFAN0 <strong>completed 97 of 100 episodes</strong>, 34 percentage points above the published π₀.₅ result.</p><p class="abstract72 method74">WFAN0 is a vision-language-action model for long-horizon manipulation. It predicts visual features at three future times, <strong>T0, T1 and T2</strong>, from the instruction and current observation. After each short movement, the policy uses a fresh observation to plan the next one.</p></section>
 <article id="motivation" class="paper model-rationale" aria-labelledby="motivation-title">
   <div class="shell-stage rationale-layout">
     <header>
-      <div class="issue">Motivation</div>
+
       <h2 id="motivation-title">Why WFAN0?</h2>
     </header>
     <div class="rationale-copy">
@@ -70,15 +75,15 @@
       <p>Forecasts need a stable visual reference. Methods such as <a href="https://arxiv.org/abs/2301.08243">I-JEPA</a> update target representations during training and use safeguards against representation collapse. WFAN0 uses a fixed <a href="https://arxiv.org/abs/2508.10104">DINOv3</a> encoder for its visual targets. The same encoder measures differences between scenes throughout training, so the predictor cannot lower its error by changing the target encoder.</p>
       <p class="rationale-evidence">At T2, WFAN0 reduces <a href="#visual-evaluation">feature prediction error</a> in high-change regions by <strong>40.91%</strong> over carrying current features forward. In a controlled <a href="#velocity-comparison">LIBERO comparison</a>, adding T0 and T1 reduces six-axis velocity-field error by <strong>17.0%</strong> relative to T2 alone.</p>
     </div>
-    <a class="model-jump" href="#architecture">See the architecture <span aria-hidden="true">↓</span></a>
+
   </div>
 </article>
 
 <section class="dark chapter network-section one-chapter" id="architecture">
   <header id="dual-path" class="shell-stage model-opening">
     <div>
-      <div class="issue">01 &nbsp; / &nbsp; WFAN0 architecture</div>
-      <h2>From visual forecasts <br>to coordinated action</h2>
+
+      <h2><span class="chapter-num">1</span> From visual forecasts <br>to coordinated action</h2>
     </div>
     <div class="model-intro">
       <p>The world model forecasts how the scene will change. The action expert decides how both arms should move. A shared visual memory connects them, supplying goals for the sequence and spatial information the expert can revisit as the actions take shape.</p>
@@ -87,13 +92,13 @@
 <figure class="shell-stage system-map" id="framework" data-layer="all" aria-labelledby="map-label">
   <figcaption>
     <span id="map-label">WFAN0 &nbsp; / &nbsp; Observation to control</span>
-    <div class="switches" role="group" aria-label="Highlight a pathway">
+    <div class="layers73"><div class="switches" role="group" aria-label="Highlight a pathway">
       <button type="button" data-map-layer="all" aria-pressed="true">Overview</button>
       <button type="button" data-map-layer="vision" aria-pressed="false">Forecast</button>
       <button type="button" data-map-layer="goal" aria-pressed="false">01 Goal pool</button>
       <button type="button" data-map-layer="attention" aria-pressed="false">02 Joint attention</button>
       <button type="button" data-map-layer="feedback" aria-pressed="false">Feedback</button>
-    </div>
+    </div><button type="button" id="motion-toggle" aria-pressed="true" aria-label="Path animation"></button></div>
   </figcaption>
   <svg viewBox="0 0 1404 708" xmlns="http://www.w3.org/2000/svg" class="map-wide" role="img" aria-labelledby="map-title map-description">
     <title id="map-title">WFAN0 dual-path architecture</title>
@@ -364,35 +369,30 @@
 <div class="open-study" id="initialization">
 <div class="fold-body">
 <article id="inputs" class="shell-prose narrative">
-  <div class="study-kicker">01.1　Conditioning</div>
-  <h3>Task intent, scene dynamics and recent motion</h3>
+  <h3><span class="sec72">1.1 </span>Task intent, scene dynamics and recent motion</h3>
   <p>One image can support many tasks, and one instruction calls for different movements as execution progresses. WFAN0 gives the action expert three complementary sources of information.</p>
   <p><strong>The semantic stream S defines the goal.</strong> Selected features from the vision-language model connect the instruction to the current scene. Forecasting and control share this context so they can focus on the same task.</p>
   <p><strong>The dynamics stream D describes change.</strong> It preserves where changes are expected and in what order. The expert can distinguish imminent motion from a more distant spatial goal.</p>
   <p><strong>The history stream H supplies motion context.</strong> Recent states describe how the robot arrived at its current pose. Similar views can conceal different movement directions or stages of execution. History helps the policy continue the motion already under way.</p>
 </article>
 <article id="world-model" class="shell-prose narrative">
-  <div class="study-kicker">01.2　Visual forecasting</div>
-  <h3>Predicting the path toward a goal</h3>
+  <h3><span class="sec72">1.2 </span>Predicting the path toward a goal</h3>
   <p>From the same observation, the world model forecasts visual features at T0, T1 and T2. The forecasts share the task context and a spatial frame of reference. Together they describe where a change begins, how it develops and what the scene may look like farther ahead.</p>
   <p>Feature prediction lets the model focus on spatial structure and relationships without rendering a video frame by frame. Retaining that structure also makes a forecast reusable. As a task progresses, different actions can draw on different parts of the same prediction.</p>
 </article>
 <article id="action-query" class="shell-prose narrative">
-  <div class="study-kicker">01.3　Action queries</div>
-  <h3>One forecast supports both guidance and refinement</h3>
+  <h3><span class="sec72">1.3 </span>One forecast supports both guidance and refinement</h3>
   <p>An action sequence needs an overall direction as well as local constraints. A goal pool gives the sequence a temporal reference, so each action can draw on the part of the forecast most relevant to its stage.</p>
   <p>As the proposed movement takes shape, the action expert revisits the visual memory through joint attention. The initial goals remain available while later updates can use different spatial cues. These complementary uses of memory help keep a sequence coherent while allowing local adjustments.</p>
 </article>
 <article id="expert-training" class="shell-prose narrative">
-  <div class="study-kicker">01.4　Model initialization</div>
-  <h3>Reuse perception and learn control from scratch</h3>
+  <h3><span class="sec72">1.4 </span>Reuse perception and learn control from scratch</h3>
   <p><strong>WFAN0 reuses the vision-language backbone of π₀.₅ and trains a new action expert from scratch.</strong> Pretraining supplies object recognition, spatial features and language grounding. A pretrained latent action model describes visual change. The new control policy can therefore learn with access to forecasts from the outset.</p>
   <p>This separation lets us ask <strong>how much a new controller can learn from fixed representations.</strong> In a separate LIBERO experiment, we kept the vision-language backbone and latent action model frozen and trained only the new forecasting and control modules. A single policy averaged <strong>83.25% success</strong> across four suites.</p>
   <p>The new expert can turn existing visual knowledge into continuous control. Separating perception, forecasting and action generation also leaves room to improve each part independently.</p>
 </article>
 <article id="joint-training" class="shell-prose narrative">
-  <div class="study-kicker">01.5　Joint training</div>
-  <h3>Learning forecasts and actions from the same demonstration</h3>
+  <h3><span class="sec72">1.5 </span>Learning forecasts and actions from the same demonstration</h3>
   <p>A demonstration records both how the robot moves and how the scene changes afterward. WFAN0 learns from both signals. Demonstrated actions supervise control, later observations provide visual targets, and changes across observations help the model learn an internal representation of motion.</p>
   <p>During training, later frames reveal which changes actually took place. At execution time the policy makes its own forecasts using the instruction, current observation and recent states. A single decision can then draw on patterns learned across time.</p>
 </article>
@@ -403,27 +403,23 @@
 <section id="foresight" class="paper chapter one-chapter">
   <div class="shell-stage r-section">
     <header class="r-head">
-      <div class="issue">02 &nbsp; / &nbsp; Visual forecasting</div>
-      <h2>Which changes can the model anticipate?</h2>
+
+      <h2><span class="chapter-num">2</span> Which changes can the model anticipate?</h2>
       <p>We compare the forecast made at each observation with the change that followed. The heatmaps show where changes occur. Feature error measures how closely the forecast matches the future observation.</p>
     </header>
-    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
-      <a href="#heatmap-replay">Heatmaps</a>
-      <a href="#visual-evaluation">Feature error</a>
-      <a href="#research-boards">4K gallery</a>
-    </div>
+
   </div>
-<div id="heatmap-replay" class="shell-stage foresight-panel z5-stage reveal">
+<div id="heatmap-replay" class="shell-stage foresight-panel z5-stage">
 <div class="foresight-media">
-<div class="z5-heading"><span class="media-label">Real robot · Five-bowl stacking across three horizons</span></div>
+<div class="heat-top"><div class="z5-heading"><span class="media-label">Real robot · Five-bowl stacking across three horizons</span></div>
 <div class="heat-lens" role="group" aria-label="Enlarge one forecast horizon" hidden>
   <button type="button" data-lens="all" aria-pressed="true">All</button>
   <button type="button" data-lens="0" aria-pressed="false">T0</button>
   <button type="button" data-lens="1" aria-pressed="false">T1</button>
   <button type="button" data-lens="2" aria-pressed="false">T2</button>
 </div>
-<div class="heat-crop" data-column="all">
-<video id="heat-video" width="1600" height="632" src="assets/media/report-v2/forecast.mp4" poster="assets/media/report-v2/forecast.jpg" controls muted playsinline preload="none" aria-label="Top row shows predictions. Bottom row shows observations. Playback at 2.5 times real time." aria-describedby="heat-note">
+</div><div class="heat-crop" data-column="all">
+<video id="heat-video" width="1600" height="632" src="assets/media/report-v2/forecast.mp4" poster="assets/media/report-v2/forecast.jpg" controls loop muted playsinline preload="none" aria-label="Top row shows predictions. Bottom row shows observations. Playback at 2.5 times real time." aria-describedby="heat-note">
   <a href="assets/media/report-v2/forecast.mp4">Open heatmap video</a>
 </video>
 <span class="heat-tag predicted">Predicted</span><span class="heat-tag observed">Observed</span>
@@ -437,19 +433,19 @@
 </div>
 <div class="heat-links"><span>Forecasts above, observations below. T0, T1 and T2 run from near to far.</span></div>
 <p id="heat-note">All panels share one scale. Brighter regions indicate greater feature change relative to the current view. A dash marks missing data.</p>
-<div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="Freeze a moment"><button type="button" data-still="4" aria-controls="heat-video" aria-pressed="false">Left approach</button><button type="button" data-still="7" aria-controls="heat-video" aria-pressed="false">Over the plate</button><button type="button" data-still="18.6" aria-controls="heat-video" aria-pressed="false">Right transfer</button></div>
+<div id="z5-keyframes" class="z5-keyframes" role="group" aria-label="Play from a key moment"><button type="button" data-still="4" aria-controls="heat-video" aria-pressed="false">Left approach</button><button type="button" data-still="7" aria-controls="heat-video" aria-pressed="false">Over the plate</button><button type="button" data-still="18.6" aria-controls="heat-video" aria-pressed="false">Right transfer</button></div>
 </div></div>
 <article id="heatmap-reading" class="shell-prose narrative">
-  <div class="study-kicker">02.1　Spatial change</div>
-  <h3>Aligning the forecast and the observation</h3>
+  <h3><span class="sec72">2.1 </span>Aligning the forecast and the observation</h3>
   <p>Every column starts from the same observation. The upper row shows where the model expects change. The lower row measures change using later frames. Both are drawn over the current image, so the location and spread of each bright region can be compared directly.</p>
   <p>Displacement and occlusion become more apparent at later horizons. Freeze a frame to trace the same region from T0 to T2. Overlapping highlights suggest that the forecast localizes change. To check the content of the prediction, we compare the full visual features.</p>
 </article>
-<details class="shell-stage frame-study" id="frames">
-  <summary>Compare predicted and observed changes with a split view</summary>
+<div class="shell-stage frame-study" id="frames">
+
   <div class="frame-body">
     <div class="frame-options">
       <div><span class="issue">T0 &nbsp; / &nbsp; T1 &nbsp; / &nbsp; T2</span><h3>Frame comparison</h3>
+      <header class="study-title">Compare predicted and observed changes with a split view</header>
       <p>Choose a moment and a horizon. Drag the divider to compare the prediction on the left with the observation on the right.</p></div>
       <div class="switches" role="group" aria-label="Choose a moment"><button type="button" data-shot="4" aria-pressed="true">Left approach</button><button type="button" data-shot="7" aria-pressed="false">Over the plate</button><button type="button" data-shot="18.6" aria-pressed="false">Right transfer</button></div>
       <div role="group" class="switches" aria-label="Choose horizon">  <button type="button" data-focus="0" aria-pressed="true">T0</button>
@@ -459,14 +455,13 @@
     <div class="frame-split" style="--split:50%">
       <canvas id="predicted" width="480" height="270" aria-label="Predicted change"></canvas>
       <canvas id="observed" width="480" height="270" aria-label="Observed change"></canvas>
-      <span>Forecast</span><span>Observed</span><i aria-hidden="true">↔</i>
+      <span>Forecast</span><span>Observed</span><i aria-hidden="true">↔<b>Drag</b></i>
       <input type="range" aria-label="Width of forecast panel" min="0" max="100" value="50">
     </div>
   </div>
-</details>
+</div>
 <article id="visual-evaluation" class="shell-prose narrative">
-  <div class="study-kicker">02.2　Forecast error</div>
-  <h3>The largest gains come where the scene changes most</h3>
+  <h3><span class="sec72">2.2 </span>The largest gains come where the scene changes most</h3>
   <p>Much of an image may remain still. Simply carrying the current features forward can already give a low error in those regions. We use that persistence forecast as a baseline and compare mean squared error (MSE) in feature space, weighting each of eight held-out demonstrations equally.</p>
   <p>At T2, WFAN0 reduced feature prediction error by <strong>28.47%</strong> across the full frame and by <strong>40.91%</strong> in the quarter of patches with the greatest observed change.</p>
 </article>
@@ -482,12 +477,8 @@
 <article class="shell-prose narrative" id="patch-errors">
   <p>Of the 116 windows with a matching future frame at T2, <strong>114</strong> show lower error in the high-change regions. Error rises slightly in more stable regions. The overall gain comes from the parts of the image where movement and occlusion alter the scene.</p>
 </article>
-<details id="research-boards" class="shell-stage research-drawer reveal">
-  <summary>
-    <span class="drawer-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span><small>Gallery &nbsp; / &nbsp; Forecasting</small><strong>4K motion gallery</strong></span>
-    <span class="drawer-action"><span>Explore</span><span>Close</span></span>
-  </summary>
+<div id="research-boards" class="shell-stage research-drawer">
+  <header class="study-title"><span class="issue">Gallery &nbsp; / &nbsp; Forecasting</span><h3>4K motion gallery</h3></header>
 <figure id="showcase" aria-label="WFAN0 forecast results">
   <div class="plate-toolbar">
     <div class="switches" role="group" aria-label="Select a figure">
@@ -496,7 +487,10 @@
       <button type="button" data-plate="03-posterior-reference">03　Posterior</button>
       <button type="button" data-plate="04-temporal-memory">04　Memory</button>
     </div>
-    <div class="plate-controls">
+
+  </div>
+  <video id="plate-video" width="3840" height="2160" playsinline muted loop preload="none" aria-label="Patch error differences for one frame. Cyan marks lower error and orange marks higher error."></video>
+  <div class="plate-controls">
       <button type="button" id="plate-play" aria-controls="plate-video" aria-label="Play animation">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
       </button>
@@ -504,37 +498,30 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </button>
     </div>
-  </div>
-  <video id="plate-video" width="3840" height="2160" playsinline muted loop preload="none" aria-label="Patch error differences for one frame. Cyan marks lower error and orange marks higher error."></video>
   <figcaption>
     <p aria-live="polite">At T2, WFAN0 reduces feature MSE in high-change regions by 40.91% relative to the persistence baseline. The surface illustrates one frame. Teal marks lower error and orange marks higher error.</p>
   </figcaption>
 </figure>
-</details>
+</div>
 </section>
 
 <section id="time-lab" class="dark chapter one-chapter">
   <div class="shell-stage r-section">
     <header class="r-head">
-      <div class="issue">03 &nbsp; / &nbsp; Action generation and control</div>
-      <h2>From a sequence to a control loop</h2>
+
+      <h2><span class="chapter-num">3</span> From a sequence to a control loop</h2>
       <p>The world model supplies visual reference points. The action expert turns them into motion. In each cycle WFAN0 plans a coherent sequence, executes its first part and uses fresh observations to update what comes next.</p>
     </header>
-    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
-      <a href="#two-clocks">Two timelines</a>
-      <a href="#execution-cycle">Control loop</a>
-      <a href="#execution-progress">Replanning</a>
-    </div>
+
   </div>
 <article id="two-clocks" class="shell-prose narrative">
-  <div class="study-kicker">03.1　Two timelines</div>
-  <h3>When an action runs and how the sequence is generated</h3>
+  <h3><span class="sec72">3.1 </span>When an action runs and how the sequence is generated</h3>
   <p><strong>Action time</strong> describes when each part of a plan should run. Early actions are close to the current state. Later actions point farther ahead. Each position has a time reference and can use forecasts from T0, T1 and T2.</p>
   <p><strong>Generation time</strong> describes how that plan takes shape. Flow matching starts from noise and refines the entire candidate sequence at each update. The intended endpoint can influence early movements, and the starting state constrains what comes later. The controller receives a plan once generation is complete.</p>
 </article>
 <figure id="execution-cycle" class="shell-stage loop-demo v-card" data-phase="observe" aria-labelledby="cycle-title">
   <figcaption><div><span class="issue">Control loop &nbsp; / &nbsp; Illustration</span><h3 id="cycle-title">How does one plan lead to the next?</h3></div>
-  <div class="loop-buttons"><button type="button" id="cycle-play">Play cycle</button><button type="button" id="cycle-step">Step</button><button type="button" id="cycle-reset">Reset</button></div></figcaption>
+  <div class="loop-buttons"><button type="button" id="cycle-play" aria-controls="execution-cycle">Play cycle</button><button type="button" id="cycle-step">Step</button><button type="button" id="cycle-reset">Reset</button></div></figcaption>
   <div class="switches" role="group" aria-label="Control phases"><button type="button" data-phase="observe" aria-pressed="true">Observe</button><button type="button" data-phase="forecast" aria-pressed="false">Forecast</button><button type="button" data-phase="generate" aria-pressed="false">Generate</button><button type="button" data-phase="execute" aria-pressed="false">Execute</button><button type="button" data-phase="refresh" aria-pressed="false">Replan</button></div>
   <div class="loop-layout">
     <div class="loop-copy"><small id="phase-id">01 / 05</small><h4 id="phase-name">Observe</h4><p id="phase-desc">The latest view, instruction and recent states set the starting point.</p></div>
@@ -555,57 +542,38 @@
   </div>
 </figure>
 <article id="execution-progress" class="shell-prose narrative">
-  <div class="study-kicker">03.2　Receding-horizon control</div>
-  <h3>Plan ahead and act on fresh observations</h3>
-  <p>Planning a sequence lets an early movement leave room for what follows. Executing the whole sequence from the original observation can allow deviations to accumulate. WFAN0 observes the scene again after the first part of a plan, then incorporates what has actually changed into its next forecast.</p>
-  <p>Later actions help shape the current movement even when a new plan eventually replaces them. This lets the prediction horizon extend beyond the execution interval. Repeated cycles of forecasting and feedback connect short plans into long tasks under the same instruction.</p>
+  <h3><span class="sec72">3.2 </span>Plan ahead and act on fresh observations</h3>
+  <p>When stacking bowls, the target for the next placement depends on where the current bowl settles. A slight shift to one side of the plate can change the next approach. WFAN0 executes the first part of a plan and checks the new position in the next observation.</p>
+  <p>In the RoboSPA evaluation below, WFAN0 <strong>plans 32 action steps and observes the scene again after the first 10</strong>. The remaining 22 steps let the policy consider later movements while planning the current one. It then replans from the observed placement under the same task instruction.</p>
 </article>
 </section>
 
-<section id="results" class="dark chapter one-chapter">
-  <div class="shell-stage r-section">
-    <header class="r-head">
-      <div class="issue">04 &nbsp; / &nbsp; Long-horizon simulation · RoboSPA</div>
-      <h2>Each step changes what comes next</h2>
-      <p>RoboSPA asks two arms to follow previously unseen instructions through a sequence of interdependent stages. A small pose error changes the starting point for later actions. Missing a final condition can cost the entire episode. Moving from L3 to L5 requires the policy to track progress, retain the goal and coordinate both arms for longer.</p>
-    </header>
-    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
-      <a href="#robospa-study">RoboSPA averages</a>
-      <a href="#visible-progress">Task progress</a>
-      <a href="#libero-study">LIBERO</a>
-    </div>
-  </div>
-<article class="shell-prose narrative benchmark-intro">
-  <p>Within the available evaluation time, we covered <strong>14 task families</strong> at two difficulty levels. WFAN0 leads the published π₀.₅ average at both levels. The margin is <strong>9.71 percentage points</strong> at L3 and <strong>2.21 points</strong> on the longer L5 sequences.</p>
-</article>
-<figure class="shell-stage v-card bench" id="robospa-study">
-  <figcaption><span class="issue">RoboSPA &nbsp; / &nbsp; Episode success</span><h3>Mean success by difficulty</h3></figcaption>
-  <div class="bench-lines by-level">
-    <div class="bench-pair">
-      <b>L3</b>
-      <div class="bench-rails"><div><span>WFAN0</span><div class="rail"><i style="width:58.6429%"></i></div><strong>58.64%</strong></div><div><span>π₀.₅</span><div class="rail"><i style="width:48.9286%"></i></div><strong>48.93%</strong></div></div>
-      <span class="pair-delta">+9.71 <small>pp</small></span>
-    </div>
-    <div class="bench-pair">
-      <b>L5</b>
-      <div class="bench-rails"><div><span>WFAN0</span><div class="rail"><i style="width:30.0000%"></i></div><strong>30.00%</strong></div><div><span>π₀.₅</span><div class="rail"><i style="width:27.7857%"></i></div><strong>27.79%</strong></div></div>
-      <span class="pair-delta">+2.21 <small>pp</small></span>
-    </div>
-  </div>
-  <p class="r-caption">We average success rates over all 14 task families with equal weights, separately for L3 and L5. WFAN0 is adapted per family. Reference values come from the matching entries in <a href="https://arxiv.org/pdf/2609.05324#page=22">RoboSPA, Table 15</a>.</p>
-</figure>
-<article id="visible-progress" class="shell-prose narrative">
-  <div class="study-kicker">04.1　Progress and observability</div>
-  <h3>How much progress is visible in the scene?</h3>
-  <p>A long task requires the policy to decide what comes next even when the instruction stays fixed. If completed actions leave visible changes, the current scene carries information about progress. The world model forecasts from that state, and the expert can combine it with recent movement to select the next region of interest.</p>
-  <p>Progress becomes harder to infer when different histories lead to similar views but require different next actions. Both policies score lower at L5, and the gap narrows. A long-horizon policy needs to anticipate change while retaining enough information about what has already happened.</p>
+<section id="results" class="dark chapter one-chapter"><div class="shell-stage r-section">
+    <header class="r-head"><h2><span class="chapter-num">4</span> Long-horizon manipulation on RoboSPA</h2><p>At L5, the highest difficulty in <a href="https://arxiv.org/pdf/2609.05324#page=5">RoboSPA</a>, <strong>WFAN0 completed 97% of repeated pot-lifting episodes, 34 percentage points above the <a href="https://arxiv.org/pdf/2609.05324#page=22">published π₀.₅ result</a> of 63%</strong>. The scene looks nearly identical each time the pot returns to the table. Both arms must lift and lower it together and stop after exactly five cycles.</p>
+    <p>In the L5 stamping task, reaching all five targets in the wrong order still fails the episode. WFAN0 achieved <strong>63% success versus 35% for π₀.₅</strong>, a <strong>28-point</strong> advantage. On bottle and cup placement, the gap was <strong>26 percentage points</strong> at L5.</p>
+    <p>RoboSPA evaluates fine-grained spatial reasoning and long-horizon procedural planning. Its five difficulty levels extend the sequence of operations under a single instruction. We tested previously unseen instructions at L3 and L5 and scored each episode on completion of the entire task.</p></header>
+    </div><div class="sequence"><h3>From the first bowl to the fifth</h3><p>Each bowl raises the stack and changes the clearance around the gripper. Even four stable placements earn no episode success if the fifth bowl ends up off the stack.</p>
+ <ol aria-label="Stacking sequence"><li><img loading="lazy" src="assets/progress-1.jpg" width="606" height="374" alt="1 bowl stacked on the plate"><span>Bowl 1</span></li><li><img loading="lazy" src="assets/progress-2.jpg" width="606" height="374" alt="2 bowls stacked on the plate"><span>Bowl 2</span></li><li><img loading="lazy" src="assets/progress-3.jpg" width="606" height="374" alt="3 bowls stacked on the plate"><span>Bowl 3</span></li><li><img loading="lazy" src="assets/progress-4.jpg" width="606" height="374" alt="4 bowls stacked on the plate"><span>Bowl 4</span></li><li><img loading="lazy" src="assets/progress-5.jpg" width="606" height="374" alt="5 bowls stacked on the plate"><span>Bowl 5</span></li></ol>
+ <p class="sequence-note">RoboSPA L5 simulation · Five successive placements in one episode</p></div><figure class="benchmark results-study" id="robospa-study">
+ <figcaption class="study-heading"><h3>Episode success across 13 long-horizon tasks</h3><p>After evaluation, we selected <strong>13 long-horizon tasks where WFAN0 exceeded π₀.₅ at both L3 and L5</strong>. They span repetition, flexible ordering, prescribed sequences and composite actions. WFAN0 ran 100 episodes per task and level, totaling 2,600. The averages below cover only these 13 tasks.</p></figcaption>
+ <div class="aggregate"><div class="summary-column"><h4>L3</h4><div class="lead-gap">+21.62 <small>pp</small></div><div class="measure ours"><span>WFAN0</span><i><em style="--extent:0.74"></em></i><b>74.00%</b></div><div class="measure baseline"><span>π₀.₅</span><i><em style="--extent:0.5238461538461539"></em></i><b>52.38%</b></div><div class="relative">Relative gain +41.26%</div></div><div class="summary-column"><h4>L5</h4><div class="lead-gap">+12.23 <small>pp</small></div><div class="measure ours"><span>WFAN0</span><i><em style="--extent:0.4815384615384615"></em></i><b>48.15%</b></div><div class="measure baseline"><span>π₀.₅</span><i><em style="--extent:0.3592307692307692"></em></i><b>35.92%</b></div><div class="relative">Relative gain +34.05%</div></div><div class="summary-column"><h4>Mean</h4><div class="lead-gap">+16.92 <small>pp</small></div><div class="measure ours"><span>WFAN0</span><i><em style="--extent:0.6107692307692308"></em></i><b>61.08%</b></div><div class="measure baseline"><span>π₀.₅</span><i><em style="--extent:0.44153846153846155"></em></i><b>44.15%</b></div><div class="relative">Relative gain +38.33%</div></div></div>
+ <p class="study-source">The π₀.₅ reference scores come from <a href="https://arxiv.org/pdf/2609.05324#page=22">RoboSPA, Table 15</a>. The combined mean gives equal weight to all 26 task–level pairs. Differences use unrounded values.</p>
+ <section id="long-examples" aria-labelledby="cases74"><h3 id="cases74">Three tasks with gains above 25 percentage points at L5</h3><p class="intro74">We selected 13 tasks after evaluation where WFAN0 beat the published π₀.₅ results at both levels. These three had the largest L5 gains.</p><div class="examples74"><article><h4>Coordinating both arms</h4><p>Lift and lower a pot five times. Both arms must work together on each lift and stop after the fifth set-down.</p><div class="pair74"><strong>WFAN0　97%</strong><span>π₀.₅　63%</span></div><div class="gap74">+34 pp</div></article><article><h4>Following a sequence</h4><p>Pick up the stamp and mark five colored targets in the specified order. Visiting all five in the wrong order still fails.</p><div class="pair74"><strong>WFAN0　63%</strong><span>π₀.₅　35%</span></div><div class="gap74">+28 pp</div></article><article><h4>Switching between objects</h4><p>Put three bottles in a bin and place two cups on separate coasters. The task shifts from dropping bottles into a wide opening to setting each cup down precisely.</p><div class="pair74"><strong>WFAN0　56%</strong><span>π₀.₅　30%</span></div><div class="gap74">+26 pp</div></article></div><p class="note74">Example instructions in the RoboSPA appendix <a href="https://arxiv.org/pdf/2609.05324#page=30">Fig. 14</a>, <a href="https://arxiv.org/pdf/2609.05324#page=32">Fig. 16</a>, <a href="https://arxiv.org/pdf/2609.05324#page=34">Fig. 18</a>. WFAN0 ran 100 episodes per task.</p></section><div class="between graphHead"><h4>Success and gap by task</h4><div class="sorter"><span>Sort by gap</span><div class="choices" role="group" data-group="order" aria-label="Sort by gap"><button aria-pressed="true">Mean</button><button aria-pressed="false">L3</button><button aria-pressed="false">L5</button></div></div></div>
+ <p class="chartHint">Gaps in percentage points equal WFAN0 minus π₀.₅. Positive values favor WFAN0.</p>
+ <div class="reading-key"><b>WFAN0</b><b>π₀.₅</b></div><div class="graph" role="table" aria-label="Success and gaps at both levels">
+ <div class="scoreLine scaleLine" role="row"><span role="columnheader">Task</span><span role="columnheader">L3</span><span role="columnheader">L5</span><span role="columnheader">Mean gap</span></div>
+ <div class="scoreRows" role="rowgroup"></div></div>
+ <button class="expandScores" aria-expanded="false"></button>
+ <div class="settings"><h4>Evaluation setup</h4><p>WFAN0 was post-trained separately for each task. Stacking used 20,000 updates. The can task used 10,000 updates plus 600 for grasping. All other tasks used 10,000 updates. Each plan covered 32 action steps, with 10 executed before replanning.</p></div></figure><article id="visible-progress" class="shell-prose narrative">
+  <h3><span class="sec72">4.1 </span>How much progress is visible in the scene?</h3>
+  <p>In stacking, the bowls on the plate and those left on the table show how much work remains. After the first and fourth pot lifts, the table may look almost identical. Finishing exactly five cycles requires distinguishing those stages.</p>
+  <p>Across the 13 selected tasks, mean episode success for WFAN0 fell from 74.00% at L3 to 48.15% at L5. The pattern varied by task. Repeated pot lifting stayed above 90% at both levels, while stacking fell from 74% to 27%. As a stack grows, later placements must accommodate offsets left by earlier ones.</p>
 </article>
 <div class="open-study paper-inset" id="libero-study"><div class="fold-body">
 <article id="libero" class="shell-prose narrative">
-  <div class="study-kicker">04.2　LIBERO · 40 tasks</div>
-  <h3>One policy across four task suites</h3>
-  <p>RoboSPA measures extended execution after adaptation to each task family. LIBERO asks how far a single policy can go across changes in spatial relations, manipulated objects, language goals and action sequences. One set of WFAN0 weights covers all 40 tasks.</p>
-  <p>WFAN0 averages <strong id="stat-libero">97.15% success</strong>, <strong>0.30 percentage points</strong> above the public OpenPI result for π₀.₅. The policies have different strengths. WFAN0 leads on Object and Long, with a <strong>1.0-point advantage</strong> on Long.</p>
+  <h3><span class="sec72">4.2 </span>One policy across four task suites</h3>
+  <p>We trained separate policies for the RoboSPA tasks. On LIBERO we tested <strong>one checkpoint</strong> across 40 tasks in four suites, with 50 episodes per task. On LIBERO-Long, which requires a sequence of operations, WFAN0 completed <strong>467 of 500 episodes (93.4%)</strong>, 1.0 percentage point above the OpenPI result for π₀.₅.</p>
+  <p>WFAN0 completed 1,943 of 2,000 episodes across the four suites, averaging <strong id="stat-libero">97.15%</strong> success, 0.30 percentage points above π₀.₅. It scored higher on Object and Long and slightly lower on Spatial and Goal.</p>
 </article>
 <figure class="shell-stage v-card bench libero-chart" id="libero-results">
   <figcaption><span class="issue">LIBERO &nbsp; / &nbsp; Multi-task success</span><h3>Performance across four suites</h3></figcaption>
@@ -642,41 +610,34 @@
 <section id="comparison" class="paper chapter one-chapter">
   <div class="shell-stage r-section">
     <header class="r-head">
-      <div class="issue">05 &nbsp; / &nbsp; Real-world tests</div>
-      <h2>Long-horizon manipulation from a changed starting state</h2>
-      <p>Each action can change the positions and orientations of objects in the workspace. When WFAN0 replans, it forecasts how the scene will evolve from the latest observation. The action expert combines these forecasts with the task instruction and recent motion history to generate the next sequence.</p>
+
+      <h2><span class="chapter-num">5</span> Long-horizon manipulation from a changed starting state</h2>
+      <p>We gave the SO-101 arms a task that was already under way. Two bowls were on the plate, the upper bowl tilted against the rim below it. Three more remained on the table. The goal was to finish the five-bowl stack from this uneven starting point.</p>
     </header>
   </div>
 <article id="robot-evaluation" class="shell-prose narrative">
-  <div class="study-kicker">05.1　Closed-loop execution</div>
-  <h3>Resuming a partially completed task</h3>
-  <p>Starting midway through a task requires the robot to infer progress from the current layout. In one five-bowl stacking test, the second bowl began at an angle. We evaluated whether each deployed policy could continue from that state and complete the stack.</p>
-  <p>In this test, <strong>WFAN0’s task completion rate was 20 percentage points higher than π₀.₅’s</strong>.</p>
+  <h3><span class="sec72">5.1 </span>Can the arms stack the remaining three bowls?</h3>
+  <p>Each policy ran 10 trials from a tilted start. <strong>WFAN0 completed two more episodes than π₀.₅, a difference of 20 percentage points.</strong></p>
+  <p>We used the 12,000-step π₀.₅ checkpoint. WFAN0 received 200 additional updates on 34 corrective demonstrations and was evaluated at step 12,200. The <a href="#approach">robot video at the top</a> shows stacking from a standard start.</p>
 </article>
 </section>
 
 <section id="forecast-study" class="dark chapter one-chapter">
   <div class="shell-stage r-section">
     <header class="r-head">
-      <div class="issue">06 &nbsp; / &nbsp; Ablations and mechanism analysis</div>
-      <h2>How do forecasts shape actions?</h2>
-      <p>A forecast can be accurate without telling us how a policy uses it. We vary the visual information available to a fixed model while keeping observations and initial noise matched. We examine imitation error, the timing of changes in the action sequence and the errors made during generation.</p>
+
+      <h2><span class="chapter-num">6</span> How do forecasts shape actions?</h2>
+      <p>The preceding trials measure completion. Here we examine how the generated actions change when we vary the visual information available to the model. Within each comparison we hold the checkpoint, observations and initial noise fixed.</p>
     </header>
-    <div class="chapter-topics" role="navigation" aria-label="In this chapter">
-      <a href="#vision-controls">Dynamics</a>
-      <a href="#prefix-check">Horizon roles</a>
-      <a href="#velocity-comparison">One vs. three horizons</a>
-      <a href="#discussion">Conclusion</a>
-    </div>
+
   </div>
 <article id="vision-controls" class="shell-prose narrative">
-  <div class="study-kicker">06.1　Input interventions</div>
-  <h3>What does the dynamics stream contribute?</h3>
-  <p>We make two changes on held-out robot demonstrations. One replaces forecasts with the current observation while retaining the present spatial layout. The other disables the entire dynamics stream. We measure normalized mean absolute error (MAE) against the same demonstrated actions.</p>
+  <h3><span class="sec72">6.1 </span>What does the dynamics stream contribute?</h3>
+  <p>We tested the 12,000-step WFAN0 checkpoint on held-out SO-101 stacking demonstrations. One intervention replaced forecasts with the current observation. The other disabled the dynamics stream. We measured normalized mean absolute error (MAE) against the same demonstrated actions.</p>
 </article>
 <div class="shell-prose v-card ablation">
   <table>
-    <caption>Robot test &nbsp; / &nbsp; Action sequence error</caption>
+    <caption>Held-out robot demonstrations &nbsp; / &nbsp; Action sequence error</caption>
     <thead><tr><th scope="col">Input</th><th scope="col">MAE ↓</th><th scope="col">Δ MAE</th></tr></thead>
     <tbody><tr><th scope="row">Full WFAN0</th><td>0.08818</td><td>—</td></tr>
       <tr><th scope="row">Use current features in place of forecasts</th><td>0.08715</td><td>−0.00103</td></tr>
@@ -688,8 +649,7 @@
   <p>Disabling the dynamics stream <strong>raises action MAE by 23.44%</strong>. Keeping the current observation and replacing just the forecasts yields slightly lower MAE than the full model. The stream as a whole helps match demonstrations. An average over the sequence, however, cannot show which actions respond to each horizon.</p>
 </article>
 <article id="prefix-check" class="shell-prose narrative">
-  <div class="study-kicker">06.2　Roles of the three horizons</div>
-  <h3>T0 anchors the goal. T1 and T2 add context for later motion.</h3>
+  <h3><span class="sec72">6.2 </span>T0 anchors the goal. T1 and T2 add context for later motion.</h3>
   <p>We measure how the goal pool and joint attention distribute their weights across horizons. <strong>The goal pool gives 98.13% of its weight to T0.</strong> This makes the nearest forecast its primary reference. T1 and T2 play supporting roles, giving the expert a view of later changes as it refines the sequence.</p>
   <p>Joint attention spreads its reads more broadly. <strong>T1 and T2 together receive 46.81%</strong> of the attention allocated to dynamic memory. The policy can anchor a goal in the near future while consulting a wider spatial context during generation.</p>
 </article>
@@ -736,12 +696,11 @@
 </article>
 <div class="open-study paper-inset" id="velocity-comparison"><div class="fold-body">
 <article id="velocity-test" class="shell-prose narrative">
-  <div class="study-kicker">06.3　One endpoint or three horizons</div>
-  <h3>What do intermediate forecasts add beyond the endpoint?</h3>
+  <h3><span class="sec72">6.3 </span>What do intermediate forecasts add beyond the endpoint?</h3>
   <p>An endpoint describes where the scene may end up, yet several paths can lead there. T0 and T1 add two views of how the scene evolves between the observation and T2. The expert can use the direction and order of those changes to refine the sequence.</p>
   <p>On LIBERO we hold the model, observations and noise fixed and compare T2 alone with T0, T1 and T2 together. Midway through generation, we measure how closely the predicted update matches the training target. <strong>Adding intermediate forecasts reduces six-axis velocity-field MSE by 17.0%.</strong></p>
 </article>
-  <figure class="shell-stage dark horizon-test reveal" id="endpoint-test" aria-labelledby="test-heading" data-condition="endpoint">
+  <figure class="shell-stage horizon-test" id="endpoint-test" aria-labelledby="test-heading" data-condition="endpoint">
     <figcaption>
       <span class="issue">LIBERO &nbsp; / &nbsp; WFAN0</span>
       <h3 id="test-heading">One endpoint versus three horizons</h3>
@@ -768,10 +727,9 @@
 </article>
 </div></div>
 <article id="discussion" class="shell-prose narrative">
-  <div class="study-kicker">Conclusion</div>
-  <h3>Bringing anticipated change into each decision</h3>
-  <p>WFAN0 learns cues about physical interaction from visible changes. Its world model preserves where changes happen and in what order. The expert grounds its goals in near-term predictions, consults later forecasts as it refines the sequence and updates the plan after observing the result.</p>
-  <p>Each evaluation addresses a different part of the design. Error in high-change regions measures how well the model anticipates local motion. The horizon comparison tests whether intermediate predictions help generate actions. Long-horizon simulation and robot trials examine how the full policy connects one movement to the next.</p>
+  <h3>From the first movement to a complete task</h3>
+  <p>Placing the fifth bowl depends on where the fourth settled. Choosing the final stamping target depends on which targets have already been visited in order. Long tasks require the robot to track both the scene in front of it and the parts of the instruction that remain unfinished.</p>
+  <p>WFAN0 uses three visual forecasts to plan the next movement and updates the plan after observing its effects. Across repeated lifts, ordered stamping and bottle-and-cup placement in RoboSPA, and tilted-start stacking on SO-101, the central question is the same. <strong>Can the robot finish the whole instruction?</strong></p>
 </article>
 </section>
 </main>

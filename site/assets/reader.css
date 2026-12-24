@@ -2,9 +2,9 @@
 .reader,
 .reader .dark,
 .reader :is(.dark-inset > .fold-body, #heatmap-replay, .lineage, #showcase) {
-  --body-copy: #d6e0ee;
-  --fine: #8fa3bf;
-  --rule: #1e3252;
+  --body-copy: #dae3ea;
+  --fine: #8fa9bf;
+  --rule: #1f3a51;
   --marker: var(--accent);
   --horizon-near: var(--cyan-300);
   --sky: var(--stream-d);
@@ -12,11 +12,11 @@
 .reader .paper,
 .paper,
 .reader .notes-main {
-  --body-copy: #2b3a4e;
-  --fine: #5b6b82;
-  --rule: #dce5f2;
+  --body-copy: #2b3e4e;
+  --fine: #5b7082;
+  --rule: #e1e8ed;
   --marker: var(--blue-700);
-  --horizon-near: #0d9488;
+  --horizon-near: #2d6674;
 }
 .reader .r-section {padding-block:clamp(52px,5vw,78px)}
 .reader .r-section .shell-stage .shell-stage {width:100%}

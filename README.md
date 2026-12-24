@@ -1,12 +1,18 @@
-# WFAN0 · 双语单页技术报告
+# WFAN0 · 视觉预测驱动的双臂长程操作
 
-## V2 本地工作版
+[中文技术报告](https://abyssiphix.github.io/WFAN0/zh/) · [English report](https://abyssiphix.github.io/WFAN0/)
 
-直接打开[中文报告](site/zh/index.html)或[英文报告](site/index.html)。运行 `node preview.mjs` 可在本机预览[中文版](http://127.0.0.1:4173/zh/)和[英文版](http://127.0.0.1:4173/en/)。
+## v7.5
 
-V2 使用 `site/assets/report-v2.js`、`site/assets/report-v2.css` 和 `site/assets/media/report-v2/`。修改结果后运行 `node tools/verify-reader.mjs` 核对两种语言、数据来源和图表。RoboSPA 在 L3 和 L5 各自对 14 个任务族等权平均。
+从[五碗叠放与视觉预测](https://abyssiphix.github.io/WFAN0/zh/#films)开始，可以切换仿真回放、真机录像和三个预测时刻，或在[框架图](https://abyssiphix.github.io/WFAN0/zh/#framework)中分别查看时间目标池与联合注意力如何使用动态记忆。
 
-用 `node tools/export-reader.mjs ../WFAN0-reader` 将中英文页面、图表和媒体复制到一个新目录，再压缩该目录即可离线阅读。完整的 `site/` 还存放旧版数据和研究素材，离线阅读包只收录新版所用文件。V1 保存在本地标签 `report-v1-20261219`。
+[第 4 节](https://abyssiphix.github.io/WFAN0/zh/#robospa-study)展示评测后选出的 13 项 RoboSPA 长程任务。它们在 L3 和 L5 上均领先公开的 π₀.₅ 结果。各档均值仅涵盖这 13 项，两档平均按 26 组结果等权计算。逐项数据位于 `site/assets/edition.js`。V2 的 14 项统计保存在历史数据文件中，两个版本的任务集合不同。
+
+### 本地预览与检查
+
+- 直接打开 [中文](site/zh/index.html) 或 [英文](site/index.html) 页面，或运行 `node preview.mjs` 预览[中文版](http://127.0.0.1:4173/zh/)和[英文版](http://127.0.0.1:4173/en/)。
+- 运行 `node tools/verify-reader.mjs` 检查双语页面、媒体引用、实验数据和图表汇总。
+- 运行 `node tools/export-reader.mjs ../WFAN0-reader` 将阅读所需文件导出到一个新目录。保留目录结构即可离线浏览。
 
 <details>
 <summary>V1 存档说明及历史维护记录</summary>

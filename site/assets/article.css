@@ -1,0 +1,127 @@
+/* Compact typesetting for WFAN0. Content columns share a centerline. */
+html:root{scroll-behavior:auto!important;scroll-padding-top:0!important;--anchor-offset:0px}
+html body.reader.study-long{
+ --page:min(920px,calc(100% - 36px));--reading-width:min(710px,calc(100% - 36px));
+ --sans:Arial,"PingFang SC","Microsoft YaHei",sans-serif;--mono:var(--sans);
+ --pine:#294d68;--carbon:#20262b;--gray:#53606a;--text:#22282e;--rule:#d7dfe4;--cream:#f6f8fa;
+ --blue:var(--pine);--teal:#426886;--accent:var(--pine);--select:var(--pine);--anchor-offset:0px;
+ font:400 16px/1.56 var(--sans);padding:0;margin:0;background:#fff
+}
+html body #main [id]{scroll-margin-top:20px!important}
+html body #main :is(#approach,.chapter){scroll-margin-top:0!important}
+body #main :is(.gain-chart .gain-row i,.libero-chart .rail i,.mix .mixture,#five-bowls,.cover-copy,.graph .item *,.measure em){animation:none!important}
+body #main :is(a,button){transition:none!important;text-decoration:none}
+body #main :is(a,button):focus-visible{outline:2px solid #255676;outline-offset:3px}
+body #main :is(.narrative,.rationale-copy,.study-source,.r-caption) a{color:#235d85;text-decoration:none}
+body #main :is(.narrative,.rationale-copy,.study-source,.r-caption) a:hover{text-decoration:underline}
+html body.study-long #main #approach{
+ display:block;margin:0;padding:42px 0 0;width:100%;min-height:0;height:auto;overflow:visible;background:white;color:var(--carbon)
+}
+#main #approach:before,#main #approach:after{display:none}
+.title72{display:block;text-align:center;margin:0 auto 29px;width:var(--page)}
+html body.study-long #main #approach #hero-title{font:700 clamp(26px,3.1vw,35px)/1.28 var(--sans);letter-spacing:0;max-width:none;color:var(--pine);margin:0 auto}
+html body.study-long #main #approach #hero-title span{display:inline}
+html body.study-long #main #approach .hero-name:after{content:"";display:none}
+html body.study-long #main #approach .hero-subject:before{content:"：";font-weight:500}
+html body.study-long #main #approach .hero-subject:lang(en):before{content:": "}
+.credit72,.index72,.index72 nav,.index72 .language-switch{display:flex;justify-content:center;align-items:center;flex-wrap:wrap}
+.credit72{font:400 14px/1.4 var(--sans);column-gap:18px;row-gap:6px;margin:15px auto;color:#465664}
+#main .credit72 .site-brand{position:static;display:block;width:133px;height:auto;color:#233745;padding:0;margin:0}
+.credit72 .site-brand svg{display:block;width:100%;height:auto}
+.index72{gap:9px 24px;margin-top:18px}
+#main #approach .index72 nav{position:static;gap:8px 20px;padding:0;border:0;background:none;overflow:visible}
+#main #approach .index72 a{font:400 14px/1.4 var(--sans);letter-spacing:0;color:#245879;background:white;border:0;min-height:0;padding:1px;box-shadow:none;white-space:nowrap}
+#main #approach .index72 a:hover{text-decoration:underline}
+#main #approach .index72 .language-switch{background:none;border:none;gap:10px;padding:0}
+#main #approach .index72 .language-switch a[aria-current]{color:#313841;font-weight:600}
+#main #approach .gallery72{width:min(100% - 32px,1472px);margin:0 auto}
+.rail72{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;overscroll-behavior-inline:contain}
+.rail72::-webkit-scrollbar{display:none}
+html body.study-long #main #approach .rail72 .clip72{scroll-snap-align:start;display:block;position:relative;flex:0 0 calc((100% - 32px)/3);width:auto;max-width:none;min-width:0;margin:0;padding:0;border:0;box-shadow:none;background:none;color:var(--carbon)}
+.clip-view{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#f6f7f8}
+html body #main #approach .clip72 .clip-view :is(.take-screen,video){display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;border-radius:0;box-shadow:none;margin:0;background:#fff}
+html body #main #approach .clip72 .clip-view:fullscreen :is(.take-screen,video){background:#000}
+html body.study-long #main #approach .clip72 .clip-view .take-controls:not([hidden]){
+ display:flex;position:absolute;inset:auto 0 0;align-items:center;opacity:0;gap:6px;padding:12px 8px 5px;background:linear-gradient(transparent,#101a25bb);border-radius:0;z-index:3
+}
+html body.study-long #main #approach .clip72 .clip-view:is(:hover,:focus-within,:fullscreen) .take-controls:not([hidden]),
+html body.study-long #main #approach .clip72 .clip-view .take-controls:has([data-paused=true]):not([hidden]){opacity:1}
+#main #approach .clip72 .take-controls input{width:0;min-width:0;flex:1;accent-color:white}
+#main #approach .clip72 .take-controls span{font:12px/1.4 var(--sans);color:white}
+#main #approach .clip72 .take-controls button{width:30px;height:30px;min-width:30px;background:none}
+html body.study-long #main #approach .clip72 figcaption{display:block;margin:9px auto 0;padding:0;text-align:center;font:500 14px/1.4 var(--sans);color:var(--carbon);max-width:none}
+html body.study-long #main #approach .clip72 :is(.clip-info,#take-points){display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;text-align:center;min-height:24px;width:100%;margin:2px auto 0;line-height:1.4;color:var(--gray);font-size:13px}
+html body.study-long #main #approach .clip72 #take-points button{min-height:24px;display:flex;gap:3px;font:400 12px/1.35 var(--sans);margin:0 5px;box-shadow:none;padding:0;white-space:nowrap}
+html body.study-long #main #approach .clip72 #take-points button span{font:inherit;color:#2a5f82}
+#main #approach .clip-info a{color:#2a5f82}
+#main #approach .clip-info a:hover{text-decoration:underline}
+.turn72{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px auto 0;font:400 13px/1 var(--sans);color:#505962;font-variant-numeric:tabular-nums}
+#main .turn72 button{display:grid;place-items:center;width:46px;height:38px;color:#242e37;background:none;font:400 27px/1 Arial;border:0;box-shadow:none;padding:0}
+#main .turn72 button:disabled{color:#b0b8be;cursor:default}
+#main .turn72 button:enabled:hover{color:#28648e}
+#main .turn72 span{min-width:50px;text-align:center}
+html body.study-long #main #approach .abstract72{width:var(--reading-width);margin:34px auto 0;font:400 16px/1.58 var(--sans);text-align:justify;color:var(--text)}
+/* Heading rhythm and figure sizes */
+html body.study-long #main #motivation{padding:30px 0 0}
+html body.study-long #main>section.chapter{padding:44px 0 0}
+html body.study-long #main :is(.r-head,.model-opening,.rationale-layout header){max-width:710px;margin:0 auto 14px;text-align:center}
+html body.study-long #main :is(.model-opening,.r-head,.rationale-layout) h2{font:700 clamp(21px,2.2vw,25px)/1.35 var(--sans);text-align:center;margin:0 auto 15px;color:var(--pine);text-wrap:balance}
+html body.study-long #main :is(.r-head,.model-opening,.narrative,.rationale-layout,.sequence,.study-heading,.settings) p{font:400 16px/1.58 var(--sans);color:var(--text);text-align:justify;margin-top:0;margin-bottom:12px;letter-spacing:normal}
+html body.study-long #main :is(.r-head,.model-opening,.narrative,.rationale-layout,.sequence,.study-heading,.settings) p:lang(en),html body.study-long #main #approach .abstract72:lang(en){text-align:left;line-height:1.52}
+html body.study-long #main .narrative{width:var(--reading-width);margin:26px auto 0}
+html body.study-long #main :is(.narrative,.sequence,.study-heading,.v-card,#endpoint-test,#research-boards,#frames) h3,html body.study-long #main #heatmap-replay .media-label{font:650 18px/1.46 var(--sans);text-align:left;letter-spacing:0;margin:0 auto 9px;color:var(--carbon)}
+.sec72{font-weight:600;margin-right:.4em;color:var(--pine)}
+html body.study-long #main :is(.narrative,.rationale-layout,.r-head) strong{font-weight:650;color:inherit}
+html body.study-long #main :is(#execution-cycle,#heatmap-replay,#frames,#research-boards,#endpoint-test,.v-card,#framework,.sequence,.results-study){margin:30px auto;width:var(--page);border-radius:0;box-shadow:none}
+html body.study-long #main #framework{width:min(1080px,calc(100% - 36px))}
+html body.study-long #main #framework figcaption{position:static;padding-bottom:10px;box-shadow:none}
+html body.study-long #main #framework .map-wide{background:#fff;border:0}
+html body.study-long #main .open-study .fold-body{margin:24px auto}
+html body.study-long #main .v-card.ablation{width:var(--reading-width)}
+html body.study-long #main .v-card .r-caption,html body.study-long #main .sequence .sequence-note{font:400 14px/1.5 var(--sans);color:var(--gray);margin-top:9px}
+html body.study-long #main .sequence .sequence-note{text-align:center}
+#main .sequence>h3,#main .sequence>p,#main .results-study .study-heading{max-width:710px}
+html body.study-long #main .results-study .lead-gap{font-size:23px}
+html body.study-long #main .results-study .aggregate{margin-top:16px;padding-block:16px}
+html body.study-long #main :is(.v-card,#endpoint-test,#research-boards,#frames) .issue{color:var(--gray);font:400 13px/1.42 var(--sans);letter-spacing:0}
+html body.study-long #main :is(#framework,#heatmap-replay,#frames,#showcase,#execution-cycle,#endpoint-test,#prefix-plot) :is(.switches,.heat-lens,.z5-keyframes,.loop-buttons,.plate-controls) button{font-size:13px;min-height:32px;padding-block:5px;letter-spacing:normal}
+html body.study-long #main :is(.switches,.heat-lens,.z5-keyframes,.loop-buttons,.choices) button[aria-pressed=true],html body.study-long #main #cycle-play{background:var(--pine)!important;border-color:var(--pine)!important;color:white!important}
+@media(max-width:1050px){html body.study-long #main #approach .rail72 .clip72{flex-basis:calc((100% - 16px)/2)}}
+@media(max-width:720px){
+ html body.study-long #main #approach{padding-top:26px}
+ html body.study-long #main #approach .rail72 .clip72{flex-basis:100%}
+ html body.study-long #main #approach #hero-title span{display:block;font-size:23px}
+ html body.study-long #main #approach .hero-subject:before,html body.study-long #main #approach .hero-subject:lang(en):before{content:none}
+ html body.study-long #main #approach #hero-title .hero-name{font-size:29px}
+ .credit72{font-size:12px;gap:10px}
+ #main .credit72 .site-brand{width:112px}
+ #main #approach .index72 nav{gap:5px 12px}
+ #main #approach .index72 a{font-size:13px}
+ .index72{margin-top:12px;gap:8px}
+ .title72{margin-bottom:17px}
+ html body.study-long #main .results-study .aggregate{padding:0}
+ html body.study-long #main>section.chapter{padding-top:32px}
+ html body.study-long #main :is(.r-head,.model-opening,.narrative,.rationale-layout,.sequence,.study-heading,.settings) p,html body.study-long #main #approach .abstract72{line-height:1.62;font-size:15px}
+ html body.study-long #main #approach .abstract72{margin-top:20px}
+ .turn72{margin-top:5px}
+}
+@media(hover:none){html body.study-long #main #approach .clip72 .clip-view .take-controls:not([hidden]){opacity:1}}
+html body.reader.study-long #main #libero-results .bench-summary strong,html body.reader.study-long #main #endpoint-test #condition-mse{font:600 clamp(28px,3vw,34px)/1.3 var(--sans);letter-spacing:0;margin:7px 0;color:var(--pine)}
+html body.reader.study-long #main #libero-results .bench-summary strong em{font:inherit}
+html body.reader.study-long #main #execution-cycle #phase-name{font:600 20px/1.4 var(--sans)}
+html body.reader.study-long #main #execution-cycle .loop-buttons :is(#cycle-step,#cycle-reset,#cycle-play){border-radius:3px;padding:5px 10px;box-shadow:none}
+html body.reader.study-long #main #execution-cycle .loop-buttons :is(#cycle-step,#cycle-reset){background:white;border:1px solid #bdc8d1}
+html body.reader.study-long #main #execution-cycle .loop-buttons :is(#cycle-step,#cycle-reset):hover{background:#f4f7fa}
+html body.reader.study-long #main #approach .clip72 #take-points button:hover{color:#16436a;text-decoration:underline}
+@media(max-width:560px){html body.reader.study-long #main .narrative h3{font-size:17px;text-wrap:balance}}
+
+html body.study-long #main #approach .rail72 #five-bowls{order:0}
+html body.reader.study-long #main .chapter,html body.reader.study-long #main .narrative{--reading-width:min(710px,calc(100% - 36px))}
+html body.reader.study-long #main .narrative{width:min(710px,calc(100% - 36px));margin:25px auto 0}
+html body.reader.study-long #main :is(.r-head,.model-opening,.rationale-layout,.narrative) p:lang(zh){line-height:1.58}
+html body.reader.study-long #main #motivation h2{font:700 clamp(21px,2.2vw,25px)/1.35 var(--sans);letter-spacing:0}
+html body.reader.study-long #main .r-section{padding-bottom:0}
+html body.reader.study-long #main #later-share{font:600 32px/1.22 var(--sans);letter-spacing:normal;color:var(--pine)}
+html body.reader.study-long #main .chapter-num{font:inherit;color:inherit}
+html body.reader.study-long #main #approach .rail72 .clip72 .clip-view .take-controls button:last-child:before{clip-path:none;background:transparent url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 7V1H7M13 1H19V7M19 13V19H13M7 19H1V13' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(max-width:720px){html body.reader.study-long #main :is(.r-head,.model-opening,.rationale-layout,.narrative) p:lang(zh){line-height:1.62}}

@@ -99,7 +99,7 @@ const theme=Object.fromEntries([...sharedStyles.matchAll(/(--[\w-]+)\s*:\s*([^;{
 assert.equal(Object.keys(theme).filter(k=>/^--navy-\d+$/.test(k)).length,19);
 assert.equal(theme['--paper-card'],'var(--navy-25)');
 assert.equal(theme['--navy-25'],'#ffffff');
-assert.equal(theme['--navy-200'],'#eef2f8');
+assert.equal(theme['--navy-200'],'#f0f3f6');
 
 // Reader checks are separate from the archived experiments above.
 const {libero_intervention:lib, frozen_libero:frozen, libero_reference:reference} = data.report_study;
@@ -111,17 +111,38 @@ const sixAxis = (100*(1-lib.mse.full/lib.mse.endpoint)).toFixed(1);
 const percent = n => n.toFixed(2)+'%';
 const mae = key => data.step12000.z2[key].action_mae.estimate;
 const js=load('assets/report-v2.js');
-new vm.Script(js);
+const edition = load('assets/edition.js');
+for(const source of [js,edition,load('assets/film.js')]) new vm.Script(source);
+
+// v7.5 reports a post-evaluation subset, separate from the 14 archived results.
+// Eight rows overlap. The other five come from the supplied bilingual score table.
+const selected = JSON.parse(edition.match(/const taskScores\s*=\s*(\[[\s\S]*?\]);/)[1]);
+assert.equal(selected.length,13);
+for(const i of [0,1])assert.equal(new Set(selected.map(row=>row[i])).size,13);
+for(const [zh,en,w3,w5,p3,p5] of selected){
+  assert.ok(zh && en && w3>p3 && w5>p5,zh);
+  assert.ok([w3,w5,p3,p5].every(x=>Number.isInteger(x)&&x>=0&&x<=100));
+}
+for(const [i,row] of selected.slice(0,8).entries()){
+  assert.deepEqual(row.slice(2),[...families[i].wfan,...families[i].pi05],row[0]);
+}
+const meanColumn = i=>avg(selected.map(row=>row[i]));
+const overall = [meanColumn(2),meanColumn(3),meanColumn(4),meanColumn(5)];
+const [w3,w5,p3,p5] = overall;
+const summaries = [[w3,p3],[w5,p5],[avg([w3,w5]),avg([p3,p5])]];
+assert.deepEqual(summaries.map(([w,p])=>(w-p).toFixed(2)),['21.62','12.23','16.92']);
+const topL5=selected.map(row=>row[3]-row[5]).sort((a,b)=>b-a).slice(0,3);
+assert.deepEqual(topL5,[34,28,26]);
 const staticAssets=new Set(readerFiles);
 assert.equal(readerFiles.length,staticAssets.size);
 for (const file of readerFiles) {
   assert.ok(fs.statSync(path.join(root,file)).size>0,file);
-  assert.doesNotMatch(file,/\.json$|data\.js|attention.*\.js|12000|12200|z5_step|so101/i);
+  assert.doesNotMatch(file,/\.json$|data\.js|attention.*\.js|12000|12200|z5_step/i);
 }
 for (const [key,value] of Object.entries({full:lib.mse.full, endpoint:lib.mse.endpoint})) {
   assert.ok(js.includes(key+':'+value.toFixed(4)));
 }
-const oldUI=/SO[- ]?101|0\.7964|0\.470[56]|(?:0\.[48]|1\.6)\s*(?:s\b|sec|秒)|(?:0\.4、0\.8)|0\.05i|P\s*[−-]\s*C|checkpoint|12,?000 步|12,?200 步|附录|跨本体训练|技术基础与待验证贡献|0\.08699|0\.00042|共享目标与移除|目标池干预|配对场景中的条件落位|逐项留出|leave.one.out|单帧条件落位|计算细节|已核对|未核验|未补齐|待验证|叠碗示意|0\.99999705/i;
+const oldUI=/0\.7964|0\.470[56]|(?:0\.[48]|1\.6)\s*(?:s\b|sec|秒)|(?:0\.4、0\.8)|0\.05i|P\s*[−-]\s*C|技术附录|跨本体训练|技术基础与待验证贡献|0\.08699|0\.00042|共享目标与移除|目标池干预|配对场景中的条件落位|逐项留出|leave.one.out|单帧条件落位|计算细节|已核对|未核验|未补齐|待验证|叠碗示意|0\.99999705/i;
 assert.doesNotMatch(js,oldUI);
 const anchors=['approach','architecture','foresight','time-lab','results','comparison','forecast-study'];
 const aliases={mechanism:'architecture',evidence:'forecast-study',denoising:'execution-cycle',experiments:'forecast-study','technical-notes':'discussion'};
@@ -134,8 +155,8 @@ for(const language of ['','zh/']){
   pageIDs.push(ids);
   assert.deepEqual(ids.filter(id=>anchors.includes(id)),anchors);
   assert.equal((doc.match(/<h1\b/g)||[]).length,1);
-  assert.equal((doc.match(/<video\b/g)||[]).length,3);
-  assert.equal((doc.match(/<script\b/g)||[]).length,1);
+  assert.equal((doc.match(/<video\b/g)||[]).length,7);
+  assert.equal((doc.match(/<script\b/g)||[]).length,3);
   assert.doesNotMatch(text,oldUI);
   for(const [,href] of doc.matchAll(/(?:href|src|poster)="([^"]+)"/g)){
     if(href.startsWith('#'))assert.ok(ids.includes(href.slice(1)),'Missing '+href);
@@ -152,11 +173,18 @@ for(const language of ['','zh/']){
     'visual-evaluation','two-clocks','execution-cycle','robospa-study','libero-study','robot-evaluation',
     'attention','prefix-plot','velocity-comparison','discussion']) assert.ok(body.includes('id="'+id+'"'),id);
   const first=doc.slice(0,doc.indexOf('id="foresight"'));
-  const opener=first.slice(first.indexOf('id="five-bowls"'),first.indexOf('id="highlights"'));
-  assert.match(opener,/RoboSPA L5/);
-  assert.match(opener,/src="[^"]*\/robospa-five-bowls\.mp4"/);
-  assert.match(opener,/poster="[^"]*\/robospa-five-bowls\.jpg"/);
-  assert.doesNotMatch(opener,/2\.5×|take-rate|真机|实拍|wrist|robot test/i);
+  const gallery=first.slice(first.indexOf('id="films"'),first.indexOf('class="turn72"'));
+  const clips=[...gallery.matchAll(/<video\b[^>]*src="[^"]*\/([^"/]+)\.mp4" poster="[^"]*\/([^"/]+)\.jpg"/g)];
+  const expectedFilms=['robospa-five-bowls','five-bowls','t0','t1','t2'];
+  assert.deepEqual(clips.map(c=>c[1]),expectedFilms);
+  assert.deepEqual(clips.map(c=>c[2]),expectedFilms);
+  assert.match(gallery,/RoboSPA L5/);
+  assert.match(gallery,/SO-101/);
+  assert.deepEqual([...gallery.matchAll(/data-jump-lens="(\d+)"/g)].map(m=>m[1]),['0','1','2']);
+  assert.equal((doc.match(/data-map-layer=/g)||[]).length,5);
+  assert.ok(doc.includes('id="motion-toggle"'));
+  assert.ok(doc.includes('data-language="zh" href="'+(language?'index.html':'zh/index.html')+'"'));
+  assert.ok(doc.includes('data-language="en" href="'+(language?'../index.html':'index.html')+'"'));
   for(const source of [doc,js])assert.doesNotMatch(source,/to-heat|to-take|064115|开场实拍|opening recording/);
   const footer=doc.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
   assert.match(footer,/^\s*<a href="#approach">(?:回到顶部|Back to top) ↑<\/a>\s*$/);
@@ -170,25 +198,34 @@ for(const language of ['','zh/']){
   assert.doesNotMatch(vision,/data-robot-speed|1×|原速/);
   for(const h of data.step12000.z1.dense)assert.ok(vision.includes(percent(h.reduction.estimate)));
   const sim=doc.slice(doc.indexOf('id="results"'),doc.indexOf('id="comparison"'));
-  assert.doesNotMatch(sim,/44\.32%|38\.36%|5\.96|<video|<table|15 个任务族|15 task families|1,943|2,000|57 failures|训练步数|(?:training|[\d,]+) steps?\b/i);
-  assert.equal((sim.match(/class="bench-lines by-level"/g)||[]).length,1);
-  const panels=sim.split('class="bench-lines by-level"')[1].split('</figure>')[0].split('class="bench-pair"').slice(1);
-  assert.equal(panels.length,2);
-  for (const [i,level] of ['L3','L5'].entries()){
-    const score = name=>avg(families.map(item=>item[name][i]));
-    const our=score('wfan'), baseline=score('pi05');
-    assert.ok(panels[i].includes('>'+level+'<'));
-    for (const n of [our,baseline]) assert.ok(panels[i].includes(percent(n)),level+' mean '+n);
-    assert.ok(panels[i].includes('+'+(our-baseline).toFixed(2)+' '),level+' delta');
-    console.log(file,level,'n =',families.length,'WFAN0',percent(our),'π0.5',percent(baseline));
+  assert.doesNotMatch(sim,/44\.32%|38\.36%|5\.96|<video|<table|14 个任务族|14 task families|57 failures/i);
+  assert.equal((sim.match(/progress-\d\.jpg/g)||[]).length,5);
+  assert.match(sim,/评测后，我们选出|After evaluation, we selected/);
+  assert.match(sim,/以下均值仅统计这 13 项|averages below cover only these 13 tasks/);
+  for(const key of ['2,600','20,000','10,000','600','32','10','1,943','2,000','467','93.4%'])assert.ok(sim.includes(key),key);
+  const panels=sim.split('class="aggregate"')[1].split('class="study-source"')[0].split('class="summary-column"').slice(1);
+  assert.equal(panels.length,summaries.length);
+  for(const [i,[our,baseline]] of summaries.entries()){
+    const panel=panels[i], delta=our-baseline;
+    if(i<2)assert.ok(panel.includes('>L'+[3,5][i]+'<'));
+    for(const score of [our,baseline])assert.ok(panel.includes('>'+percent(score)+'<'),file+' mean '+score);
+    assert.ok(panel.includes('+'+delta.toFixed(2)+' '),file+' points');
+    assert.ok(panel.includes('+'+percent(100*delta/baseline)),file+' relative gain');
+    const lengths=[...panel.matchAll(/--extent:([\d.]+)/g)].map(m=>Number(m[1]));
+    assert.equal(lengths.length,2);
+    close(lengths[0],our/100);close(lengths[1],baseline/100);
   }
+  const examples=Array.from(sim.matchAll(/class="gap74">\+(\d+)/g),m=>Number(m[1]));
+  assert.deepEqual(examples,topL5);
+  console.log(file,'RoboSPA v7.5, selected tasks:',selected.length,'L3 / L5 / combined:',summaries.map(([w,p])=>percent(w)+' vs '+percent(p)).join(', '));
   for (const key of [percent(suiteMean),percent(reference.All),'40'])assert.ok(sim.includes(key),key);
   for (const s of data.libero.suites) assert.ok(sim.includes(s.success_percent.toFixed(1)+'%'));
   const robot=doc.slice(doc.indexOf('id="comparison"'),doc.indexOf('id="forecast-study"'));
   assert.ok(robot.includes(tilted.difference+' '));
   assert.doesNotMatch(doc,/robot-logs|handover-observation|plan-continuity|pilot-stats|05\.2\s|控制日志|control(?:ler)? logs/i);
   assert.doesNotMatch(robot,/29\.1%|32\.5%|35\.6%/);
-  assert.doesNotMatch(robot,/\b(?:57|13|34|130|400|530)\b|10 次|ten attempts|毫秒|95th|百分位数|r-caption/);
+  for(const key of ['SO-101',tilted.trialsPerPolicy,tilted.wfanAdditionalCorrectiveDemos,tilted.wfanAdditionalUpdates,
+    ...Object.values(tilted.checkpoints).map(n=>n.toLocaleString('en-US'))])assert.ok(robot.includes(String(key)),String(key));
   const study=doc.slice(doc.indexOf('id="forecast-study"'));
   for(const key of ['normal','erase_future','zero_d'])assert.ok(study.includes(mae(key).toFixed(5)));
   assert.equal((study.match(/<th scope="row">/g)||[]).length,3);
@@ -200,4 +237,4 @@ for(const language of ['','zh/']){
   }
 }
 assert.deepEqual(pageIDs[0],pageIDs[1]);
-console.log('Verified bilingual V2, RoboSPA opening, six chapters, benchmark means, robot evaluation, interventions, footer and offline media.');
+console.log('Verified bilingual v7.5, five opening films, six chapters, benchmark means, robot evaluation, interventions, footer and offline media.');

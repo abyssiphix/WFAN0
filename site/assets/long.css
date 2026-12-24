@@ -1,0 +1,24 @@
+html body.study-long #main #approach .abstract72.method74{margin-top:12px}
+#main #approach .abstract72 a,#main #long-examples a{color:#245879;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b8cbd8}
+#main #approach .abstract72 a:hover,#main #long-examples a:hover{text-decoration-color:currentColor}
+#main #long-examples{margin:38px auto 46px;width:100%;max-width:920px;color:var(--carbon);text-align:center}
+#main #robospa-study #long-examples #cases74{font:650 18px/1.5 var(--sans);margin:0 auto 9px;max-width:710px;text-wrap:balance}
+#main #long-examples .intro74{font:400 15px/1.58 var(--sans);margin:0 auto 22px;text-wrap:balance;max-width:710px}
+#main #long-examples .examples74{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--rule);padding:22px 0}
+#main #long-examples article{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:0 clamp(14px,1.6vw,23px)}
+#main #long-examples article+article{border-left:1px solid var(--rule)}
+#main #long-examples h4{color:var(--pine);font:650 16px/1.45 var(--sans);margin:0;text-wrap:balance}
+#main #long-examples article p{font:400 15px/1.62 var(--sans);color:var(--text);text-align:justify;margin:10px 0 17px}
+#main #long-examples article p:lang(en){text-align:left;line-height:1.48}
+#main #long-examples .pair74{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 15px;margin-top:auto;font:400 14px/1.5 var(--sans);color:#725c41;font-variant-numeric:tabular-nums}
+#main #long-examples .pair74 strong{color:var(--pine);font-weight:650}
+#main #long-examples .gap74{font:600 16px/1.5 var(--sans);color:var(--pine);margin-top:4px}
+#main #long-examples .note74{font:400 13px/1.6 var(--sans);color:var(--gray);margin:10px auto 0;text-wrap:balance}
+@media(max-width:740px){
+ #main #long-examples .examples74{display:block;padding-block:0}
+ #main #long-examples article{padding:15px 0}
+ #main #long-examples article+article{border-left:none;border-top:1px solid var(--rule)}
+ #main #long-examples article p{margin:6px auto 9px;text-align:center;text-wrap:balance;max-width:460px}
+ #main #long-examples .gap74{font-size:15px;margin-top:0}
+ #main #long-examples .intro74{margin-bottom:13px}
+}

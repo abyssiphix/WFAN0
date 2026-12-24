@@ -49,38 +49,6 @@
   $$('[data-language]').forEach(link => { link.dataset.baseHref=link.getAttribute('href'); });
   const languageLinks = () => $$('[data-language]').forEach(link=>link.setAttribute('href',link.dataset.baseHref+location.search+location.hash));
   languageLinks();window.addEventListener('hashchange',languageLinks);
-  let progressFrame=0;
-  const header=$('.site-header');
-  const chaptersInNav=$$('.site-header nav a').map(link=>({link,section:document.getElementById(link.hash.slice(1))}));
-  // Use the visible reading surface, including studies nested in a chapter.
-  // Hit testing ignores the off-screen contents of closed disclosures.
-  const lightSurfaces='.paper,.open-study.paper-inset,.paper-inset > .fold-body';
-  const surfaceSelector=lightSurfaces+',.dark,.dark-inset > .fold-body';
-  const rootStyle=getComputedStyle(document.documentElement);
-  const updateHeader=()=>{
-    if(!header?.getBoundingClientRect)return;
-    const edge=header.getBoundingClientRect().bottom;
-    // Probe just inside the anchor clearance as well as below the sticky bar.
-    const offset=parseFloat(rootStyle.getPropertyValue('--anchor-offset')) || 0;
-    const y=Math.min(innerHeight-1,Math.max(edge,offset)+2);
-    const surface=document.elementsFromPoint(innerWidth/2,y).find(node=>node.matches(surfaceSelector));
-    header.classList.toggle('is-on-paper',!!surface?.matches(lightSurfaces));
-    const readingLine=Math.max(edge+60,innerHeight*.23);
-    chaptersInNav.forEach(({link,section})=>{
-      const box=section?.getBoundingClientRect();
-      link.classList.toggle('active',!!box&&box.top<=readingLine&&box.bottom>readingLine);
-    });
-  };
-  const progress=()=>{progressFrame=0;updateHeader();const el=$('#reading-progress');if(!el)return;const full=document.documentElement.scrollHeight-innerHeight;el.style.width=`${full>0?clamp(scrollY/full*100,0,100):0}%`;};
-  const queueProgress=()=>{if(!progressFrame)progressFrame=requestAnimationFrame(progress)};
-  window.addEventListener('scroll',queueProgress,{passive:true});
-  window.addEventListener('resize',queueProgress);
-  window.addEventListener('pageshow',queueProgress);
-  document.addEventListener('toggle',queueProgress,true);
-  if(window.ResizeObserver)new ResizeObserver(queueProgress).observe(document.body);
-  progress();
-  const sectionsToReveal=$$('.reveal');
-  let reveal;
   function showAnchor(event){
     const target=document.getElementById(location.hash.slice(1));
     if (!target) return;
@@ -92,15 +60,7 @@
     if (wasClosed) requestAnimationFrame(()=>{
       if (target.id===location.hash.slice(1)) target.scrollIntoView({behavior:'instant',block:'start'});
     });
-    // The hash can change before a smooth scroll reaches the destination.
-    // Reveal the route and both viewports in one pass, including tall siblings.
-    const top=target?.getBoundingClientRect().top||0;
-    const limit=innerHeight+Math.max(0,top);
-    const ready=sectionsToReveal.filter(el=>el===target||el.contains(target)||el.getBoundingClientRect().top<=limit);
-    ready.forEach(el=>{
-      el.classList.add('visible','reveal-now');
-      reveal?.unobserve(el);
-    });
+    const top=target.getBoundingClientRect().top;
     // Avoid scrolling past entire chapters when following a distant reference.
     if(event?.type==='hashchange' && Math.abs(top)>2*innerHeight){
       target.scrollIntoView({behavior:'instant',block:'start'});
@@ -112,16 +72,6 @@
     showAnchor();
     document.documentElement.classList.add('anchors-ready');
   });
-  if ('IntersectionObserver' in window && !motion.matches) {
-    reveal=new IntersectionObserver(entries=>{
-      for(const entry of entries)if(entry.isIntersecting){
-        entry.target.classList.add('visible');
-        reveal.unobserve(entry.target);
-      }
-    },{threshold:0,rootMargin:'0px 0px -24px 0px'});
-    sectionsToReveal.forEach(el=>{if(!el.classList.contains('visible'))reveal.observe(el);});
-    document.documentElement.classList.add('reveal-ready');
-  }
   // A shared set of paths drives both the SVG and the compact disclosure list.
   const framework = $('#framework');
   if (framework) {
@@ -156,7 +106,10 @@
   }
 
   // Both players use the local timeline of their own video.
-  function bindRecording(video,id,chapters=[],autoStart=false){
+  function bindRecording(video,id,chapters=[]){
+    let visible=false, wanted=!motion.matches;
+    video.loop=true;
+    video.muted=true;
     const toggle=$('#'+id+'-play'), range=$('#'+id+'-progress'), expand=$('#'+id+'-expand');
     const time=$('#'+id+'-time');
     const timeLabel=t=>clock(t).replace(/^0/,'');
@@ -173,32 +126,40 @@
       if(Number.isFinite(video.duration) && video.duration>0 && +range.max!==video.duration) range.max=video.duration;
       range.value=seconds;
       showTime(seconds);
-      toggle.textContent=video.paused?say('播放','Play'):say('暂停','Pause');
+      toggle.dataset.paused=String(video.paused);
+      toggle.title=toggle.textContent=video.paused?say('播放','Play'):say('暂停','Pause');
       marks.forEach((b,i)=>{
         const next=chapters[i+1]?.time??Infinity;
         if(seconds>=chapters[i].time && seconds<next)b.setAttribute('aria-current','true');
         else b.removeAttribute('aria-current');
       });
     };
-    const start=()=>video.play().catch(refresh);
-    const flip=()=>{
-      autoStart=false;
-      if(video.paused)start();else video.pause();
+    const sync=()=>{
+      if(visible && wanted && !document.hidden)video.play().catch(refresh);
+      else video.pause();
     };
-    const jump=seconds=>{
-      autoStart=false;
-      video.pause();
+    const flip=()=>{
+      wanted=video.paused;
+      sync();
+    };
+    const jump=(seconds,playAfter=true)=>{
       if(!video.readyState && video.preload==='none')video.preload='metadata';
       video.currentTime=seconds;
+      if(playAfter){
+        wanted=true;
+        if(!visible)video.closest('.heat-crop,figure').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});
+      }
+      sync();
       refresh();
     };
     marks.forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.replayTime)));
-    range.addEventListener('input',()=>jump(+range.value));
+    range.addEventListener('input',()=>jump(+range.value,false));
     toggle.addEventListener('click',flip);
     video.addEventListener('click',()=>{if(!video.controls)flip();});
     ['loadstart','loadedmetadata','timeupdate','play','pause','seeked','ended'].forEach(event=>video.addEventListener(event,refresh));
-    const screen = id === 'take' ? video.closest('figure') : video;
+    const screen = id === 'heat' ? video : video.closest('.clip-view');
     const exitTitle=say('退出全屏','Exit full screen'), expandTitle=expand.textContent;
+    expand.title=expandTitle;
     if(!screen.requestFullscreen && !video.webkitEnterFullscreen)expand.hidden=true;
     expand.addEventListener('click',async()=>{
       if(document.fullscreenElement===screen) {
@@ -212,40 +173,35 @@
     });
     document.addEventListener('fullscreenchange',()=>{
       video.controls=document.fullscreenElement===video;
-      expand.textContent=document.fullscreenElement===screen?exitTitle:expandTitle;
+      expand.title=expand.textContent=document.fullscreenElement===screen?exitTitle:expandTitle;
     });
     video.addEventListener('webkitendfullscreen',()=>{video.controls=false;});
     video.controls=false;
     toggle.parentElement.hidden=false;
     refresh();
-    if(!autoStart)return jump;
-    const inView=visible=>{
-      if(!visible){video.pause();return;}
-      if(autoStart && !document.hidden && !motion.matches){
-        autoStart=false;
-        start();
-      }
+    const view=on=>{
+      if(!on && visible && !video.closest('.rail72'))wanted=!motion.matches;
+      visible=on;
+      sync();
     };
-    if('IntersectionObserver' in window)new IntersectionObserver(([e])=>inView(e.intersectionRatio>=.2),{threshold:.2}).observe(video);
-    else inView(true);
-    motion.addEventListener('change',()=>{if(motion.matches)video.pause();});
+    if('IntersectionObserver' in window)
+      new IntersectionObserver(entries=>view(entries.at(-1).isIntersecting)).observe(id==='heat'?$('.heat-crop'):video);
+    else view(true);
+    document.addEventListener('visibilitychange',sync);
+    motion.addEventListener('change',()=>{wanted=!motion.matches;sync()});
     return jump;
   }
   // The RoboSPA rollout and the real-robot heatmaps have independent timelines.
+  for(const clip of $$('.extra-film'))bindRecording(clip,clip.id);
   const take=$('#foresight-video'),heat=$('#heat-video');
   const seekTake=bindRecording(take,'take',[
     {time:6, label:{zh:'右臂取碗',en:'Right grasp'}},
     {time:14, label:{zh:'左臂取碗',en:'Left grasp'}},
     {time:26.2, label:{zh:'最后落位',en:'Final placement'}}
-  ],true);
+  ]);
   const seekHeat=bindRecording(heat,'heat');
   const targetFrame=new URLSearchParams(location.search).get('frame');
   if(targetFrame!==null && /^\d+$/.test(targetFrame) && +targetFrame<403) seekTake(+targetFrame/15);
-  heat.addEventListener('play',()=>take.pause());
-  take.addEventListener('play',()=>heat.pause());
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){take.pause();heat.pause();}
-  });
   group('lens','all',key=>{
     const crop=$('.heat-crop');
     crop.dataset.column=key;
@@ -256,15 +212,18 @@
   $('.heat-lens').hidden=false;
   const stills=$$('[data-still]');
   stills.forEach(button=>button.addEventListener('click',()=>seekHeat(Number(button.dataset.still))));
-  const refreshStills=()=>stills.forEach(b=>b.setAttribute('aria-pressed',String(heat.paused && Math.abs(heat.currentTime-Number(b.dataset.still))<.02)));
-  for(const event of ['seeked','play','pause','loadeddata']) heat.addEventListener(event,refreshStills);
+  const refreshStills=()=>stills.forEach((b,i)=>{
+    const on=heat.currentTime>=Number(b.dataset.still) && heat.currentTime<Number(stills[i+1]?.dataset.still??Infinity);
+    b.setAttribute('aria-pressed',String(on));
+  });
+  for(const event of ['seeked','timeupdate','loadeddata']) heat.addEventListener(event,refreshStills);
 
   // Sample a second decoder only when the split view is visible. This keeps
   // the main playback position intact and works on local file URLs.
   const frameBox=$('#frames'),split=$('.frame-split'),divider=$('input',split);
-  let sample,shot=4,focus=0;
+  let sample,shot=4,focus=0,near=false;
   const renderPair=()=>{
-    if(!sample || sample.seeking || sample.readyState<2 || !frameBox.open)return;
+    if(!sample || sample.seeking || sample.readyState<2 || !near)return;
     ['#predicted','#observed'].forEach((id,row)=>{
       const ctx=$(id).getContext('2d');
       ctx.drawImage(sample,128+488*focus,64+278*row,480,270,0,0,480,270);
@@ -272,7 +231,7 @@
     split.classList.add('ready');
   };
   const seekSample=()=>{
-    if(!frameBox.open)return;
+    if(!near)return;
     if(!sample){
       sample=document.createElement('video');
       sample.playsInline=true;
@@ -285,7 +244,12 @@
     }else if(sample.readyState>0 && sample.currentTime!==shot)sample.currentTime=shot;
     else renderPair();
   };
-  frameBox.addEventListener('toggle',seekSample);
+  if(window.IntersectionObserver){
+    const prefetch=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){near=true;seekSample();prefetch.disconnect()}
+    },{rootMargin:'550px 0px'});
+    prefetch.observe(frameBox);
+  }else near=true;
   group('shot','4',value=>{shot=Number(value); seekSample();});
   group('focus','0',value=>{focus=Number(value);renderPair();});
   divider.addEventListener('input',()=>split.style.setProperty('--split',divider.value+'%'));
@@ -293,7 +257,7 @@
 
   const showcase = $('#showcase');
   if (showcase) {
-    const drawer = showcase.closest('details');
+
     const video = $('#plate-video');
     const play = $('#plate-play');
     const expand = $('#plate-expand');
@@ -307,7 +271,7 @@
       ],
       '03-posterior-reference': [
         t('全图预测与后验重建的误差降幅','Error reductions for forecasting and offline reconstruction.'),
-        t('后验重建可以读取真实未来帧。以沿用当前特征为基线，WFAN0 仅用当时已有的信息，在 T2 就取得了后验重建误差降幅的 94.35%。','Offline reconstruction has access to the actual future frame. Relative to holding current features fixed, WFAN0 captures 94.35% of that reduction in error at T2 using only information available at prediction time.')
+        t('后验重建可以读取真实未来帧。以沿用当前特征为基线，WFAN0 仅用当时已有的信息，在 T2 的全图特征预测上取得了后验重建误差降幅的 94.35%。','Offline reconstruction has access to the actual future frame. Relative to holding current features fixed, WFAN0 captures 94.35% of that reduction in full-frame error at T2 using only information available at prediction time.')
       ],
       '04-temporal-memory': [
         t('三个时刻的视觉预测共同引导连续动作','Three visual forecasts guide a sequence of actions.'),
@@ -315,7 +279,7 @@
       ]
     };
 
-    // Keep a single decoder. A closed drawer never requests a poster or clip.
+    // Keep a single decoder. Load the selected asset only when visible.
     let selected, loaded;
     let inView = !('IntersectionObserver' in window);
     let animate = !motion.matches;
@@ -325,7 +289,7 @@
       play.setAttribute('aria-label',play.title);
     };
     const sync = () => {
-      if (!drawer.open || document.hidden || !inView) {
+      if (document.hidden || !inView) {
         video.pause();
         return;
       }
@@ -340,6 +304,13 @@
       refresh();
     };
     group('plate','01-spatial-gain',key=>{
+      if(selected){
+        animate=!motion.matches;
+        const rect=video.getBoundingClientRect();
+        if(rect.top>innerHeight-60 || rect.bottom<50){
+          showcase.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
+        }
+      }
       const [alt,description] = descriptions[key];
       video.setAttribute('aria-label',alt);
       caption.textContent = description;
@@ -348,19 +319,18 @@
     });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry])=>{
+        if(!entry.isIntersecting && inView)animate=!motion.matches;
         inView = entry.isIntersecting;
         sync();
       }).observe(video);
     }
-    drawer.addEventListener('toggle',sync);
+
     document.addEventListener('visibilitychange',sync);
     motion.addEventListener('change',()=>{ animate=!motion.matches; sync(); });
     const toggle = () => { animate=video.paused; sync(); };
     play.addEventListener('click',toggle);
     video.addEventListener('click',()=>{ if (!video.controls) toggle(); });
-    const heatmap = $('#heat-video');
-    heatmap?.addEventListener('play',()=>video.pause());
-    video.addEventListener('play',()=>{ heatmap?.pause(); refresh(); });
+    video.addEventListener('play',refresh);
     video.addEventListener('pause',refresh);
     video.addEventListener('error',()=>{
       if (video.src === loaded + '.mp4') {
@@ -420,24 +390,29 @@
       redraw=requestAnimationFrame(refine);
     }
   };
-  const pauseCycle=()=>{
-    clearInterval(timer);timer=null;
-    put('#cycle-play',t('播放循环','Play cycle'));
-    cycle.classList.remove('running');
+  let cycling=!motion.matches, onScreen=false;
+  const advance=()=>showPhase((phase+1)%cycleText.length);
+  const syncCycle=()=>{
+    clearInterval(timer);
+    const run=onScreen && cycling && !document.hidden;
+    cycle.classList.toggle('running',run);
+    put('#cycle-play',run?t('暂停','Pause'):t('播放循环','Play cycle'));
+    if(run)timer=setInterval(advance,3100);
   };
-  phButtons.forEach((b,i)=>b.addEventListener('click',()=>{pauseCycle();showPhase(i);}));
-  $('#cycle-play').addEventListener('click',()=>{
-    if(timer){pauseCycle();return;}
-    put('#cycle-play',t('暂停','Pause'));
-    cycle.classList.add('running');
-    showPhase((phase+1)%cycleText.length);
-    timer=setInterval(()=>showPhase((phase+1)%cycleText.length),3100);
-  });
-  $('#cycle-step').addEventListener('click',()=>{pauseCycle(); showPhase((phase+1)%cycleText.length);});
-  $('#cycle-reset').addEventListener('click',()=>{pauseCycle();showPhase(0);});
-  if(window.IntersectionObserver)new IntersectionObserver(([e])=>{if(!e.isIntersecting)pauseCycle();}).observe(cycle);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseCycle();});
+  phButtons.forEach((button,i)=>button.addEventListener('click',()=>{showPhase(i);syncCycle()}));
+  $('#cycle-play').addEventListener('click',()=>{cycling=!cycling;syncCycle()});
+  $('#cycle-step').addEventListener('click',()=>{advance();syncCycle()});
+  $('#cycle-reset').addEventListener('click',()=>{showPhase(0);syncCycle()});
   showPhase(0);
+  if(window.IntersectionObserver)new IntersectionObserver(entries=>{
+    const e=entries.at(-1);
+    if(!e.isIntersecting && onScreen)cycling=!motion.matches;
+    onScreen=e.isIntersecting;
+    syncCycle();
+  }).observe(cycle);
+  else {onScreen=true;syncCycle()}
+  document.addEventListener('visibilitychange',syncCycle);
+  motion.addEventListener('change',()=>{cycling=!motion.matches;syncCycle()});
 
   group('series','2',key=>{
     const chart=$('#prefix-plot');
