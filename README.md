@@ -1,8 +1,8 @@
 # WFAN0 · 视觉预测驱动的双臂长程操作
 
-[中文技术报告](https://abyssiphix.github.io/WFAN0/zh/) · [English report](https://abyssiphix.github.io/WFAN0/)
+[中文技术报告](https://abyssiphix.github.io/WFAN0/zh/) · [English report](https://abyssiphix.github.io/WFAN0/en/)
 
-## v7.5
+## v7.8
 
 从[五碗叠放与视觉预测](https://abyssiphix.github.io/WFAN0/zh/#films)开始，可以切换仿真回放、真机录像和三个预测时刻，或在[框架图](https://abyssiphix.github.io/WFAN0/zh/#framework)中分别查看时间目标池与联合注意力如何使用动态记忆。
 

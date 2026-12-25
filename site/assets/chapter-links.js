@@ -2,7 +2,8 @@
 (() => {
   const fallback = document.currentScript?.dataset.fallback;
   if (!fallback) return;
-  const target = new URL('index.html', location.href);
+  const page = document.documentElement.lang.startsWith('en') && !/\/en(\/|$)/.test(location.pathname) ? 'en/index.html' : 'index.html';
+  const target = new URL(page, location.href);
   target.search = location.search;
   target.hash = location.hash || fallback;
   location.replace(target.href);

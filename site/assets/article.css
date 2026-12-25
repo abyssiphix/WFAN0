@@ -125,3 +125,4 @@ html body.reader.study-long #main #later-share{font:600 32px/1.22 var(--sans);le
 html body.reader.study-long #main .chapter-num{font:inherit;color:inherit}
 html body.reader.study-long #main #approach .rail72 .clip72 .clip-view .take-controls button:last-child:before{clip-path:none;background:transparent url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 7V1H7M13 1H19V7M19 13V19H13M7 19H1V13' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(max-width:720px){html body.reader.study-long #main :is(.r-head,.model-opening,.rationale-layout,.narrative) p:lang(zh){line-height:1.62}}
+

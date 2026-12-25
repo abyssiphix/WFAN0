@@ -8,7 +8,7 @@ const source = fileURLToPath(new URL('../site/', import.meta.url));
 const boards = ['zh','en'].flatMap(lang => [1,2,3,4].flatMap(i =>
   ['.mp4','-1080.mp4','.webp'].map(ext => `board-${i}-${lang}${ext}`)
 ));
-const films = ['robospa-five-bowls', 'five-bowls', 't0', 't1', 't2', 'forecast']
+const films = ['robospa-five-bowls', 'five-bowls', 'so101', 't0', 't1', 't2', 'forecast']
   .flatMap(name => [name+'.mp4', name+'.jpg']);
 const media = [...films, ...boards];
 export const readerFiles = Object.freeze([

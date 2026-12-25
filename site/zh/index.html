@@ -3,22 +3,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>WFAN0 技术报告 · 视觉预测驱动的双臂长程操作</title>
 <meta name="description" content="WFAN0 在视觉特征空间预测场景变化，用多时距世界模型引导双臂长程操作。了解模型设计、RoboSPA 与 LIBERO 结果、真机测试和消融实验。">
-<link rel="icon" href="../assets/favicon.svg?v=7.5" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/styles.css?v=7.5">
-<link rel="stylesheet" href="../assets/field-report.css?v=7.5">
-<link rel="stylesheet" href="../assets/reader.css?v=7.5">
-<link rel="stylesheet" href="../assets/single-report.css?v=7.5">
-<link rel="stylesheet" href="../assets/report-v2.css?v=7.5">
-<script src="../assets/report-v2.js?v=7.5" defer></script>
-<link rel="stylesheet" href="../assets/edition.css?v=7.5">
-<script defer src="../assets/edition.js?v=7.5"></script>
-<link rel="stylesheet" href="../assets/research.css?v=7.5">
-<link rel="stylesheet" href="../assets/article.css?v=7.5">
-<script defer src="../assets/film.js?v=7.5"></script>
-<link rel="stylesheet" href="../assets/figures.css?v=7.5">
-<link rel="stylesheet" href="../assets/long.css?v=7.5">
-</head>
-<body class="field-report reader reader-index report-v2 study-long">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css?v=report-v2">
+<link rel="stylesheet" href="../assets/field-report.css?v=report-v2">
+<link rel="stylesheet" href="../assets/reader.css?v=report-v2">
+<link rel="stylesheet" href="../assets/single-report.css?v=report-v2">
+<link rel="stylesheet" href="../assets/report-v2.css?v=report-v2">
+<script src="../assets/report-v2.js?v=report-v2" defer></script>
+<link rel="stylesheet" href="../assets/edition.css">
+<script defer src="../assets/edition.js"></script>
+<link rel="stylesheet" href="../assets/research.css"><link rel="stylesheet" href="../assets/article.css"><script defer src="../assets/film.js"></script><link rel="stylesheet" href="../assets/figures.css"><link rel="stylesheet" href="../assets/long.css"></head><body class="field-report reader reader-index report-v2 study-long">
 <a class="skip-link" href="#main">跳到正文</a>
 <main id="main"><section id="approach" aria-labelledby="hero-title">
  <header class="title72"><h1 id="hero-title"><span class="hero-name">WFAN<em>0</em></span><span class="hero-subject">视觉预测驱动的双臂长程操作</span></h1>
@@ -34,7 +28,7 @@
     <image href="../assets/omnidimension.jpg" width="640" height="640" filter="url(#brand-ink)"/>
   </svg>
 </a><span>视觉语言动作模型技术报告</span></div>
- <div class="index72"><nav aria-label="报告章节"><a href="#architecture">框架</a><a href="#foresight">预测</a><a href="#time-lab">控制</a><a href="#results">RoboSPA 长程任务</a><a href="#comparison">真机</a><a href="#forecast-study">消融</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div></header>
+ <div class="index72"><nav aria-label="报告章节"><a href="#architecture">框架</a><a href="#foresight">预测</a><a href="#time-lab">控制</a><a href="#results">RoboSPA 长程任务</a><a href="#comparison">真机</a><a href="#forecast-study">消融</a></nav><div class="language-switch" role="group" aria-label="语言"><a data-language="en" href="../en/index.html" lang="en" hreflang="en" >EN</a><a data-language="zh" href="index.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></div></div></header>
  <div class="gallery72" role="region" aria-label="双臂操作与视觉预测">
  <div class="rail72" id="films" tabindex="0"><figure id="five-bowls" class="clip72" aria-labelledby="take-title">
  <div class="clip-view"><div class="take-screen">
@@ -51,7 +45,7 @@
       </div>
  <figcaption id="take-title">RoboSPA L5 仿真 · 双臂五碗叠放</figcaption>
  <div class="take-points" id="take-points" role="group" aria-label="跳转到仿真片段"></div>
-    </figure><figure class="clip72"><div class="clip-view"><div class="take-screen"><video id="film-so101" class="extra-film" src="../assets/media/report-v2/five-bowls.mp4" poster="../assets/media/report-v2/five-bowls.jpg" controls muted loop playsinline preload="metadata" aria-label="SO-101 真机 · 五碗叠放"></video></div>
+    </figure><figure class="clip72"><div class="clip-view"><div class="take-screen"><video id="film-so101" class="extra-film" src="../assets/media/report-v2/so101.mp4" poster="../assets/media/report-v2/so101.jpg" controls muted loop playsinline preload="metadata" aria-label="SO-101 真机 · 五碗叠放"></video></div>
   <div class="take-controls" hidden><button type="button" id="film-so101-play" aria-controls="film-so101">播放</button><input type="range" id="film-so101-progress" min="0" max="1" step="0.01" value="0" aria-label="SO-101 真机 · 五碗叠放"><span id="film-so101-time"></span><button type="button" id="film-so101-expand" aria-controls="film-so101">全屏</button></div></div>
   <figcaption>SO-101 真机 · 五碗叠放</figcaption><div class="clip-info">常规起始姿态，2.5 倍速</div></figure><figure class="clip72"><div class="clip-view"><div class="take-screen"><video id="film-t0" class="extra-film" src="../assets/media/report-v2/t0.mp4" poster="../assets/media/report-v2/t0.jpg" controls muted loop playsinline preload="metadata" aria-label="真机视觉预测 · T0"></video></div>
   <div class="take-controls" hidden><button type="button" id="film-t0-play" aria-controls="film-t0">播放</button><input type="range" id="film-t0-progress" min="0" max="1" step="0.01" value="0" aria-label="真机视觉预测 · T0"><span id="film-t0-time"></span><button type="button" id="film-t0-expand" aria-controls="film-t0">全屏</button></div></div>
@@ -61,28 +55,28 @@
   <div class="take-controls" hidden><button type="button" id="film-t2-play" aria-controls="film-t2">播放</button><input type="range" id="film-t2-progress" min="0" max="1" step="0.01" value="0" aria-label="真机视觉预测 · T2"><span id="film-t2-time"></span><button type="button" id="film-t2-expand" aria-controls="film-t2">全屏</button></div></div>
   <figcaption>真机视觉预测 · T2</figcaption><div class="clip-info"><a href="#heatmap-replay" data-jump-lens="2">对照实测热力图</a>，2.5 倍速</div></figure></div>
  <div class="turn72"><button type="button" aria-controls="films" aria-label="上一组视频">←</button><span aria-live="polite"></span><button type="button" aria-controls="films" aria-label="下一组视频">→</button></div></div>
- <p class="abstract72">叠第五只碗时，机械臂要对准前四只碗叠起来的位置。双臂抬锅则有另一种难度。每次把锅放回桌面，眼前的场景几乎回到原样，机器人却要记得还剩几次。在 <a href="#long-examples">RoboSPA 最高难度 L5 的抬锅仿真</a>中，WFAN0 的<strong>整局成功率达到 97%</strong>，比 π₀.₅ 的公开成绩高 34 个百分点。每一局都要求双臂连续完成五次抬放。</p><p class="abstract72 method74">WFAN0 是面向长程操作的视觉语言动作模型。它根据任务指令和当前观测，预测 <strong>T0、T1 和 T2</strong> 三个未来时刻的视觉特征。双臂每执行一段动作，模型就根据新的观测调整下一段计划。</p></section>
+ <p class="abstract72 method74">WFAN0 是面向长程操作的视觉语言动作模型。它根据任务指令和当前观测，预测 <strong>T0、T1 和 T2</strong> 三个未来时刻的视觉特征，让双臂在每次规划时同时考虑眼前的变化和后续的目标。</p></section>
 <article id="motivation" class="paper model-rationale" aria-labelledby="motivation-title">
   <div class="shell-stage rationale-layout">
     <header>
-
+      
       <h2 id="motivation-title">为什么做 WFAN0？</h2>
     </header>
     <div class="rationale-copy">
       <p>以 <a href="https://arxiv.org/abs/2504.16054">π₀.₅</a> 为代表的视觉语言动作模型，已经能把自然语言指令和视觉观测直接映射为连续动作。我们关心的是这条映射中隐含的一环。<strong>执行这段动作之后，场景会怎样变化？</strong>在以动作模仿为主的训练中，策略主要通过示范间接学习这种联系。对于跨越多个阶段的操作，当前动作还决定了下一阶段从什么状态开始。</p>
       <p><strong>机器人需要先理解每个物理量的含义，才能学会怎么动吗？</strong>对许多操作而言，物体与机械臂的相对位置、运动方向和接触前后的变化，都可以从连续观测中学习。我们希望策略能利用这些物理线索，同时省去逐一标注质量、摩擦系数和接触力的成本。</p>
       <p>基于这个思路，我们在 WFAN0 中引入世界模型，把未来的视觉变化变成可直接学习的目标。<strong>只给出终点，可能有多条路径都满足要求。</strong>再给出较近和居中的预测，动作专家就有了判断变化顺序与运动方向的依据。T0、T1、T2 分别指由近到远的三个预测时刻。</p>
-      <p>预测还需要一个稳定的参照系。<a href="https://arxiv.org/abs/2301.08243">I-JEPA</a> 等方法在学习预测的同时也更新目标表征，需要专门的训练机制来防止表征坍塌。WFAN0 选择固定的 <a href="https://arxiv.org/abs/2508.10104">DINOv3</a> 视觉特征作为预测目标。这样，训练过程中不同场景的视觉差异始终由同一个编码器衡量，预测器无法通过改变目标编码来缩小误差。</p>
+      <p>预测还需要一个稳定的参照系。<a href="https://arxiv.org/abs/2301.08243">JEPA</a> 类方法在学习预测的同时也更新目标表征，需要专门的训练机制来防止表征坍塌。WFAN0 选择固定的 <a href="https://arxiv.org/abs/2508.10104">DINOv3</a> 视觉特征作为预测目标。这样，训练过程中不同场景的视觉差异始终由同一个编码器衡量，预测器无法通过改变目标编码来缩小误差。</p>
       <p class="rationale-evidence">在 <a href="#visual-evaluation">预测评测</a> 中，WFAN0 在 T2 对高变化区域的特征预测误差比沿用当前特征低 <strong>40.91%</strong>。在 <a href="#velocity-comparison">LIBERO 对照实验</a> 中，加入 T0 和 T1 后，动作生成的六轴速度场误差比只看 T2 低 <strong>17.0%</strong>。</p>
     </div>
-
+    
   </div>
 </article>
 
 <section class="dark chapter network-section one-chapter" id="architecture">
   <header id="dual-path" class="shell-stage model-opening">
     <div>
-
+      
       <h2><span class="chapter-num">1</span> 让视觉预测参与动作生成</h2>
     </div>
     <div class="model-intro">
@@ -402,11 +396,11 @@
 <section id="foresight" class="paper chapter one-chapter">
   <div class="shell-stage r-section">
     <header class="r-head">
-
+      
       <h2><span class="chapter-num">2</span> 场景中哪些变化可以提前预测？</h2>
       <p>为了看清世界模型学到了什么，我们把每次观测对应的预测与后来实际发生的变化放在一起。先比较变化出现的位置，再测量预测特征与真实未来特征之间的距离。</p>
     </header>
-
+    
   </div>
 <div id="heatmap-replay" class="shell-stage foresight-panel z5-stage">
 <div class="foresight-media">
@@ -440,7 +434,7 @@
   <p>越往后看，位移和遮挡的影响越明显。将画面定格后，可以观察同一个区域的响应怎样从 T0 延伸到 T2。预测和实测的亮区重合，说明模型捕捉到了变化的位置。要判断变化的内容是否准确，还要比较完整的视觉特征。</p>
 </article>
 <div class="shell-stage frame-study" id="frames">
-
+  
   <div class="frame-body">
     <div class="frame-options">
       <div><span class="issue">T0 &nbsp; / &nbsp; T1 &nbsp; / &nbsp; T2</span><h3>同帧对照</h3>
@@ -486,7 +480,7 @@
       <button type="button" data-plate="03-posterior-reference">03　后验对照</button>
       <button type="button" data-plate="04-temporal-memory">04　多时距记忆</button>
     </div>
-
+    
   </div>
   <video id="plate-video" width="3840" height="2160" playsinline muted loop preload="none" aria-label="单帧特征误差差值图，青色表示误差降低，橙色表示升高"></video>
   <div class="plate-controls">
@@ -507,11 +501,11 @@
 <section id="time-lab" class="dark chapter one-chapter">
   <div class="shell-stage r-section">
     <header class="r-head">
-
+      
       <h2><span class="chapter-num">3</span> 从一段动作到持续闭环</h2>
       <p>世界模型给出未来场景的参照，动作专家负责把它转化为可执行的运动。WFAN0 每轮规划一段连贯的动作，先执行开头的一部分，再根据新的观测更新后续计划。</p>
     </header>
-
+    
   </div>
 <article id="two-clocks" class="shell-prose narrative">
   <h3><span class="sec72">3.1 </span>动作执行的先后顺序，和一段动作的生成过程</h3>
@@ -542,22 +536,22 @@
 </figure>
 <article id="execution-progress" class="shell-prose narrative">
   <h3><span class="sec72">3.2 </span>让远端目标参与决策，让最新观测决定下一步</h3>
-  <p>夹爪松开后，碗可能向盘子的一侧滑动。下一只碗如果仍对准盘心，就有可能碰到上一只碗的边沿。WFAN0 先执行计划的前一段，再从新的画面判断碗的位置。</p>
-  <p>在 RoboSPA 评测中，WFAN0 每轮规划 <strong>32 步动作，执行前 10 步后重新观察</strong>。后面 22 步让模型在规划时就能考虑接下来的运动。下一轮，双臂根据实际落点重新规划，沿着同一条任务指令继续操作。</p>
+  <p>一次生成整段动作，可以让当前运动为后续阶段保留空间。如果整段计划都按初始观测执行，实际运动中的偏差就可能不断累积。WFAN0 在每轮执行前段动作后重新观测，用已经发生的变化更新对未来的判断。</p>
+  <p>即使后段动作随后被新计划替换，它也在这一轮生成中提供了方向约束。这样的分工使预测范围可以大于一次实际执行的范围。长程操作由多轮短期预测与反馈连接起来，任务指令在整个过程中持续约束动作。</p>
 </article>
 </section>
 
 <section id="results" class="dark chapter one-chapter"><div class="shell-stage r-section">
-    <header class="r-head"><h2><span class="chapter-num">4</span> RoboSPA 长程任务评测</h2><p>在 <a href="https://arxiv.org/pdf/2609.05324#page=5">RoboSPA</a> 最高难度 L5 的双臂抬锅任务中，<strong>WFAN0 的整局成功率达到 97%，比 π₀.₅ 的<a href="https://arxiv.org/pdf/2609.05324#page=22">公开成绩</a>（63%）高 34 个百分点</strong>。每次把锅放回桌面，眼前的场景都几乎一样。机器人要协调双臂抬起再放下，还要数清做了几次，恰好完成五次才算成功。</p>
-    <p>同样是 L5，顺序盖章考验的是机器人能否遵循指令给出的先后顺序。即使五个位置都盖到了，只要顺序有误，整局就算失败。WFAN0 的成功率为 <strong>63%</strong>，比 π₀.₅ 的 35% 高 <strong>28 个百分点</strong>。在瓶杯摆放任务中，WFAN0 也领先 <strong>26 个百分点</strong>。</p>
-    <p>RoboSPA 同时考察精细空间推理和长程任务规划。长程任务设有五档难度，难度越高，一条指令中需要衔接的操作就越多。我们在 L3 和 L5 使用训练时未见过的指令，按整局成功率计分。</p></header>
-    </div><div class="sequence"><h3>从第一只碗到第五只碗</h3><p>盘里的碗每多一只，叠放高度就会改变，留给夹爪的空间也随之变化。即使前四只都放稳了，只要第五只最终滑落，这一局就算失败。</p>
+    <header class="r-head"><h2><span class="chapter-num">4</span> RoboSPA 长程任务评测</h2><p><a href="https://arxiv.org/pdf/2609.05324#page=5">RoboSPA</a> 从精细空间推理和长程任务规划两个维度评测机器人操作。长程任务分为五档，难度从 L1 到 L5 逐级递增。我们选用<strong>第三档 L3 和最高难度 L5</strong>，比较同一组任务在两档难度下的整局成功率。</p>
+    <p>RoboSPA 要求双臂根据训练时未见过的指令连续完成多个相互依赖的阶段。前一步结束时物体的位置和姿态，决定了下一步从哪里开始。从 L3 到 L5，策略需要在更长的动作序列中维持任务目标、识别进度并协调双臂。只有满足指令的全部要求，这一局才算成功。</p>
+    <p>在 L5 的双臂抬锅任务中，机器人要连续完成五次抬放。<strong>WFAN0 的整局成功率为 97%，比 π₀.₅ 的<a href="https://arxiv.org/pdf/2609.05324#page=22">公开成绩</a>（63%）高 34 个百分点。</strong>在顺序盖章和瓶杯摆放任务中，WFAN0 的成功率分别为 63% 和 56%，比 π₀.₅ 分别高 28 和 26 个百分点。</p></header>
+    </div><div class="sequence"><h3>从第一只碗到第五只碗</h3><p>在五碗叠放任务中，双臂需要把五只碗逐一叠放到盘子上。下图记录了同一局仿真中每次放下碗后的场景。</p>
  <ol aria-label="五碗叠放过程"><li><img loading="lazy" src="../assets/progress-1.jpg" width="606" height="374" alt="盘内已叠放 1 只碗"><span>第 1 只</span></li><li><img loading="lazy" src="../assets/progress-2.jpg" width="606" height="374" alt="盘内已叠放 2 只碗"><span>第 2 只</span></li><li><img loading="lazy" src="../assets/progress-3.jpg" width="606" height="374" alt="盘内已叠放 3 只碗"><span>第 3 只</span></li><li><img loading="lazy" src="../assets/progress-4.jpg" width="606" height="374" alt="盘内已叠放 4 只碗"><span>第 4 只</span></li><li><img loading="lazy" src="../assets/progress-5.jpg" width="606" height="374" alt="盘内已叠放 5 只碗"><span>第 5 只</span></li></ol>
- <p class="sequence-note">RoboSPA L5 仿真　·　同一回合中五次落位后的画面</p></div><figure class="benchmark results-study" id="robospa-study">
- <figcaption class="study-heading"><h3>13 项长任务的整局成功率</h3><p>评测后，我们选出 <strong>WFAN0 在 L3 和 L5 均领先 π₀.₅ 的 13 项长任务</strong>。这 13 项覆盖重复操作、自由顺序、指定顺序和复合操作四类任务。WFAN0 每项每档评测 100 局，共 2,600 局。以下均值仅统计这 13 项。</p></figcaption>
+ <p class="sequence-note">RoboSPA L5 仿真 · 五碗叠放</p></div><figure class="benchmark results-study" id="robospa-study">
+ <figcaption class="study-heading"><h3>13 项任务的整局成功率</h3><p>WFAN0 在 L3 和 L5 的平均整局成功率分别为 <strong>74.00% 和 48.15%</strong>，比 π₀.₅ 分别高 <strong>21.62 和 12.23 个百分点</strong>。</p></figcaption>
  <div class="aggregate"><div class="summary-column"><h4>L3</h4><div class="lead-gap">+21.62 <small>个百分点</small></div><div class="measure ours"><span>WFAN0</span><i><em style="--extent:0.74"></em></i><b>74.00%</b></div><div class="measure baseline"><span>π₀.₅</span><i><em style="--extent:0.5238461538461539"></em></i><b>52.38%</b></div><div class="relative">相对提升 +41.26%</div></div><div class="summary-column"><h4>L5</h4><div class="lead-gap">+12.23 <small>个百分点</small></div><div class="measure ours"><span>WFAN0</span><i><em style="--extent:0.4815384615384615"></em></i><b>48.15%</b></div><div class="measure baseline"><span>π₀.₅</span><i><em style="--extent:0.3592307692307692"></em></i><b>35.92%</b></div><div class="relative">相对提升 +34.05%</div></div><div class="summary-column"><h4>两档平均</h4><div class="lead-gap">+16.92 <small>个百分点</small></div><div class="measure ours"><span>WFAN0</span><i><em style="--extent:0.6107692307692308"></em></i><b>61.08%</b></div><div class="measure baseline"><span>π₀.₅</span><i><em style="--extent:0.44153846153846155"></em></i><b>44.15%</b></div><div class="relative">相对提升 +38.33%</div></div></div>
- <p class="study-source">π₀.₅ 的参考成绩来自 <a href="https://arxiv.org/pdf/2609.05324#page=22">RoboSPA 论文表 15</a>。两档平均按 26 组结果等权计算，差值在四舍五入前计算。</p>
- <section id="long-examples" aria-labelledby="cases74"><h3 id="cases74">最高难度 L5，三项任务的整局成功率均领先 25 个百分点以上</h3><p class="intro74">在评测后筛出的 13 项双档领先任务中，以下三项在 L5 与 π₀.₅ 公开成绩的差距最大。</p><div class="examples74"><article><h4>双臂协同抬锅</h4><p>双臂要配合着把锅平稳抬起，再放回桌面。完成五次抬放后就要停下，多一次或少一次都不符合指令。</p><div class="pair74"><strong>WFAN0　97%</strong><span>π₀.₅　63%</span></div><div class="gap74">+34 个百分点</div></article><article><h4>按指定顺序盖章</h4><p>拿起印章，按指令依次盖在五个指定颜色的位置。即使五个位置都盖到了，顺序错了也算失败。</p><div class="pair74"><strong>WFAN0　63%</strong><span>π₀.₅　35%</span></div><div class="gap74">+28 个百分点</div></article><article><h4>瓶杯摆放</h4><p>把三个瓶子逐个放进垃圾桶，再把两只杯子分别放上杯垫。从投放瓶子切换到摆杯子时，夹爪要控制好松手的位置和高度。</p><div class="pair74"><strong>WFAN0　56%</strong><span>π₀.₅　30%</span></div><div class="gap74">+26 个百分点</div></article></div><p class="note74">任务示例见 RoboSPA 论文附录 <a href="https://arxiv.org/pdf/2609.05324#page=30">图 14</a>、<a href="https://arxiv.org/pdf/2609.05324#page=32">图 16</a>、<a href="https://arxiv.org/pdf/2609.05324#page=34">图 18</a>。WFAN0 每项评测 100 局。</p></section><div class="between graphHead"><h4>各任务的成功率与差值</h4><div class="sorter"><span>按差值排序</span><div class="choices" role="group" data-group="order" aria-label="按差值排序"><button aria-pressed="true">两档平均</button><button aria-pressed="false">L3</button><button aria-pressed="false">L5</button></div></div></div>
+ <p class="study-source">均值按表中 13 项任务等权计算。WFAN0 每项任务在 L3 和 L5 各评测 100 局，共 2,600 局。π₀.₅ 的参考成绩来自 <a href="https://arxiv.org/pdf/2609.05324#page=22">RoboSPA 论文表 15</a>。差值按未取整的均值计算。</p>
+ <section id="long-examples" aria-labelledby="cases74"><h3 id="cases74">最高难度 L5，三项任务的整局成功率均领先 25 个百分点以上</h3><p class="intro74">这三项任务分别考察双臂协同、按序操作和多物体摆放。</p><div class="examples74"><article><h4>双臂协同抬锅</h4><p>双臂握住锅两侧的把手，将锅抬起后放回，连续完成五次。</p><div class="pair74"><strong>WFAN0　97%</strong><span>π₀.₅　63%</span></div><div class="gap74">+34 个百分点</div></article><article><h4>按指定顺序盖章</h4><p>拿起印章，按指令给出的颜色顺序，在五个目标位置依次盖章。</p><div class="pair74"><strong>WFAN0　63%</strong><span>π₀.₅　35%</span></div><div class="gap74">+28 个百分点</div></article><article><h4>瓶杯摆放</h4><p>将三个瓶子逐个放入垃圾桶，再将两只杯子分别放到两个杯垫上。</p><div class="pair74"><strong>WFAN0　56%</strong><span>π₀.₅　30%</span></div><div class="gap74">+26 个百分点</div></article></div><p class="note74">任务示例见 RoboSPA 论文附录 <a href="https://arxiv.org/pdf/2609.05324#page=30">图 14</a>、<a href="https://arxiv.org/pdf/2609.05324#page=32">图 16</a>、<a href="https://arxiv.org/pdf/2609.05324#page=34">图 18</a>。WFAN0 每项评测 100 局。</p></section><div class="between graphHead"><h4>各任务的成功率与差值</h4><div class="sorter"><span>按差值排序</span><div class="choices" role="group" data-group="order" aria-label="按差值排序"><button aria-pressed="true">两档平均</button><button aria-pressed="false">L3</button><button aria-pressed="false">L5</button></div></div></div>
  <p class="chartHint">差值为 WFAN0 减去 π₀.₅，单位为百分点。正值表示 WFAN0 成功率较高。</p>
  <div class="reading-key"><b>WFAN0</b><b>π₀.₅</b></div><div class="graph" role="table" aria-label="两档整局成功率与差值">
  <div class="scoreLine scaleLine" role="row"><span role="columnheader">任务</span><span role="columnheader">L3</span><span role="columnheader">L5</span><span role="columnheader">平均差值</span></div>
@@ -565,14 +559,16 @@
  <button class="expandScores" aria-expanded="false"></button>
  <div class="settings"><h4>评测设置</h4><p>WFAN0 按任务单独进行后训练。叠碗使用 20,000 步权重，按罐与物品归位在 10,000 步后增加 600 步抓取专项训练，其余任务使用 10,000 步权重。各任务均采用 32 步规划、10 步执行的设置。</p></div></figure><article id="visible-progress" class="shell-prose narrative">
   <h3><span class="sec72">4.1 </span>场景本身能记录多少任务进度？</h3>
-  <p>叠碗时，盘里已有几只、桌上还剩几只，都能从画面中看出来。抬锅则不同。第一次和第四次放下锅后，桌面的样子可能非常接近。要恰好完成五次，机器人还得区分自己处在哪一轮。</p>
-  <p>在这 13 项任务中，WFAN0 的平均整局成功率从 L3 的 74.00% 降至 L5 的 48.15%。不同任务的变化很不一样。双臂抬锅在两档都超过 90%，叠碗则从 74% 降至 27%。叠得越高，后续动作越需要适应前面每次放置留下的偏差。</p>
+  <p>长任务中的一个关键能力，是在相同指令下判断当前该做什么。只要已经完成的操作留下了可见的空间变化，最新观测就携带着任务进度。世界模型从这一状态继续向前预测，动作专家便能结合近期运动趋势，重新选择接下来要关注的区域。</p>
+  <p>当不同的操作历史产生了相似画面，却需要不同的下一步动作时，区分执行阶段就更困难。长程控制既要预测场景接下来会怎样变化，也要保留已经完成了哪些操作的信息。</p>
+  <p>在这 13 项任务中，从 L3 到 L5，WFAN0 的平均整局成功率从 74.00% 降至 48.15%，π₀.₅ 从 52.38% 降至 35.92%。两者的差距从 21.62 个百分点收窄至 12.23 个百分点。</p>
+  <p>同样是按铃，任务对操作顺序的要求也有差别。在 L5，WFAN0 重复按铃的成功率为 95%，按顺时针顺序依次按铃的成功率为 46%。π₀.₅ 的对应成绩为 90% 和 28%。</p>
 </article>
 <div class="open-study paper-inset" id="libero-study"><div class="fold-body">
 <article id="libero" class="shell-prose narrative">
   <h3><span class="sec72">4.2 </span>一套策略覆盖四个任务套件</h3>
   <p>RoboSPA 的策略按任务分别训练。我们还在 LIBERO 上考察了<strong>同一套权重</strong>能否跨任务工作。四个套件共 40 项任务，每项测试 50 局。其中，长序列套件要求机器人连续完成多个操作，WFAN0 在 500 局中完成了 <strong>467 局（93.4%）</strong>，比 OpenPI 公布的 π₀.₅ 成绩高 1.0 个百分点。</p>
-  <p>四个套件合计，WFAN0 完成了 2,000 局中的 1,943 局，平均成功率为 <strong id="stat-libero">97.15%</strong>，比 π₀.₅ 高 0.30 个百分点。分项来看，WFAN0 在操作物体和长序列上领先，在空间关系和任务目标上略低。</p>
+  <p>四个套件合计，WFAN0 在 2,000 局中完成了 1,943 局，平均成功率为 <strong id="stat-libero">97.15%</strong>，比 π₀.₅ 高 0.30 个百分点。两套策略各有擅长的任务类型。WFAN0 在物体和长序列套件上领先，π₀.₅ 在空间和目标套件上领先。</p>
 </article>
 <figure class="shell-stage v-card bench libero-chart" id="libero-results">
   <figcaption><span class="issue">LIBERO &nbsp; / &nbsp; 多任务成功率</span><h3>四个套件的整体表现</h3></figcaption>
@@ -609,13 +605,13 @@
 <section id="comparison" class="paper chapter one-chapter">
   <div class="shell-stage r-section">
     <header class="r-head">
-
+      
       <h2><span class="chapter-num">5</span> 起始状态变化下的长程操作</h2>
-      <p>我们给 SO-101 双臂设置了一个容易出错的起点。盘子里已经有两只碗，上面一只斜靠在碗沿，桌上还剩三只。机器人要从这个不平整的支撑面开始，继续完成五碗叠放。</p>
+      <p>我们在 SO-101 双臂机器人的五碗叠放任务中改变了起始布局。测试开始时，第二只碗处于倾斜状态，机器人需要从这一状态继续完成叠放。</p>
     </header>
   </div>
 <article id="robot-evaluation" class="shell-prose narrative">
-  <h3><span class="sec72">5.1 </span>第二只碗斜了，还能叠完吗？</h3>
+  <h3><span class="sec72">5.1 </span>第二只碗倾斜时的叠放测试</h3>
   <p>在这组倾斜起步测试中，两套策略各执行 10 局。<strong>WFAN0 比 π₀.₅ 多完成 2 局，整局完成率高 20 个百分点。</strong></p>
   <p>这组测试使用 π₀.₅ 的 12,000 步权重。WFAN0 在 12,000 步的基础上，用 34 条纠偏示范继续训练 200 步，使用 12,200 步权重。<a href="#approach">页首的真机录像</a>展示常规起步时的五碗叠放。</p>
 </article>
@@ -624,11 +620,11 @@
 <section id="forecast-study" class="dark chapter one-chapter">
   <div class="shell-stage r-section">
     <header class="r-head">
-
+      
       <h2><span class="chapter-num">6</span> 预测怎样影响最终动作？</h2>
-      <p>前面的整局评测考察机器人能否完成任务。下面把同一段观测和相同的初始噪声交给模型，改变它能读取的视觉信息，观察生成的动作如何变化。每组对照都固定该组的模型权重。</p>
+      <p>预测得准，和动作专家能否利用预测，是两个可以分别测量的问题。我们在同一模型中改变可用的视觉信息，固定观测和初始噪声，分别考察示范拟合、动作随时间的变化以及生成过程的误差。</p>
     </header>
-
+    
   </div>
 <article id="vision-controls" class="shell-prose narrative">
   <h3><span class="sec72">6.1 </span>动态流为动作专家提供了什么？</h3>
@@ -726,9 +722,9 @@
 </article>
 </div></div>
 <article id="discussion" class="shell-prose narrative">
-  <h3>从第一步到整条指令</h3>
-  <p>把第五只碗放稳，取决于第四只碗停在哪里。盖下最后一个印章，取决于前面已经按顺序完成了哪些目标。长程操作要求机器人在执行中持续判断两件事，眼前的场景变成了什么样，整条指令还有哪些要求没有满足。</p>
-  <p>WFAN0 用三个时距的视觉预测规划下一段动作，再根据执行结果更新计划。从 RoboSPA 的连续抬放、顺序盖章和瓶杯摆放，到 SO-101 从倾斜起步接着叠碗，<strong>每一局的成功都要求机器人把整条指令做完。</strong></p>
+  <h3>多时距预测与长程操作</h3>
+  <p>WFAN0 从可观测的场景变化中学习物理交互的线索。世界模型保留变化出现的位置和顺序，动作专家用近期预测确定运动目标，并在生成过程中结合更远的预测调整后续动作。每轮执行后，新的观测重新校准这份判断。</p>
+  <p>这也解释了我们为什么同时关注预测和控制。高变化区域的误差衡量世界模型能否预见局部运动，单终点与三时距对照衡量这些变化能否帮助动作生成。长程仿真和真机测试再把这两种能力放回连续执行中，考察策略能否将一段动作可靠地接到下一段。</p>
 </article>
 </section>
 </main>
